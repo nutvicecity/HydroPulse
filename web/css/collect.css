@@ -1,0 +1,198 @@
+/* TKT Water Smart System - หน้าจัดเก็บค่าน้ำประปา (collect.html) + แบบพิมพ์ ใบแจ้งหนี้ / ใบเสร็จ / ใบนำส่งเงิน */
+:root {
+  --col-ink: #0f172a; --col-muted: #64748b; --col-line: #e2e8f0; --col-bg: #f1f5f9; --col-card: #fff;
+  --col-pri: #0b5394; --col-good: #15803d; --col-warn: #b45309; --col-bad: #b91c1c;
+}
+body.collect-page { background: var(--col-bg); color: var(--col-ink); margin: 0; }
+.col-layout { max-width: 1280px; margin: 0 auto; padding: 16px; }
+.col-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.col-tabs button { border: 1px solid var(--col-line); background: #fff; color: var(--col-ink); padding: 9px 14px; border-radius: 10px; font: inherit; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.col-tabs button[aria-selected="true"] { background: var(--col-pri); color: #fff; border-color: var(--col-pri); }
+body:not(.can-write) [data-write], body:not(.is-admin) [data-admin] { display: none !important; }
+/* ผู้อำนวยการเห็นเฉพาะแดชบอร์ดจัดเก็บ — มีแท็บเดียว ไม่ต้องแสดงแถบแท็บ */
+/* ผู้อำนวยการเห็นแท็บ แดชบอร์ด + รายงาน (แท็บเขียน/ตั้งค่าถูกซ่อนด้วยกฎด้านบน) */
+
+.col-msg { position: sticky; top: 8px; z-index: 20; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 10px; margin: 0 0 12px; }
+.col-msg.bad { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+.col-toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.col-toolbar label { display: inline-flex; gap: 6px; align-items: center; color: var(--col-muted); }
+.col-toolbar select, .col-toolbar input[type=date], .col-toolbar input[type=search], .col-input {
+  font: inherit; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--col-ink); box-sizing: border-box;
+}
+.col-toolbar input[type=search] { flex: 1; min-width: 200px; }
+.col-input { width: 100%; }
+.col-input.sm { width: 14em; }
+.col-updated { margin-left: auto; color: var(--col-muted); font-size: 0.85rem; }
+.col-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
+.col-check { display: inline-flex; gap: 6px; align-items: center; color: var(--col-ink) !important; }
+.col-hint, .col-note { color: var(--col-muted); font-size: 0.85rem; margin: 6px 0; }
+.col-empty { color: var(--col-muted); text-align: center; padding: 18px 8px; }
+.col-warn { color: var(--col-warn); font-weight: 600; }
+
+.col-btn { font: inherit; border: 1px solid #cbd5e1; background: #fff; color: var(--col-ink); padding: 8px 14px; border-radius: 9px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; text-decoration: none; }
+.col-btn.primary { background: var(--col-pri); border-color: var(--col-pri); color: #fff; }
+.col-btn.armed { background: var(--col-warn); border-color: var(--col-warn); }
+.col-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.col-link { font: inherit; background: none; border: none; color: var(--col-pri); cursor: pointer; padding: 2px 6px; text-decoration: underline; }
+.col-link.bad { color: var(--col-bad); }
+
+.col-card { background: var(--col-card); border: 1px solid var(--col-line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; min-width: 0; }
+.col-card h3 { margin: 0 0 10px; font-size: 1.05rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.col-card h3 small { color: var(--col-muted); font-weight: 400; font-size: 0.85rem; }
+.col-card h4 { margin: 14px 0 6px; font-size: 0.95rem; }
+.col-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.col-grid2.wide-left { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+@media (max-width: 860px) { .col-grid2, .col-grid2.wide-left { grid-template-columns: 1fr; } }
+
+.col-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.col-kpi { background: #fff; border: 1px solid var(--col-line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 2px; position: relative; }
+.col-kpi i { position: absolute; right: 14px; top: 14px; color: #cbd5e1; font-size: 1.3rem; }
+.col-kpi span { color: var(--col-muted); font-size: 0.85rem; }
+.col-kpi b { font-size: 1.45rem; }
+.col-kpi small { color: var(--col-muted); }
+.col-kpi.good b { color: var(--col-good); }
+.col-kpi.warn b { color: var(--col-warn); }
+.col-meter { position: relative; height: 22px; background: #e2e8f0; border-radius: 999px; overflow: hidden; min-width: 110px; }
+.col-meter span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #22c55e, #15803d); }
+.col-meter b { position: relative; display: block; text-align: center; font-size: 0.78rem; line-height: 22px; color: var(--col-ink); }
+.col-kpi .col-meter { margin: 8px 0 4px; height: 26px; }
+.col-kpi .col-meter b { line-height: 26px; font-size: 0.9rem; }
+.col-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.col-mini div { background: var(--col-bg); border-radius: 10px; padding: 10px; display: grid; }
+.col-mini span { color: var(--col-muted); font-size: 0.82rem; }
+.col-mini b { font-size: 1.2rem; }
+.col-mini .warn b { color: var(--col-warn); }
+.col-bars { display: flex; gap: 4px; align-items: flex-end; height: 140px; }
+.col-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.col-bar span { width: 100%; background: var(--col-pri); border-radius: 4px 4px 0 0; min-height: 2px; }
+.col-bar small { color: var(--col-muted); font-size: 0.72rem; }
+.col-row, .col-rows .col-row { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--col-line); }
+.col-row span { flex: 1; }
+.col-row small { color: var(--col-muted); width: 4.5em; text-align: right; }
+
+.col-table-wrap { overflow-x: auto; }
+.col-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.col-table th, .col-table td { padding: 7px 8px; border-bottom: 1px solid var(--col-line); text-align: left; vertical-align: middle; }
+.col-table th { color: var(--col-muted); font-weight: 600; background: #f8fafc; white-space: nowrap; }
+.col-table .r { text-align: right; }
+.col-table tr.off td { color: #94a3b8; text-decoration: line-through; }
+.col-table tr.off td:last-child, .col-table tr.off td:nth-last-child(2) { text-decoration: none; }
+.nowrap { white-space: nowrap; }
+.col-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; background: #e2e8f0; color: #334155; white-space: nowrap; }
+.col-badge.good { background: #dcfce7; color: var(--col-good); }
+.col-badge.warn { background: #fef3c7; color: var(--col-warn); }
+.col-badge.bad { background: #fee2e2; color: var(--col-bad); }
+
+.col-results { display: grid; gap: 4px; margin-top: 8px; max-height: 420px; overflow-y: auto; }
+.col-results button { text-align: left; font: inherit; border: 1px solid var(--col-line); background: #fff; border-radius: 9px; padding: 8px 10px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.col-results button small { color: var(--col-muted); }
+.col-results button .col-badge { margin-left: auto; }
+.col-results button.on { border-color: var(--col-pri); background: #eff6ff; }
+.col-remit-sum { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; padding: 10px 12px; background: var(--col-bg); border-radius: 10px; }
+.col-remit-sum:empty { display: none; }
+.col-remit-sum .grand { margin-left: auto; font-size: 1.1rem; }
+.col-form { display: grid; gap: 10px; max-width: 640px; }
+.col-form label { display: grid; gap: 4px; color: var(--col-muted); }
+.col-form button[type=submit] { justify-self: start; }
+
+/* ---------------------------------------------------------------------------
+   พิมพ์ (A4) — หน้าจอปกติไม่แสดง #printArea
+   --------------------------------------------------------------------------- */
+#printArea { display: none; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body.printing > *:not(#printArea) { display: none !important; }
+  body.printing { background: #fff !important; }
+  body.printing #printArea { display: block; }
+}
+#printArea { font-family: 'Sarabun', 'Kanit', 'Tahoma', sans-serif; color: #000; }
+.pr-page { width: 210mm; height: 297mm; box-sizing: border-box; padding: 10mm 12mm; page-break-after: always; break-after: page; position: relative; overflow: hidden; }
+.pr-page:last-child { page-break-after: auto; break-after: auto; }
+.pr-half2 { display: flex; flex-direction: column; padding: 0; }
+.pr-half2 .pr-doc { height: 146mm; box-sizing: border-box; padding: 8mm 12mm 6mm; position: relative; overflow: hidden; }
+.pr-cut { height: 5mm; border-top: 1px dashed #666; font-size: 7pt; color: #666; text-align: center; line-height: 4mm; }
+.pr-doc { font-size: 10.5pt; }
+.pr-head { display: flex; gap: 10px; align-items: center; border-bottom: 2px solid #0b5394; padding-bottom: 5px; margin-bottom: 6px; }
+.pr-head img { width: 15mm; height: 15mm; object-fit: contain; }
+.pr-head div { display: grid; }
+.pr-head b { font-size: 13pt; }
+.pr-head span { font-size: 9pt; color: #333; }
+.pr-title { margin-left: auto; text-align: right; font-size: 15pt; font-weight: 700; color: #0b5394; display: grid !important; }
+.pr-title small { font-size: 9.5pt; color: #000; font-weight: 400; }
+.pr-no { display: flex; justify-content: space-between; margin: 2px 0 6px; }
+.pr-kv { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.pr-kv th { text-align: left; font-weight: 400; color: #444; width: 18mm; white-space: nowrap; padding: 1.5px 4px 1.5px 0; }
+.pr-kv td { padding: 1.5px 8px 1.5px 0; font-weight: 600; }
+.pr-grid { width: 100%; border-collapse: collapse; margin-bottom: 6px; text-align: center; }
+.pr-grid th, .pr-grid td { border: 1px solid #555; padding: 3px; }
+.pr-grid th { background: #e8eef6; font-weight: 600; font-size: 9.5pt; }
+.pr-money { width: 100%; border-collapse: collapse; }
+.pr-money td { padding: 2.5px 4px; border-bottom: 1px dotted #999; }
+.pr-money td:last-child { text-align: right; width: 32mm; white-space: nowrap; }
+.pr-money tr.sub td { font-weight: 600; }
+.pr-money tr.arr td { color: #9a3412; }
+.pr-money tr.grand td { border-top: 2px solid #000; border-bottom: 3px double #000; font-weight: 700; font-size: 12pt; }
+.pr-money tr.grand small { font-weight: 400; font-size: 9.5pt; }
+.pr-foot { position: absolute; left: 12mm; right: 12mm; bottom: 6mm; display: grid; gap: 1px; font-size: 8.5pt; color: #333; border-top: 1px solid #aaa; padding-top: 3px; }
+.pr-sign { display: flex; justify-content: flex-end; margin-top: 10mm; text-align: center; line-height: 1.8; }
+.pr-void { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-20deg); font-size: 60pt; font-weight: 700; color: rgba(185, 28, 28, 0.35); border: 6px solid rgba(185, 28, 28, 0.35); padding: 0 12mm; border-radius: 6mm; pointer-events: none; }
+
+/* ใบนำส่งเงิน */
+.rm { font-size: 11pt; padding: 14mm 16mm; }
+.rm-top { display: flex; justify-content: space-between; font-size: 9.5pt; line-height: 1.6; }
+.rm-top .r { text-align: right; }
+.rm-title { text-align: center; font-size: 17pt; line-height: 1.45; margin: 4mm 0 6mm; }
+.rm-intro { margin: 0 0 2mm; }
+.rm-list, .rm-sum { width: 100%; border-collapse: collapse; }
+.rm-list th, .rm-list td, .rm-sum th, .rm-sum td { border: 1px solid #555; padding: 4px 6px; }
+.rm-list th { background: #c9c9c9; font-weight: 600; text-align: center; }
+.rm-list .c, .rm-sum .c { text-align: center; }
+.rm-list .r, .rm-sum .r { text-align: right; }
+.rm-total { display: flex; justify-content: flex-end; gap: 16mm; margin: 4mm 0; padding-right: 30mm; font-weight: 700; }
+.rm-sum th { background: #c9c9c9; text-align: right; font-weight: 600; }
+.rm-sum th.l { text-align: left; }
+.rm-sum td:last-child { width: 30mm; background: #c9c9c9; }
+.rm-sign { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #555; margin-top: 20mm; }
+.rm-sign > div { padding: 4mm 6mm; text-align: center; line-height: 1.5; }
+.rm-sign > div + div { border-left: 1px solid #555; }
+.rm-sign b { display: block; text-align: left; }
+.rm-sign p { margin: 2mm 0; }
+
+/* รายงาน (js/collect-reports.js) */
+.rp-group { margin: 10px 0 4px; }
+.rp-group h4 { margin: 0 0 6px; color: var(--col-muted); font-size: 0.85rem; font-weight: 600; }
+.rp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.rp-card { text-align: left; border: 1px solid var(--col-line); background: #fff; border-radius: 10px; padding: 10px 12px; cursor: pointer; font: inherit; color: var(--col-ink); display: grid; gap: 2px; }
+.rp-card i { color: var(--col-pri); }
+.rp-card small { color: var(--col-muted); font-size: 0.78rem; line-height: 1.35; }
+.rp-card:hover { border-color: var(--col-pri); }
+.rp-card.on { border-color: var(--col-pri); box-shadow: inset 0 0 0 1px var(--col-pri); background: #f0f7ff; }
+.rp-cols { margin: 6px 0 10px; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 6px 10px; }
+.rp-cols summary { cursor: pointer; color: var(--col-pri); font-weight: 600; }
+.rp-cols-body { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+.rp-table tfoot td, .rp-table tr.rp-total td { font-weight: 700; background: #f1f5f9; }
+.rp-jump { font-size: 0.78rem; font-weight: 500; margin-left: 8px; }
+.col-card h3 .rp-jump { vertical-align: middle; }
+.col-table tr.off td { color: #94a3b8; text-decoration: line-through; }
+
+/* พิมพ์รายงาน (A4 แนวตั้ง/นอน ตั้งค่า @page ตอนสั่งพิมพ์) */
+#printArea.print-report { width: auto; }
+.rp-doc { font-size: 10pt; color: #000; }
+.rp-doc.dense { font-size: 8pt; }
+.rp-doc .pr-head { margin-bottom: 4mm; }
+.rp-print { width: 100%; border-collapse: collapse; }
+.rp-print th, .rp-print td { border: 0.3mm solid #555; padding: 1mm 1.6mm; vertical-align: top; }
+.rp-print th { background: #e8eef6; font-weight: 600; text-align: left; }
+.rp-print thead { display: table-header-group; }
+.rp-print tr { break-inside: avoid; page-break-inside: avoid; }
+.rp-print .r { text-align: right; white-space: nowrap; }
+.rp-print .c { text-align: center; width: 8mm; }
+.rp-print tr.off td { color: #777; text-decoration: line-through; }
+.rp-print tfoot td { font-weight: 700; background: #f1f5f9; border-top: 0.6mm solid #000; }
+.rp-foot { display: flex; justify-content: space-between; margin-top: 3mm; font-size: 8pt; color: #333; }
+.rp-sign { display: flex; justify-content: flex-end; gap: 30mm; margin-top: 10mm; text-align: center; line-height: 1.7; break-inside: avoid; }
+
+/* ข้อมูลหน่วยงาน: ตัวอย่างตรา + ช่องกรอกหลายบรรทัด */
+.org-logo-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.org-logo-prev { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 4px; }
+#orgForm textarea.col-input { width: 100%; min-height: 110px; resize: vertical; font: inherit; }

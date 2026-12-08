@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HydroPulse | Water Management Software</title>
+
+  <!-- Google Fonts + FontAwesome (self-host ใน vendor/ — ทำงานได้ตอน offline) -->
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+
+  <!-- Application Favicon -->
+  <link rel="icon" type="image/png" href="images/hydropulse_logo.png">
+
+  <!-- Leaflet.js CSS (GIS Map) -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+
+  <!-- Application Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+
+  <!-- Top System Header Navbar -->
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-badge">
+        <img src="images/hydropulse_logo.png" alt="HydroPulse" class="brand-logo-img">
+      </div>
+      <div class="brand-titles">
+        <h1>HydroPulse</h1>
+        <p>Water Management Software</p>
+        <p class="brand-org" data-org="name" data-org-hide hidden></p>
+      </div>
+    </div>
+
+    <!-- Platform Module View Switcher -->
+    <div class="view-switcher-container">
+      <button class="view-btn active" data-view="admin">
+        <i class="fas fa-chart-line"></i> แดชบอร์ด
+      </button>
+      <a class="view-btn" href="collect.html" style="text-decoration:none">
+        <i class="fas fa-cash-register"></i> ระบบจัดเก็บ
+      </a>
+    </div>
+
+    <div class="system-status-indicator">
+      <span class="status-dot"></span>
+      <span>ระบบทำงานปกติ (PostgreSQL / GIS Server Connected)</span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-wrapper">
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 1: แอปประชาชนผู้ใช้น้ำ (Citizen Mobile App) -->
+    <!-- ==================================================================== -->
+    <section id="view-citizen" class="app-view-section">
+      <div class="mobile-view-wrapper">
+        
+        <!-- iPhone Device Frame -->
+        <div class="mobile-device-frame">
+          <div class="phone-notch"><div class="phone-speaker"></div></div>
+
+          <div class="mobile-content-area" id="citizenContent">
+            
+            <!-- Citizen Header Card -->
+            <div class="citizen-header-card" id="citizenProfileSection">
+              <div class="user-profile-summary">
+                <div style="display:flex; align-items:center; gap:0.75rem">
+                  <div class="user-avatar-circle">👨</div>
+                  <div class="user-welcome-text">
+                    <h3 id="citUserName">นายสมชาย ใจดี</h3>
+                    <p id="citUserAddress">123 ม.1</p>
+                  </div>
+                </div>
+                <span class="household-id-badge" id="citMeterNo">มิเตอร์: WM-2023-0891</span>
+              </div>
+            </div>
+
+            <!-- ทะเบียนผู้ใช้น้ำ (นำเข้าจากระบบเดิม) -->
+            <div class="registry-card" id="citRegistryCard">
+              <div class="registry-title">
+                <i class="fas fa-id-card"></i> ทะเบียนผู้ใช้น้ำ (ข้อมูลจากเทศบาล)
+              </div>
+              <dl class="registry-grid" id="citRegistryGrid"></dl>
+              <div class="form-group" id="citMemberSearchBox" style="margin:0.6rem 0 0 0">
+                <label for="citMemberSearchInput">ค้นหาด้วยเลขสมาชิก (ทดแทนระบบล็อกอิน)</label>
+                <div class="registry-search-row">
+                  <input type="text" class="form-control" id="citMemberSearchInput" placeholder="เช่น NM-1609" autocomplete="off">
+                  <button type="button" class="layer-btn" id="btnCitMemberSearch"><i class="fas fa-search"></i> ค้นหา</button>
+                </div>
+                <div class="registry-hint" id="citMemberSearchMsg"></div>
+              </div>
+            </div>
+
+            <!-- Current Monthly Bill Card -->
+            <div class="current-bill-card">
+              <div style="display:flex; justify-content: space-between; align-items:center">
+                <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600">ยอดค่าน้ำประจำเดือน <span id="citBillPeriod">ก.ค. 2569</span></span>
+                <span class="badge badge-warning" id="citBillStatus">รอชำระ (ครบกำหนด 28 ก.ค.)</span>
+              </div>
+              <div class="bill-amount-display" id="citBillAmount">฿0.00</div>
+              <div style="font-size:0.8rem; color:var(--text-muted); display:flex; justify-content: space-between">
+                <span>ปริมาณใช้น้ำ: <strong id="citCurrentUsage">22 ลบ.ม.</strong></span>
+                <span>คาดการณ์สิ้นเดือน: <strong id="citForecastAmount">฿0.00</strong></span>
+              </div>
+              <button class="btn-primary" id="btnOpenPayModal" style="margin-top:0.75rem">
+                <i class="fas fa-qrcode"></i> ชำระเงินผ่าน QR (ทุกธนาคาร)
+              </button>
+              <button type="button" class="layer-btn bill-view-btn" id="btnViewBill">
+                <i class="fas fa-file-invoice"></i> ดูใบแจ้งค่าน้ำ / บันทึก PDF
+              </button>
+            </div>
+
+            <!-- AI Anomaly Alert Banner ("บิลช็อก" Protection) -->
+            <div class="anomaly-alert-banner" id="citAnomalyBanner" style="display:none">
+              <i class="fas fa-exclamation-triangle"></i>
+              <div class="anomaly-alert-content">
+                <h4>AI แจ้งเตือน: ใช้น้ำผิดปกติสูงเกิน 300%!</h4>
+                <p id="citAnomalyText">พบยอดใช้น้ำพุ่งสูงผิดปกติเมื่อเทียบกับค่าเฉลี่ยย้อนหลัง อาจมีท่อประปาภายในบ้านรั่วซึม</p>
+              </div>
+            </div>
+
+            <!-- Water Saving Score & Benchmark Card -->
+            <div class="water-score-card">
+              <div>
+                <div style="font-size:0.8rem; font-weight:bold; color:#065f46">คะแนนประหยัดน้ำ (Water Score)</div>
+                <div style="font-size:0.72rem; color:#047857" id="citWaterRank">ระดับทอง (ผู้ประหยัดน้ำเด่น)</div>
+                <div style="font-size:0.68rem; color:#6b7280; margin-top:2px">ประหยัดได้ดีกว่า 88% ของบ้านในโซน 1</div>
+              </div>
+              <div class="score-badge">
+                <span id="citSavingScore">0</span>
+                <small>คะแนน</small>
+              </div>
+            </div>
+
+            <!-- Quick Action Grid -->
+            <div class="quick-action-grid">
+              <div class="action-btn-item" id="btnQuickPay">
+                <div class="action-icon pay"><i class="fas fa-receipt"></i></div>
+                <div class="action-label">จ่ายค่าน้ำ</div>
+              </div>
+              <div class="action-btn-item" onclick="document.getElementById('leakReportSection').scrollIntoView({behavior:'smooth'})">
+                <div class="action-icon leak"><i class="fas fa-tools"></i></div>
+                <div class="action-label">แจ้งท่อแตก</div>
+              </div>
+              <div class="action-btn-item">
+                <div class="action-icon history"><i class="fas fa-chart-bar"></i></div>
+                <div class="action-label">ประวัติใช้น้ำ</div>
+              </div>
+              <div class="action-btn-item">
+                <div class="action-icon track"><i class="fas fa-stream"></i></div>
+                <div class="action-label">ติดตามงาน</div>
+              </div>
+            </div>
+
+            <!-- 12-Month Consumption Chart -->
+            <div id="citizenUsageSection" style="background:white; margin:0 1rem 1rem 1rem; padding:1rem; border-radius:var(--radius-md); box-shadow:var(--shadow-sm)">
+              <div style="font-size:0.85rem; font-weight:bold; color:var(--primary-navy); margin-bottom:0.5rem">
+                <i class="fas fa-chart-line"></i> ประวัติการใช้น้ำย้อนหลัง 12 เดือน (ลบ.ม.)
+              </div>
+              <div style="height:150px; position:relative">
+                <canvas id="citizenUsageChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Leak Reporting Form (Crowdsource Feature) -->
+            <div id="leakReportSection" style="background:white; margin:0 1rem 1rem 1rem; padding:1rem; border-radius:var(--radius-md); box-shadow:var(--shadow-sm)">
+              <div style="font-size:0.85rem; font-weight:bold; color:#dc2626; margin-bottom:0.75rem">
+                <i class="fas fa-bullhorn"></i> แจ้งท่อแตก/น้ำรั่วในชุมชน (Crowdsourcing)
+              </div>
+              <div class="form-group">
+                <label>สถานที่เกิดเหตุ / จุดสังเกต</label>
+                <input type="text" class="form-control" id="leakLocInput" placeholder="เช่น ตรงข้ามร้านค้าหน้าตลาด">
+              </div>
+              <div class="form-group">
+                <label>รายละเอียดความรุนแรง</label>
+                <textarea class="form-control" id="leakDescInput" rows="2" placeholder="เช่น น้ำทะลักขึ้นมาจากใต้ฟุตบาท"></textarea>
+              </div>
+              <button class="btn-primary" id="btnSubmitLeakReport" style="background:linear-gradient(135deg,#dc2626,#ef4444)">
+                <i class="fas fa-paper-plane"></i> ส่งรายงานปักหมุด GPS (+50 คะแนน)
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Bottom Navigation Bar -->
+          <div class="mobile-bottom-nav" id="citizenNav">
+            <button class="nav-item active" data-citizen-tab="home"><i class="fas fa-home"></i>หน้าแรก</button>
+            <button class="nav-item" data-citizen-tab="usage"><i class="fas fa-tint"></i>ใช้น้ำ</button>
+            <button class="nav-item" data-citizen-tab="report"><i class="fas fa-map-marker-alt"></i>แจ้งซ่อม</button>
+            <button class="nav-item" data-citizen-tab="profile"><i class="fas fa-user"></i>โปรไฟล์</button>
+          </div>
+        </div>
+
+        <!-- Info Side Panel -->
+        <div class="feature-info-sidepanel">
+          <h2><i class="fas fa-lightbulb"></i> นวัตกรรมสำหรับประชาชน</h2>
+          <p>ยกระดับบริการประปาท้องถิ่นสู่ยุค Smart City เพื่อประชาชน:</p>
+
+          <div class="feature-highlight-card">
+            <h4>1. AI Detect & Anomaly Alert (ป้องกันบิลช็อก)</h4>
+            <p>ระบบวิเคราะห์ยอดใช้น้ำย้อนหลัง หากพบพุ่งสูงผิดปกติ (เช่น ท่อในบ้านแตก) จะส่งการแจ้งเตือนทันทีผ่าน App และ LINE OA ก่อนส่งบิล</p>
+          </div>
+
+          <div class="feature-highlight-card">
+            <h4>2. QR PromptPay & e-Receipt</h4>
+            <p>สแกนชำระผ่านพร้อมเพย์ได้ทุกธนาคาร พร้อมรับใบเสร็จอิเล็กทรอนิกส์ในแชททันที สะดวก ปลอดภัย ไม่ต้องเดินทางมาเทศบาล</p>
+          </div>
+
+          <div class="feature-highlight-card">
+            <h4>3. Community Crowdsource Leak Map</h4>
+            <p>ร่วมแจ้งท่อแตกในตำบลด้วยการปักหมุด GPS พร้อมระบบสะสมคะแนน "ผู้ประหยัดน้ำ" แลกรับสิทธิประโยชน์จากเทศบาล</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 2: แอปเจ้าหน้าที่การประปา (Staff App with OCR & Offline Sync) -->
+    <!-- ==================================================================== -->
+    <section id="view-staff" class="app-view-section">
+      <div class="mobile-view-wrapper">
+
+        <!-- Staff Mobile Device Frame -->
+        <div class="mobile-device-frame">
+          <div class="phone-notch"><div class="phone-speaker"></div></div>
+
+          <div class="mobile-content-area" id="staffContent">
+
+            <!-- สถานะการซิงก์ (อยู่บนสุดทุกหน้า): ออนไลน์/ออฟไลน์ + จำนวนรายการที่ยังไม่ได้ส่งขึ้นเซิร์ฟเวอร์ — ซิงก์เองอัตโนมัติ มีปุ่มซิงก์เลย -->
+            <div class="sync-bar" id="syncBar" role="status" aria-live="polite" data-state="synced">
+              <span class="sync-dot" aria-hidden="true"></span>
+              <span class="sync-text" id="syncText">ตรวจสอบสถานะ…</span>
+              <button type="button" class="sync-now" id="syncNow">ซิงก์เลย</button>
+            </div>
+
+            <!-- หน้า: งานประจำวัน (จดมิเตอร์ / งานซ่อม / ซิงก์) -->
+            <div class="staff-page" data-staff-page="home">
+            
+            <!-- Staff Header Banner -->
+            <div style="background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color:white; padding:1.2rem; border-bottom-left-radius:24px; border-bottom-right-radius:24px;">
+              <div style="display:flex; justify-content: space-between; align-items:center">
+                <div>
+                  <h3 style="font-size:1rem">👨‍🔧 นายประเสริฐ ช่างทอง</h3>
+                  <p style="font-size:0.75rem; color:#94a3b8">เจ้าหน้าที่จดมิเตอร์ — โซน 1 (ตลาดสด)</p>
+                </div>
+                <span class="offline-badge-pill" id="offlineQueueCountBadge">0 รายการ</span>
+              </div>
+            </div>
+
+            <!-- ธีมแอป: สว่าง / มืด / ตามระบบ (js/theme.js) -->
+            <div class="theme-card" id="themeCard">
+              <span class="theme-card-label"><i class="fas fa-circle-half-stroke" aria-hidden="true"></i> ธีมแอป</span>
+              <div class="theme-seg" role="radiogroup" aria-label="ธีมแอป">
+                <button type="button" role="radio" aria-checked="false" data-theme-choice="light"><i class="fas fa-sun" aria-hidden="true"></i>สว่าง</button>
+                <button type="button" role="radio" aria-checked="false" data-theme-choice="dark"><i class="fas fa-moon" aria-hidden="true"></i>มืด</button>
+                <button type="button" role="radio" aria-checked="false" data-theme-choice="system">ตามระบบ</button>
+              </div>
+            </div>
+
+            <!-- ค้นหาผู้ใช้น้ำ (นำเข้าจากระบบเดิม) + เลือกเป้าหมายจดมิเตอร์ -->
+            <div id="staffMemberSection" style="background:white; margin:1rem; padding:1rem; border-radius:var(--radius-md); box-shadow:var(--shadow-sm)">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem">
+                <span style="font-size:0.85rem; font-weight:bold; color:var(--primary-navy)"><i class="fas fa-users"></i> รายชื่อผู้ใช้น้ำ</span>
+                <span class="offline-badge-pill" id="staffMemberCount">0 ราย</span>
+              </div>
+              <!-- ปุ่มเปิด GPS: ตอนช่องค้นหาว่าง แสดงผู้ใช้น้ำที่ใกล้ที่สุด 20 รายชื่อก่อน (จากพิกัดมิเตอร์ที่บันทึกไว้) แล้วตามด้วยรายชื่อปกติ -->
+              <button type="button" class="gps-btn" id="gpsNearbyBtn" aria-pressed="false">
+                <i class="fas fa-location-crosshairs" aria-hidden="true"></i><span id="gpsNearbyText">เปิด GPS · ค้นหาผู้ใช้น้ำใกล้ฉัน</span>
+              </button>
+              <div class="registry-search-row">
+                <input type="text" class="form-control" id="staffMemberSearch" placeholder="ค้นหาชื่อ / บ้านเลขที่ / รหัส / มาตร" autocomplete="off">
+                <button type="button" class="layer-btn" id="staffMemberClear" title="ล้างคำค้นหา"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="member-selected" id="staffSelectedMember" hidden></div>
+              <ol class="member-list" id="staffMemberList"></ol>
+              <div class="registry-hint" id="staffMemberHint"></div>
+            </div>
+
+            <!-- Offline Queue & Sync Control -->
+            <div style="background:white; margin:1rem; padding:1rem; border-radius:var(--radius-md); box-shadow:var(--shadow-sm)">
+              <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:0.5rem">
+                <span style="font-size:0.8rem; font-weight:bold; color:var(--text-main)"><i class="fas fa-clipboard-list"></i> รายการจดมิเตอร์ล่าสุด</span>
+              </div>
+              <div id="offlineQueueList"></div>
+              <button class="btn-primary" id="btnSyncOfflineQueue" style="margin-top:0.5rem; background:linear-gradient(135deg,#059669,#10b981)">
+                <i class="fas fa-cloud-upload-alt"></i> ซิงก์ข้อมูลขึ้น Server (Online Sync)
+              </button>
+            </div>
+
+            <!-- จดมิเตอร์: พิมพ์เลขเอง (ถอดกล้อง AI ออกแล้ว — โค้ดเก็บไว้ที่ design/meter-ai/) + เลขครั้งก่อน (ล็อก) + เลขครั้งนี้ -->
+            <div style="background:white; margin:0 1rem 1rem 1rem; padding:1rem; border-radius:var(--radius-md); box-shadow:var(--shadow-sm)">
+              <div style="font-size:0.85rem; font-weight:bold; color:var(--primary-navy); margin-bottom:0.75rem">
+                <i class="fas fa-pen-to-square"></i> จดมิเตอร์ (พิมพ์เลขจากหน้าปัด)
+              </div>
+
+
+              <div class="form-group" style="margin-top:0.75rem">
+                <label for="staffPrevReading">เลขมิเตอร์ครั้งก่อน (ลบ.ม.)</label>
+                <input type="number" inputmode="numeric" class="form-control is-locked" id="staffPrevReading" placeholder="เลือกผู้ใช้น้ำก่อน" readonly tabindex="-1" aria-readonly="true">
+                <div class="registry-hint" id="staffPrevHint"></div>
+              </div>
+
+              <div class="form-group" style="margin-top:0.75rem">
+                <label for="staffInputReading">เลขมิเตอร์ครั้งนี้ (ลบ.ม.) — ตรวจให้ตรงกับหน้าปัด</label>
+                <input type="number" class="form-control" id="staffInputReading" placeholder="เช่น 434">
+              </div>
+
+              <!-- สวิตช์ 3 มิติ: เปิด (แดง) = ตอนกดบันทึก จะบันทึกพิกัดที่ยืนอยู่เป็นตำแหน่งมิเตอร์ของผู้ใช้น้ำรายนี้ลงแผนที่ประปา -->
+              <div class="geo-row">
+                <div class="geo-label">
+                  <strong>บันทึกพิกัดมิเตอร์</strong>
+                  <span class="registry-hint" id="geoHint">เปิดสวิตช์ แล้วกดบันทึกค่าจดมิเตอร์ ตอนยืนอยู่ที่มิเตอร์</span>
+                </div>
+                <button type="button" class="tgl3d" id="geoToggle" role="switch" aria-checked="false" aria-label="บันทึกพิกัดมิเตอร์" style="--on:#dc2626"><span class="tgl3d-knob"></span></button>
+              </div>
+
+              <button class="btn-success" id="btnSaveMeterReading">
+                <i class="fas fa-print"></i> บันทึกค่าจดมิเตอร์ + พิมพ์บิล (ออฟไลน์ได้)
+              </button>
+            </div>
+
+            <!-- Customer Signature Pad (For Repair Technicians) -->
+            <div style="background:white; margin:0 1rem 1rem 1rem; padding:1rem; border-radius:var(--radius-md); box-shadow:var(--shadow-sm)">
+              <div style="font-size:0.85rem; font-weight:bold; color:var(--primary-navy); margin-bottom:0.5rem">
+                <i class="fas fa-signature"></i> ลายเซ็นอิเล็กทรอนิกส์ลูกบ้าน (E-Signature)
+              </div>
+              <canvas id="techSigCanvas" width="340" height="100" style="border:1px dashed #cbd5e1; border-radius:8px; background:#f8fafc; cursor:crosshair; width:100%"></canvas>
+              <div style="display:flex; justify-end; gap:0.5rem; margin-top:0.5rem">
+                <button class="layer-btn" id="btnClearSig">ล้างลายเซ็น</button>
+              </div>
+            </div>
+
+            </div>
+
+            <!-- หน้า: สำรวจแนวท่อด้วย GPS (js/pipe-survey.js) -->
+            <div class="staff-page survey-page" data-staff-page="survey" hidden>
+              <div class="survey-header">
+                <div>
+                  <h3><i class="fas fa-route"></i> สำรวจแนวท่อ</h3>
+                  <p>ยืนบนแนวท่อแล้วกด "มาร์กจุดตรงนี้" ทีละจุด</p>
+                </div>
+                <span class="gps-pill" id="svGps" data-state="off"><i class="fas fa-satellite-dish"></i> <span id="svGpsText">ยังไม่เปิด GPS</span></span>
+              </div>
+
+              <div class="survey-map-wrap">
+                <div id="surveyMap"></div>
+                <button class="survey-locate" id="svLocate" title="ไปที่ตำแหน่งของฉัน" aria-label="ไปที่ตำแหน่งของฉัน"><i class="fas fa-crosshairs"></i></button>
+              </div>
+
+              <!-- ยังไม่เริ่มเส้น -->
+              <div class="survey-card" id="svStartCard">
+                <div class="survey-card-title"><i class="fas fa-flag"></i> เส้นสำรวจใหม่</div>
+                <div class="survey-fromto">
+                  <label for="svFrom">จาก</label>
+                  <input id="svFrom" type="text" placeholder="เช่น โรงผลิตน้ำ">
+                  <label for="svTo">ถึง</label>
+                  <input id="svTo" type="text" placeholder="เช่น ตลาดสด">
+                  <label for="svPlant">ท่อของโรงผลิต</label>
+                  <select id="svPlant" class="sv-plant" aria-required="true"></select>
+                </div>
+                <button class="btn-primary" id="svStart"><i class="fas fa-play"></i> เริ่มสำรวจเส้นนี้</button>
+              </div>
+
+              <!-- กำลังสำรวจ -->
+              <div class="survey-card" id="svActiveCard" hidden>
+                <div class="survey-card-title">
+                  <span><i class="fas fa-route"></i> <span id="svActiveName"></span></span>
+                  <span class="survey-stat" id="svActiveStat"></span>
+                </div>
+                <div class="survey-sub">ชนิดท่อของช่วงถัดไป</div>
+                <div class="pipe-type-grid" id="svTypes" role="radiogroup" aria-label="ชนิดท่อ"></div>
+                <button class="survey-mark" id="svMark"><i class="fas fa-map-marker-alt"></i> มาร์กจุดตรงนี้</button>
+                <label class="survey-check"><input type="checkbox" id="svTapMode"> ปักจุดด้วยการแตะบนแผนที่ (เมื่อ GPS ไม่แม่น)</label>
+                <div class="survey-actions">
+                  <button class="layer-btn" id="svUndo"><i class="fas fa-undo"></i> ลบจุดล่าสุด</button>
+                  <button class="layer-btn" id="svCancel"><i class="fas fa-times"></i> ยกเลิกเส้น</button>
+                  <button class="layer-btn active" id="svFinish"><i class="fas fa-check"></i> จบเส้นและบันทึก</button>
+                </div>
+                <div class="survey-sub">จุดที่มาร์กและชนิดท่อแต่ละช่วง <span class="survey-hint">(แก้ชนิดท่อของช่วงที่ผ่านมาได้)</span></div>
+                <ol class="survey-points" id="svPoints"></ol>
+              </div>
+
+              <!-- เส้นที่บันทึกแล้ว -->
+              <div class="survey-card">
+                <div class="survey-card-title">
+                  <span><i class="fas fa-list"></i> เส้นที่บันทึกแล้ว</span>
+                  <button class="layer-btn" id="svExport"><i class="fas fa-file-export"></i> GeoJSON</button>
+                </div>
+                <span class="pipe-sync" data-pipe-sync role="status"></span>
+                <ul class="survey-lines" id="svLines"></ul>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Navigation Bar -->
+          <div class="mobile-bottom-nav" id="staffNav">
+            <button class="nav-item active" data-staff-tab="home"><i class="fas fa-tachometer-alt"></i>งานประจำวัน</button>
+            <button class="nav-item" data-staff-tab="home" data-staff-scroll="staffMemberSection"><i class="fas fa-camera"></i>จดมิเตอร์</button>
+            <button class="nav-item" data-staff-tab="home"><i class="fas fa-wrench"></i>รับงานซ่อม</button>
+            <button class="nav-item" data-staff-tab="survey"><i class="fas fa-route"></i>สำรวจท่อ</button>
+            <button class="nav-item" data-staff-tab="home"><i class="fas fa-sync"></i>ซิงก์ออฟไลน์</button>
+          </div>
+        </div>
+
+        <!-- Info Side Panel -->
+        <div class="feature-info-sidepanel">
+          <h2><i class="fas fa-mobile"></i> นวัตกรรมแอปเจ้าหน้าที่ภาคสนาม</h2>
+          <p>พัฒนาด้วยสถาปัตยกรรม Offline-First เพื่อเจ้าหน้าที่ในพื้นที่ชนบทเน็ตไม่เสถียร:</p>
+
+          <div class="feature-highlight-card">
+            <h4>1. จดมิเตอร์ด้วยการพิมพ์เลข (ตรวจกับหน้าปัด)</h4>
+            <p>เลขครั้งก่อนล็อกแก้ไม่ได้ พิมพ์เลขครั้งนี้ ระบบเตือนถ้าเลขน้อยกว่าครั้งก่อน แล้วคำนวณบิลและพิมพ์สลิปได้ทันที</p>
+          </div>
+
+          <div class="feature-highlight-card">
+            <h4>2. Offline-First SQLite Sync Engine</h4>
+            <p>บันทึกการจดมิเตอร์ลงฐานข้อมูลในเครื่องเมื่ออยู่ในจุดอับสัญญาณ และทำการซิงก์ข้อมูลขึ้น PostgreSQL อัตโนมัติเมื่อกลับมามีสัญญาณ</p>
+          </div>
+
+          <div class="feature-highlight-card">
+            <h4>3. Digital Repair Proof & E-Signature</h4>
+            <p>บันทึกภาพถ่ายก่อน-หลังการซ่อมท่อ พร้อมระบบเซ็นชื่อยืนยันการรับงานของลูกบ้านบนหน้าจอทันที</p>
+          </div>
+
+          <div class="feature-highlight-card">
+            <h4>4. GPS Pipe Survey (สำรวจแนวท่อ)</h4>
+            <p>เจ้าหน้าที่เดินตามแนวท่อแล้วกดมาร์กจุดด้วย GPS ระบบลากเส้นต่อกันให้อัตโนมัติ ระบุชนิดและขนาดท่อได้ทีละช่วง เส้นที่บันทึกแล้วแสดงบนแผนที่ GIS ของ Admin ทันที และส่งออก GeoJSON เข้าฐานข้อมูล PostGIS ได้</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 3: Web Admin & GIS Digital Twin Dashboard -->
+    <!-- ==================================================================== -->
+    <section id="view-admin" class="app-view-section active">
+      <div class="admin-dashboard-container">
+        
+        <!-- Executive KPI Overview Cards Grid -->
+        <div class="kpi-grid-4">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">รายได้จัดเก็บเดือนนี้</span>
+              <div class="kpi-icon" style="background:#e0f2fe; color:#0284c7"><i class="fas fa-coins"></i></div>
+            </div>
+            <div class="kpi-value" id="kpiRevenue">฿0</div>
+            <div class="kpi-footer trend-up">
+              <i class="fas fa-arrow-up"></i> จัดเก็บแล้ว 85% ของยอดจัดเก็บทั้งหมด
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">น้ำสูญเสีย (NRW Water Loss)</span>
+              <div class="kpi-icon" style="background:#fee2e2; color:#dc2626"><i class="fas fa-tint-slash"></i></div>
+            </div>
+            <div class="kpi-value" id="kpiWaterLoss">0%</div>
+            <div class="kpi-footer trend-down">
+              <i class="fas fa-arrow-down"></i> ลดลง 3.2% จากเดือนที่แล้ว (เป้าหมาย &lt; 15%)
+            </div>
+          </div>
+
+          <div class="kpi-card" data-feature="sampleAlerts">
+            <div class="kpi-header">
+              <span class="kpi-title">จุดแจ้งท่อแตกค้างดำเนินการ</span>
+              <div class="kpi-icon" style="background:#fef3c7; color:#d97706"><i class="fas fa-tools"></i></div>
+            </div>
+            <div class="kpi-value" id="kpiActiveLeaks">0 จุด</div>
+            <div class="kpi-footer">
+              เวลาตอบสนองเฉลี่ย: 3.4 ชั่วโมง
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">ยอดค้างชำระสะสม</span>
+              <div class="kpi-icon" style="background:#f3e8ff; color:#7e22ce"><i class="fas fa-exclamation-circle"></i></div>
+            </div>
+            <div class="kpi-value" id="kpiUncollected">฿0</div>
+            <div class="kpi-footer text-muted">
+              รวม 48 ครัวเรือนในเทศบาล
+            </div>
+          </div>
+        </div>
+
+        <!-- GIS Digital Twin Map & Operations Side Panel Layout -->
+        <div class="gis-dashboard-layout">
+          
+          <!-- Leaflet GIS Map Card -->
+          <div class="map-card-wrapper">
+            <div class="map-header-toolbar">
+              <div class="map-title">
+                <h3><i class="fas fa-globe-asia"></i> GIS Digital Twin ผังโครงข่ายท่อประปาและจุดเสี่ยง</h3>
+                <span class="pipe-sync" data-pipe-sync role="status"></span>
+              </div>
+              <div class="map-layer-controls">
+                <button class="layer-btn active" data-layer="pipes"><i class="fas fa-stream"></i> เส้นท่อที่สำรวจแล้ว</button>
+                <button class="layer-btn active" data-layer="meters" data-feature="sampleMapData"><i class="fas fa-map-pin"></i> จุดมิเตอร์ผู้ใช้น้ำ</button>
+                <button class="layer-btn active" data-layer="leaks" data-feature="sampleAlerts"><i class="fas fa-fire"></i> Heatmap ท่อแตก</button>
+                <button class="layer-btn draw-toggle" id="drawToggle"><i class="fas fa-draw-polygon"></i> วาดเส้นท่อ</button>
+                <button class="layer-btn map-fs-btn" id="mapFullscreen" aria-pressed="false" title="ขยายแผนที่เต็มจอ (Esc เพื่อออก)"><i class="fas fa-expand"></i> เต็มจอ</button>
+                <button class="layer-btn map-pdf-btn" id="mapExportPdf" title="แผนผังท่อน้ำ 1 หน้า A4 สำหรับพิมพ์หรือบันทึกเป็น PDF"><i class="fas fa-file-pdf"></i> ส่งออก PDF</button>
+              </div>
+            </div>
+
+            <!-- เลือกดูเส้นท่อตามโรงผลิต (js/plants.js — รายชื่อโรงตั้งที่หน้าตั้งค่า): ปุ่ม "ทั้งหมด" หรือโรงใดโรงหนึ่ง + เลือกสีตามโรง/ชนิดท่อ -->
+            <div class="plant-bar" id="plantBar" role="group" aria-label="เลือกดูโรงผลิต"></div>
+
+            <!-- แถบวาดเส้นท่อ (js/pipe-draw.js) -->
+            <div class="draw-bar" id="drawBar" hidden>
+              <div class="draw-row">
+                <strong class="draw-title" id="drawTitle">วาดเส้นท่อใหม่</strong>
+                <label class="draw-field">จาก <input type="text" id="drawFrom" placeholder="เช่น โรงผลิตน้ำ"></label>
+                <label class="draw-field">ถึง <input type="text" id="drawTo" placeholder="เช่น ตลาดสด"></label>
+                <label class="draw-field">โรงผลิต <select id="drawPlant"></select></label>
+                <span class="survey-stat" id="drawStat">0 จุด</span>
+                <div class="draw-actions">
+                  <button class="layer-btn" id="drawUndo"><i class="fas fa-undo"></i> ย้อนจุด</button>
+                  <button class="layer-btn" id="drawDelete" hidden><i class="fas fa-trash"></i> ลบเส้น</button>
+                  <button class="layer-btn" id="drawCancel"><i class="fas fa-times"></i> ยกเลิก</button>
+                  <button class="layer-btn active" id="drawSave"><i class="fas fa-check"></i> บันทึกเส้น</button>
+                </div>
+              </div>
+              <div class="draw-types" id="drawTypes" role="radiogroup" aria-label="ชนิดท่อของช่วงถัดไป"></div>
+              <p class="draw-hint">คลิกแผนที่เพื่อปักจุด · ลากจุดเพื่อย้าย · ลากจุดเล็กกลางช่วงเพื่อแทรกจุด · คลิกขวาที่จุดเพื่อลบ · คลิกเส้นช่วงเพื่อเปลี่ยนเป็นชนิดท่อที่เลือก · ปักใกล้จุดของเส้นเดิมจะดูดติดกัน</p>
+            </div>
+
+            <!-- Leaflet Container -->
+            <div id="gisMap"></div>
+          </div>
+
+          <!-- Side Panel: Zone Statistics & Tariff Step Breakdown -->
+          <div class="admin-sidebar-list">
+            <div style="border-bottom:1px solid var(--border-light); padding-bottom:0.75rem">
+              <h4 style="font-size:0.95rem; color:var(--primary-navy)"><i class="fas fa-coins"></i> อัตราค่าน้ำประปา</h4>
+              <div id="rateCard" style="margin-top:0.5rem; padding:0.85rem; border-radius:var(--radius-md); background:#f0f9ff; border:1px solid #bae6fd; text-align:center"></div>
+            </div>
+
+            <!-- โรงผลิตน้ำ (ตามที่ตั้งค่าไว้): จำนวนเส้นท่อและความยาวของแต่ละโรง (สร้างโดย app.js จากเส้นท่อที่บันทึก) -->
+            <div class="plant-summary" id="plantSummary"></div>
+
+            <div>
+              <h4 style="font-size:0.95rem; color:var(--primary-navy); margin-bottom:0.5rem"><i class="fas fa-layer-group"></i> สถานะน้ำสูญเสียแยกตามโซน</h4>
+              
+              <div id="zoneNrwList" style="font-size:0.8rem; display:flex; flex-direction:column; gap:0.4rem"></div>
+            </div>
+
+            <div class="admin-actions">
+              <!-- js/payment.js — ตั้งค่าบัญชีรับเงิน + ตรวจรับชำระ -->
+              <button class="btn-primary" id="payAdminOpen">
+                <i class="fas fa-money-check-alt"></i> รับชำระค่าน้ำ (บัญชี QR / ตรวจยอด)
+              </button>
+              <!-- js/map-print.js — รายงานสรุปสถานการณ์ A4 (พิมพ์ / บันทึก PDF) -->
+              <button class="btn-primary" id="reportPrint">
+                <i class="fas fa-print"></i> พิมพ์รายงานสรุปสถานการณ์ (A4)
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+  </main>
+
+
+  <!-- ชำระค่าน้ำด้วย Thai QR (js/payment.js + js/thai-qr.js) -->
+  <div class="modal-backdrop" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="payTitle"><i class="fas fa-qrcode"></i> ชำระค่าน้ำประปา</h3>
+        <button class="close-modal-btn" id="btnClosePayModal" aria-label="ปิด">&times;</button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="pay-test-banner" id="payTestBanner" hidden>
+          <i class="fas fa-flask"></i> โหมดทดสอบ — เงินเข้าบัญชีส่วนตัวของผู้ทดสอบ ไม่ใช่บัญชีเทศบาล
+        </div>
+        <div id="payReady">
+          <p class="pay-lead">สแกนด้วยแอปธนาคารใดก็ได้ — ถ้าเปิดหน้านี้ในมือถือ กด "บันทึกรูป QR" แล้วเลือกสแกนจากรูปในแอปธนาคาร</p>
+          <div class="promptpay-card">
+            <div class="thai-qr-head">THAI QR PAYMENT</div>
+            <div id="promptpayQrContainer" class="qr-code-box"></div>
+            <div class="pay-amount" id="qrAmountText"></div>
+            <div class="pay-payee" id="payPayee"></div>
+            <dl class="pay-refs" id="payRefs"></dl>
+          </div>
+          <button type="button" class="layer-btn pay-save-qr" id="btnSaveQr"><i class="fas fa-download"></i> บันทึกรูป QR</button>
+          <button class="btn-success" id="btnConfirmPay">
+            <i class="fas fa-check-circle"></i> โอนแล้ว — แจ้งชำระ
+          </button>
+          <p class="pay-note" id="payNote"></p>
+        </div>
+        <div class="pay-not-ready" id="payNotReady" hidden>
+          <i class="fas fa-tools"></i>
+          <p>ยังไม่ได้ตั้งค่าบัญชีรับเงิน<br>ตั้งค่าที่ <b>Admin Dashboard → รับชำระค่าน้ำ</b></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin: ตั้งค่าบัญชีรับเงิน + ตรวจรับชำระ (js/payment.js) -->
+  <div class="modal-backdrop" id="payAdminModal" role="dialog" aria-modal="true" aria-labelledby="payAdminTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="payAdminTitle"><i class="fas fa-money-check-alt"></i> รับชำระค่าน้ำ</h3>
+        <button class="close-modal-btn" id="payAdminClose" aria-label="ปิด">&times;</button>
+      </div>
+      <div class="modal-body">
+        <section class="pay-sec">
+          <h4>1. บัญชีรับเงิน <span class="pay-sync" id="paySync"></span></h4>
+          <form id="paySettingsForm" novalidate>
+            <fieldset class="pay-modes">
+              <legend class="sr-only">ประเภทบัญชีรับเงิน</legend>
+              <label><input type="radio" name="payMode" value="promptpay">
+                <span><b>PromptPay — ทดสอบด้วยบัญชีส่วนตัว</b><br>ใช้ระหว่างรอ Biller ID · เงินเข้าแบบไม่มีเลขอ้างอิง ต้องตรวจยอดในแอปธนาคารเอง</span></label>
+              <label><input type="radio" name="payMode" value="biller">
+                <span><b>Bill Payment — Biller ID ของเทศบาล</b><br>เมื่อธนาคารอนุมัติ · QR มีเลขผู้ใช้น้ำ (Ref1) + เลขที่บิล (Ref2) ธนาคารแจ้งผลพร้อมเลขอ้างอิง</span></label>
+            </fieldset>
+            <label class="pay-field" data-mode="promptpay">เบอร์มือถือ / เลขบัตรประชาชน / e-Wallet ที่ผูก PromptPay
+              <input type="text" id="payPromptpayId" inputmode="numeric" autocomplete="off" placeholder="เช่น 08x-xxx-xxxx"></label>
+            <label class="pay-field" data-mode="biller">Biller ID 15 หลัก (เลขผู้เสียภาษีเทศบาล 13 หลัก + suffix 2 หลักจากธนาคาร)
+              <input type="text" id="payBillerId" inputmode="numeric" autocomplete="off"></label>
+            <label class="pay-field">ชื่อบัญชีที่ต้องขึ้นตอนสแกน (แสดงให้ผู้จ่ายตรวจ)
+              <input type="text" id="payPayeeName" maxlength="60" autocomplete="off" placeholder="เช่น นาย ก. ทดสอบ / ชื่อหน่วยงาน"></label>
+            <p class="pay-msg" id="paySettingsMsg" role="status"></p>
+            <div class="pay-row">
+              <button type="submit" class="layer-btn active"><i class="fas fa-save"></i> บันทึก</button>
+              <button type="button" class="layer-btn" id="payTestBtn"><i class="fas fa-vial"></i> สร้าง QR ทดสอบ ฿1.00</button>
+            </div>
+          </form>
+          <div class="pay-test" id="payTestBox" hidden>
+            <div id="payTestQr" class="qr-code-box"></div>
+            <div class="pay-test-info">
+              <b>ทดสอบกับแอปธนาคาร</b>
+              <ol>
+                <li>สแกน QR นี้ด้วยแอปธนาคาร (มือถืออีกเครื่อง หรือบันทึกรูปแล้วสแกนจากรูป)</li>
+                <li>ชื่อผู้รับที่แอปแสดงต้องตรงกับ "<span id="payTestPayee"></span>"</li>
+                <li>ยอดต้องขึ้น ฿1.00 — จะกดโอนจริงหรือยกเลิกก็ได้</li>
+              </ol>
+              <details><summary>ข้อมูลใน QR</summary><table class="pay-tlv" id="payTestTlv"></table></details>
+            </div>
+          </div>
+        </section>
+        <section class="pay-sec">
+          <h4>2. ตรวจรับชำระ รอบ <span id="payPeriod"></span>
+            <button type="button" class="layer-btn pay-print-all" id="payPrintAll"><i class="fas fa-file-invoice"></i> พิมพ์ใบแจ้งค่าน้ำทั้งหมด</button></h4>
+          <p class="pay-hint" id="payLedgerHint"></p>
+          <div class="pay-table-wrap">
+            <table class="pay-table">
+              <thead><tr><th>เลขผู้ใช้น้ำ</th><th>ชื่อ</th><th class="r">ยอด (บาท)</th><th>สถานะ</th><th></th></tr></thead>
+              <tbody id="payLedgerRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- External Libraries -->
+  <!-- Leaflet.js -->
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <!-- Chart.js (ล็อกเวอร์ชัน 4.4.4) -->
+  <script src="vendor/chartjs/chart.umd.js"></script>
+  <!-- QRCode.js -->
+  <script src="vendor/qrcodejs/qrcode.min.js"></script>
+
+  <!-- Application Logic -->
+  <script src="js/avatars.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app-update.js"></script>
+  <script src="js/appbar.js"></script>
+  <script src="js/nav-back.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/org.js"></script>
+  <script src="js/customers.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/plants.js"></script>
+  <script src="js/pipe-survey.js"></script>
+  <script src="js/pipe-draw.js"></script>
+  <script src="js/map-print.js"></script>
+  <script src="js/thai-qr.js"></script>
+  <script src="js/payment.js"></script>
+  <script src="js/billing.js"></script>
+  <script src="js/readings.js"></script>
+  <script src="js/meter-geo.js"></script>
+  <script src="js/receipt.js"></script>
+  <script src="js/app.js"></script>
+
+  <script src="js/maintenance.js"></script>
+</body>
+</html>

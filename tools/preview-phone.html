@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  ตัวอย่างสำหรับตรวจหน้าตาแอปที่ความกว้างมือถือจริง (390px)
+  ใช้: เปิดไฟล์นี้ในเบราว์เซอร์ dev (ไม่ใช่แอป) แล้วเลือก ?app=user หรือ ?app=staff
+  ต้อง build dist ก่อน: node tools/build-app.mjs user|staff
+-->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: #334155; display: flex; justify-content: center; }
+  iframe { width: 390px; height: 844px; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+  <iframe id="phone" src="../dist/user/index.html"></iframe>
+  <script>
+    // เลือกแอปที่จะดูผ่าน ?app=user|staff (ใช้ตรวจภาพที่ความกว้างจริงของมือถือ)
+    const app = new URLSearchParams(location.search).get("app") || "user";
+    document.getElementById("phone").src = `../dist/${app}/index.html`;
+  </script>
+</body>
+</html>

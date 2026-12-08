@@ -1,0 +1,40 @@
+.DS_Store
+.claude/settings.local.json
+server/.env
+server/backups/
+
+# ข้อมูลจากเซิร์ฟเวอร์ชั่วคราว (tools/local-server.mjs)
+# ข้อมูลทั้งหมดของหน่วยงานอยู่เฉพาะเครื่อง ไม่ขึ้น git
+data/*
+
+
+# ---- แอปมือถือ (Capacitor) ----
+node_modules/
+# native project สร้างใหม่ได้จาก CI / APK ดาวน์โหลดมาจาก GitHub Actions — ไม่ต้องขึ้น git
+android/
+android-apk/
+# แอปแยก 2 ตัว (แอปผู้ใช้น้ำ / แอปเจ้าหน้าที่) — native project สร้างใหม่ได้จาก CI
+android-user/
+android-staff/
+# ผลลัพธ์จาก tools/build-app.mjs (สร้างใหม่ได้เสมอ)
+dist/
+# config ของ Capacitor เขียนใหม่ทุกครั้งที่ build (appId/ชื่อแอป/webDir ต่างกันตามแอป)
+capacitor.config.json
+
+# ---- ล็อกเซิร์ฟเวอร์ & ไฟล์ช่วยเหลือเฉพาะเครื่อง (ไม่ควรขึ้น git) ----
+*.log
+open-firewall-port.cmd
+restore-dhcp.cmd
+set-static-ip.cmd
+set-static-ip.ps1
+add-firewall-rule.ps1
+
+# ทะเบียนผู้ใช้น้ำจริง (ชื่อ-ที่อยู่ — ข้อมูลส่วนบุคคล) ไม่ขึ้น git: เครื่องเซิร์ฟเวอร์รับไฟล์นี้ด้วยมือ (SERVER_SETUP.md)
+# สร้างด้วย tools/import-customers.mjs · แอปมือถือไม่ฝังไฟล์นี้อีกแล้ว (ดู tools/build-app.mjs)
+web/js/customers.js
+
+# APK ที่ build บนเครื่อง (สร้างใหม่ได้)
+apk-out/
+
+# ข้อมูลส่งออกจากระบบเดิม (เลขบัตรประชาชน/ชื่อ-ที่อยู่ผู้ใช้น้ำจริง — PDPA) ห้ามขึ้น git
+CSV/

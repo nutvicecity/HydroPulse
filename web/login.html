@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เข้าสู่ระบบ | HydroPulse</title>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="icon" type="image/png" href="images/hydropulse_logo.png">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="login-brand" aria-hidden="true">
+      <img src="images/hydropulse_logo.png" alt="">
+      <h2>HydroPulse</h2>
+      <p>Water Management Software<br>Smart Systems</p>
+    </section>
+
+    <section class="login-panel">
+      <img class="login-logo-sm" src="images/hydropulse_logo.png" alt="HydroPulse">
+
+      <div id="loadingBox" class="login-note"><i class="fas fa-circle-notch fa-spin"></i> กำลังตรวจสอบ…</div>
+
+      <!-- เข้าสู่ระบบ -->
+      <form id="loginForm" hidden novalidate>
+        <h1>เข้าสู่ระบบ</h1>
+        <p class="login-sub">HydroPulse · Water Management Software สำหรับเจ้าหน้าที่กองการประปา</p>
+        <label class="login-field">ชื่อผู้ใช้
+          <input type="text" id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <label class="login-field">รหัสผ่าน
+          <span class="login-pw">
+            <input type="password" id="loginPass" autocomplete="current-password" required>
+            <button type="button" class="login-eye" data-eye="loginPass" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><i class="fas fa-eye"></i></button>
+          </span>
+        </label>
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button type="submit" class="login-submit" id="loginBtn">เข้าสู่ระบบ</button>
+        <p class="login-hint">ลืมรหัสผ่าน ให้ผู้ดูแลระบบตั้งรหัสใหม่ให้ที่หน้าแอดมิน</p>
+      </form>
+
+
+      <!-- ตั้งค่าครั้งแรก -->
+      <form id="setupForm" hidden novalidate>
+        <h1>สร้างบัญชีผู้ดูแลระบบ</h1>
+        <p class="login-sub">ยังไม่มีบัญชีในระบบ บัญชีนี้จะจัดการผู้ใช้คนอื่นได้ทั้งหมด</p>
+        <label class="login-field">ชื่อที่แสดง
+          <input type="text" id="setupName" maxlength="80" autocomplete="name" placeholder="เช่น สมชาย ใจดี">
+        </label>
+        <label class="login-field">ชื่อผู้ใช้
+          <input type="text" id="setupUser" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="อังกฤษตัวเล็ก ตัวเลข . _ - อย่างน้อย 3 ตัว" required>
+        </label>
+        <label class="login-field">รหัสผ่าน
+          <span class="login-pw">
+            <input type="password" id="setupPass" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร" required>
+            <button type="button" class="login-eye" data-eye="setupPass" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><i class="fas fa-eye"></i></button>
+          </span>
+        </label>
+        <label class="login-field">ยืนยันรหัสผ่าน
+          <input type="password" id="setupPass2" autocomplete="new-password" required>
+        </label>
+        <p class="login-error" id="setupError" role="alert"></p>
+        <button type="submit" class="login-submit" id="setupBtn">สร้างบัญชีและเข้าสู่ระบบ</button>
+      </form>
+
+      <!-- ยังไม่มีบัญชี แต่เปิดจากเครื่องอื่น -->
+      <div id="setupRemote" class="login-note is-warn" hidden>
+        <i class="fas fa-lock"></i>
+        <p><b>ระบบยังไม่มีบัญชีผู้ดูแล</b><br>บัญชีแรกต้องสร้างจากเครื่องที่เปิดเซิร์ฟเวอร์ ที่ http://localhost:8787</p>
+      </div>
+
+      <!-- โหมดล็อกอินกลาง: เข้าสู่ระบบไม่สำเร็จ -->
+      <div id="centralNote" class="login-note is-warn" hidden>
+        <i class="fas fa-user-lock"></i>
+        <p><b>เข้าสู่ระบบประปาไม่สำเร็จ</b><br>บัญชีของคุณอาจยังไม่ได้รับสิทธิ์ใช้ระบบประปา หรือติดต่อระบบล็อกอินกลางไม่ได้<br><a href="/sso/login">ลองเข้าสู่ระบบอีกครั้ง</a></p>
+      </div>
+
+      <div id="serverDown" class="login-note is-warn" hidden>
+        <i class="fas fa-plug-circle-xmark"></i>
+        <p><b>ติดต่อเซิร์ฟเวอร์ไม่ได้</b><br>ลองเปิดหน้านี้ใหม่ หรือตรวจว่าเปิดเซิร์ฟเวอร์อยู่</p>
+      </div>
+
+      <p class="login-insecure" id="insecureNote" hidden>
+        <i class="fas fa-triangle-exclamation"></i> การเชื่อมต่อนี้ไม่ได้เข้ารหัส (http) ใช้เฉพาะในเครือข่ายที่เชื่อถือได้
+      </p>
+    </section>
+  </main>
+  <script src="js/login.js"></script>
+  <script src="js/maintenance.js"></script>
+</body>
+</html>
