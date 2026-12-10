@@ -83,7 +83,8 @@ window.TKTAuth = (() => {
   const SECTIONS = [
     { href: "/", icon: "fa-map-location-dot", label: "แดชบอร์ดรวม (แผนที่)", roles: ["admin", "director"] },
     { href: "/collect.html", icon: "fa-cash-register", label: "จัดเก็บค่าน้ำประปา", roles: ["admin", "collector", "director"] },
-    { href: "/?app=staff", icon: "fa-mobile-screen-button", label: "แอปเจ้าหน้าที่", roles: ["admin", "collector"] },
+    { href: "/?app=staff", icon: "fa-mobile-screen-button", label: "แอปเจ้าหน้าที่", roles: ["admin", "collector", "staff"] },
+    { href: "/meter/", icon: "fa-gauge-high", label: "จดมิเตอร์ (และรับชำระ)", roles: ["admin", "collector", "staff"] },
     { href: "/admin.html", icon: "fa-user-shield", label: "หน้าแอดมิน", roles: ["admin"] }
   ];
   function navLinks() {

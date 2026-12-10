@@ -30,8 +30,10 @@
  *   GET  /api/collect/export.csv?kind=receipts|remittances   ส่งออก CSV (ไม่มีชื่อ-ที่อยู่)
  *   POST /api/collect/google                  { url, token } ตั้งค่าสำรองขึ้น Google Sheet (admin) · { test:true } ส่งทันที
  *
- * สิทธิ์ของแต่ละบทบาท (ROLES ใน auth.mjs): admin = ผู้พัฒนาระบบ ทุกส่วน · collector = ฝ่ายจัดเก็บ แอปเจ้าหน้าที่ + จัดเก็บค่าน้ำ ·
- *   director = ผู้อำนวยการกองการประปา จัดเก็บค่าน้ำ + แดชบอร์ดแผนที่ + มอนิเตอร์ (ดูอย่างเดียว) — คุมที่ PAGE_ROLES + การเขียนแต่ละ API
+ * สิทธิ์ของแต่ละบทบาท (ROLES ด้านล่าง): admin = ผู้ดูแลระบบ ทุกส่วน · director = ผู้อำนวยการ ดูจัดเก็บ + แดชบอร์ดแผนที่ (ดูอย่างเดียว) ·
+ *   collector = เจ้าหน้าที่จัดเก็บ แอปเจ้าหน้าที่ + แอปจดมิเตอร์ + จัดเก็บค่าน้ำ + รับชำระเงินในแอปจดมิเตอร์ ·
+ *   staff = เจ้าหน้าที่ทั่วไป แอปเจ้าหน้าที่ + แอปจดมิเตอร์ (จดเลข/พิกัด/แจ้งมิเตอร์เสีย) — รับชำระเงินไม่ได้ · user = ผู้ใช้น้ำ แอปผู้ใช้น้ำเท่านั้น
+ *   คุมที่ PAGE_ROLES + การเขียนแต่ละ API (รับเงิน = COLLECT_WRITERS)
  * สำรองข้อมูลทุกวัน: คัดลอกไฟล์ใน data/ ทั้งหมด → data/backup/daily/YYYY-MM-DD/ (เก็บ 90 วัน) + ส่งยอดจัดเก็บขึ้น Google Sheet ถ้าตั้งไว้
  */
 
@@ -65,10 +67,10 @@ const APP_VERSION = (() => { try { return readFileSync(path.join(ROOT, "VERSION"
 // ตั้งค่ารับชำระเงิน (เลข PromptPay / Biller ID) + บันทึกรับชำระ — ไม่เก็บใน git (data/ อยู่ใน .gitignore)
 // readings = เลขมิเตอร์ที่เจ้าหน้าที่จด (js/readings.js)
 // cash-claims = เงินสดที่เจ้าหน้าที่แจ้งว่าเก็บหน้างาน (js/cash-claims.js) — staff เพิ่มได้เฉพาะรายการ pending, ยืนยัน/ปฏิเสธได้เฉพาะ admin/finance (ดู claimsAllowed)
-const DOCS = { "payment-settings": ["admin"], "payments": ["admin", "collector"], "readings": ["admin", "collector"], "cash-claims": ["admin", "collector"],
+const DOCS = { "payment-settings": ["admin"], "payments": ["admin", "collector"], "readings": ["admin", "collector", "staff"], "cash-claims": ["admin", "collector"],
   "org-settings": ["admin"],   // ข้อมูลหน่วยงานที่นำระบบไปใช้ (js/org.js) — ผู้ดูแลแก้ได้ ทุกคนที่ล็อกอินอ่านได้
-  "meter-geo": ["admin", "collector"],     // meter-geo = พิกัดมิเตอร์ที่เจ้าหน้าที่บันทึกตอนจด (js/meter-geo.js) ใช้ปักจุดบนแผนที่ประปา
-  "meter-issues": ["admin", "collector"] }; // meter-issues = แจ้งมิเตอร์เสียจากแอปจดมิเตอร์ (web/meter/)
+  "meter-geo": ["admin", "collector", "staff"],     // meter-geo = พิกัดมิเตอร์ที่เจ้าหน้าที่บันทึกตอนจด (js/meter-geo.js) ใช้ปักจุดบนแผนที่ประปา
+  "meter-issues": ["admin", "collector", "staff"] }; // meter-issues = แจ้งมิเตอร์เสียจากแอปจดมิเตอร์ (web/meter/)
 
 // พิกัดต้องเป็นตัวเลขจริงในช่วงโลก (กันข้อมูลขยะ/ฝัง HTML ในเอกสารที่หน้าแผนที่นำไปแสดง)
 function validMeterGeo(data) {
@@ -114,7 +116,7 @@ function claimsAllowed(role, existing, incoming) {
   }
   return true;
 }
-const PIPE_WRITERS = ["admin", "collector"];
+const PIPE_WRITERS = ["admin", "collector", "staff"];
 
 // ---- ซิงก์เลขมิเตอร์: ตรวจรูปแบบรายการ + ต่อคิว read-merge-write (กันสองคำขอแย่งกันอ่าน-เขียนไฟล์เดียวกัน) ----
 const READING_KEY = /^([^|]{1,40})\|(\d{4}-\d{2})$/;
@@ -148,13 +150,13 @@ const ADMIN_FILE = /^\/(admin\.html|js\/admin\.js|css\/admin\.css)$/;   // ห�
 const PAGE_ROLES = {
   "/collect.html": ["collector", "director"],
   "/index.html": ["director"],          // แดชบอร์ดรวม + แผนที่
-  "/index.html?staff": ["collector"],   // แอปเจ้าหน้าที่บนเว็บ (/?app=staff)
-  "/meter/index.html": ["collector"]    // แอปจดมิเตอร์หน้าเดียว (web/meter/ — ตัวอักษรใหญ่ ใช้ง่าย)
+  "/index.html?staff": ["collector", "staff"],   // แอปเจ้าหน้าที่บนเว็บ (/?app=staff)
+  "/meter/index.html": ["collector", "staff"]    // แอปจดมิเตอร์หน้าเดียว (web/meter/ — ตัวอักษรใหญ่ ใช้ง่าย)
 };
 // หน้าที่ต้องมีสิทธิ์ "ระบบ" ของตัวเองด้วย (ผู้ดูแลกำหนดรายคนที่ Log in by Toe — ดู tools/apps.mjs) · smartwork/ และ toenews/ ตรวจใน handleStatic
 const PAGE_APP = { "/collect.html": "tkt-collect", "/index.html": "tkt-water" };
 // หน้าแรกของแต่ละบทบาท (เปิดหน้าที่ไม่มีสิทธิ์ = พาไปที่นี่)
-const HOME = { admin: "/", collector: "/collect.html", director: "/collect.html", user: "/dist/user/" };
+const HOME = { admin: "/", collector: "/collect.html", director: "/collect.html", staff: "/meter/", user: "/dist/user/" };
 const COLLECT_WRITERS = ["admin", "collector"];
 const COLLECT_READERS = ["admin", "collector", "director"];
 
@@ -264,10 +266,10 @@ customers.items.forEach(c => customerByCode.set(c.memberCode, c));
 
 // บัญชีใช้โค้ดเดียวกับระบบล็อกอินกลาง (Log in by Toe): บทบาท admin/collector/director = เจ้าหน้าที่ · user = ผู้ใช้น้ำ (ผูกกับเลขสมาชิกด้วยรหัสสิทธิ์ที่ผู้ดูแลเจนให้)
 // สมัครบัญชีเองปิดไว้ (เปิดได้ด้วย TKT_REGISTRATION=on เฉพาะเซิร์ฟเวอร์ทดสอบ) · รหัสสิทธิ์ผูกเลขสมาชิกต้องมีทะเบียน (member) ถึงจะเจนได้
-const ROLES = { admin: "ผู้พัฒนาระบบ", collector: "ฝ่ายจัดเก็บ", director: "ผู้อำนวยการกองการประปา", user: "ผู้ใช้น้ำ" };
+const ROLES = { staff: "เจ้าหน้าที่ทั่วไป", collector: "เจ้าหน้าที่จัดเก็บ", director: "ผู้อำนวยการ", admin: "ผู้ดูแลระบบ", user: "ผู้ใช้น้ำ" };
 const SYSTEMS = { "tkt-water": "ระบบประปาอัจฉริยะ (TKT Water)" };
 const authLocal = () => createAuth({
-  dataDir: DATA, writeJson, readBody, send, roles: ROLES, systems: SYSTEMS, legacyRoles: { finance: "collector", staff: "collector" },
+  dataDir: DATA, writeJson, readBody, send, roles: ROLES, systems: SYSTEMS, legacyRoles: { finance: "collector" },
   registration: { enabled: process.env.TKT_REGISTRATION === "on", role: "user" },
   member: code => customerByCode.get(code), trustProxy: BEHIND_PROXY,
   info: () => ({ server: { lan: LAN, https: HTTPS || BEHIND_PROXY, port: PORT, startedAt: STARTED_AT, node: process.version } })
@@ -427,7 +429,7 @@ async function handleApi(req, res, url) {
   }
 
   if (url.pathname === "/api/customers/export" && req.method === "GET") {
-    if (!["admin", "collector"].includes(user.role)) return send(res, 403, { ok: false, error: "forbidden" });
+    if (!["admin", "collector", "staff"].includes(user.role)) return send(res, 403, { ok: false, error: "forbidden" });
     await auth.audit("customers_export", req, { count: customers.items.length }, user);
     return send(res, 200, { ok: true, system: customers.system, importedAt: customers.importedAt, total: customers.total, items: customers.items });
   }

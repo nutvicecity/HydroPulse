@@ -85,7 +85,7 @@
         .then(function (x) {
           if (x.s !== 200 || !x.j.ok || !x.j.token) throw new Error(x.j.error || (x.s === 401 ? 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' : 'เข้าสู่ระบบไม่สำเร็จ (' + x.s + ')'));
           var u = x.j.user || {};
-          if (['admin', 'collector'].indexOf(u.role) < 0) throw new Error('บัญชีนี้ไม่ใช่ฝ่ายจัดเก็บ จดมิเตอร์ไม่ได้');
+          if (['admin', 'collector', 'staff'].indexOf(u.role) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์จดมิเตอร์ (ใช้บัญชีเจ้าหน้าที่)');
           if (user && user.username && user.username !== u.username) set(REG_KEY, null);   // คนละบัญชี: ไม่ใช้รายชื่อของคนก่อน
           set(TOKEN_KEY, x.j.token); set(USER_KEY, JSON.stringify({ username: u.username, displayName: u.displayName, role: u.role }));
           location.reload();

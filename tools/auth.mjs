@@ -567,9 +567,10 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       if (err) return fail(res, 400, err);
       const hash = await hashPassword(body.password);
       if (users.some(u => u.username === username)) return fail(res, 409, "ชื่อผู้ใช้นี้มีอยู่แล้ว");
-      const sys = body.systems === undefined ? [] : cleanSystems(body.systems);
-      if (!sys) return fail(res, 400, "ระบบที่เลือกไม่ถูกต้อง");
-      const user = { id: crypto.randomUUID(), username, displayName: cleanName(body.displayName) || username, role: body.role, systems: sys, active: true, mustChange: true, passwordHash: hash, createdAt: new Date().toISOString() };
+      // ไม่ระบุระบบ = ไม่ตั้งรายการ systems (ให้บทบาทเป็นตัวตัดสินสิทธิ์เข้าแต่ละส่วน ตาม tools/apps.mjs) — ใส่ [] จะกลายเป็น "ไม่มีสิทธิ์ทุกระบบ" (เจ้าหน้าที่จัดเก็บเปิดหน้าจัดเก็บ/รับเงินไม่ได้)
+      const sys = body.systems === undefined ? undefined : cleanSystems(body.systems);
+      if (sys === null || (body.systems !== undefined && !sys)) return fail(res, 400, "ระบบที่เลือกไม่ถูกต้อง");
+      const user = { id: crypto.randomUUID(), username, displayName: cleanName(body.displayName) || username, role: body.role, ...(sys ? { systems: sys } : {}), active: true, mustChange: true, passwordHash: hash, createdAt: new Date().toISOString() };
       users.push(user);
       await saveUsers();
       await audit("user_create", req, { target: username, role: user.role }, me);

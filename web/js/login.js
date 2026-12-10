@@ -12,7 +12,7 @@
   }
   // ไปหน้าเดิม (ถ้ามี next — เซิร์ฟเวอร์พาไปหน้าแรกของบทบาทเองถ้าไม่มีสิทธิ์) · ไม่มี = หน้าแรกของบทบาทนั้น
   // ผู้ใช้น้ำ → แอปผู้ใช้น้ำ · ฝ่ายจัดเก็บ/ผู้อำนวยการ → จัดเก็บค่าน้ำ · ผู้พัฒนาระบบ → แดชบอร์ดรวม
-  const HOME = { user: "/dist/user/", collector: "/collect.html", director: "/collect.html" };
+  const HOME = { user: "/dist/user/", collector: "/collect.html", director: "/collect.html", staff: "/meter/" };
   const goNext = role => {
     if (new URLSearchParams(location.search).get("next")) return location.replace(nextUrl());
     location.replace(HOME[role] || "/");

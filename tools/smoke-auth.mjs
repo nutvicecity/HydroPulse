@@ -9,9 +9,10 @@ import assert from "node:assert/strict";
 const ROOT = process.argv[2];
 const freePort = () => new Promise(r => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
 const dir = await mkdtemp(path.join(tmpdir(), "tkt-smoke-"));
-// users.json แบบเก่า: บทบาทรุ่นก่อน staff/finance ต้องถูกแปลงเป็น collector (รหัสผ่านใช้ไม่ได้ ใช้ดูแค่บทบาท)
+// users.json แบบเก่า: บทบาทรุ่นก่อน finance ต้องถูกแปลงเป็น collector (staff = เจ้าหน้าที่ทั่วไป เป็นบทบาทจริงแล้ว ไม่แปลง) (รหัสผ่านใช้ไม่ได้ ใช้ดูแค่บทบาท)
 await writeFile(path.join(dir, "users.json"), JSON.stringify({ users: [
-  { id: "11111111-1111-4111-8111-111111111111", username: "oldstaff", displayName: "เก่า", role: "staff", active: true, passwordHash: "x", createdAt: new Date().toISOString() },
+  { id: "11111111-1111-4111-8111-111111111111", username: "oldfinance", displayName: "เก่า", role: "finance", active: true, passwordHash: "x", createdAt: new Date().toISOString() },
+  { id: "33333333-3333-4333-8333-333333333333", username: "oldstaff", displayName: "เก่า2", role: "staff", active: true, passwordHash: "x", createdAt: new Date().toISOString() },
   { id: "22222222-2222-4222-8222-222222222222", username: "oldadmin", displayName: "แอดมินเก่า", role: "admin", active: true, passwordHash: "x", createdAt: new Date().toISOString() }
 ] }));
 const port = await freePort();
@@ -26,7 +27,7 @@ try {
   assert.equal(st.s, 200);
   const migrated = JSON.parse((await import("node:fs")).readFileSync(path.join(dir, "users.json"), "utf8")).users.map(u => `${u.username}:${u.role}`);
   console.log("roles after load:", migrated.join(", "));
-  assert.deepEqual(migrated, ["oldstaff:collector", "oldadmin:admin"], "บทบาทรุ่นเก่าต้องถูกแปลง");
+  assert.deepEqual(migrated, ["oldfinance:collector", "oldstaff:staff", "oldadmin:admin"], "บทบาทรุ่นเก่าต้องถูกแปลง");
   // หน้าเว็บต้องล็อกอิน
   const page = await call("GET", "/index.html"); console.log("index no login ->", page.s, page.loc); assert.ok([302, 401].includes(page.s));
   const doc = await call("GET", "/api/customers/export"); assert.equal(doc.s, 401);

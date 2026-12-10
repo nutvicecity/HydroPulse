@@ -124,7 +124,8 @@ button:focus-visible, input:focus-visible { outline: 4px solid #F2B84B; outline-
 .sheet h2 { font-size: 30px; font-weight: 800; line-height: 1.25; }
 .sheet p { font-size: 22px; line-height: 1.5; }
 .sheet ol { font-size: 22px; line-height: 1.5; padding-left: 28px; display: flex; flex-direction: column; gap: 6px; }
-.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.cmp div { min-width: 0; overflow-wrap: anywhere; }
 .cmp div { background: #F4F2EC; border-radius: 14px; padding: 10px 14px; font-size: 19px; color: var(--muted); }
 .cmp b { display: block; font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .cmp .hi { background: var(--amber-tint); color: var(--amber); }
@@ -289,6 +290,28 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
 .big-check { box-shadow: 0 0 0 14px #dfe2e6, 0 10px 24px rgba(23,118,58,.35); }
 .banner { box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.08); }
 @media (prefers-reduced-motion: reduce) { .house, .village, .key, .save, .btn { transition: none; } }
+
+/* ===== รับชำระค่าน้ำ (เฉพาะผู้ดูแลระบบ/เจ้าหน้าที่จัดเก็บ) ===== */
+.sheet-ico.green { background: var(--green-tint); }
+.paybox { display: flex; align-items: center; gap: 10px; border-radius: 16px; padding: 8px 12px; font-size: 20px; font-weight: 700; }
+.paybox[hidden] { display: none; }
+.paybox.paid { background: var(--green-tint); color: var(--green); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.08); }
+.paybox.none { background: var(--soft); color: var(--muted); font-weight: 600; font-size: 18px; }
+.paybox.due { padding: 0; }
+.paybox .paybtn { width: 100%; min-height: 64px; flex-direction: row; gap: 10px; background: linear-gradient(180deg, #1f9d55, #136a35); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.2), 0 8px 18px rgba(23,118,58,.35); }
+.paymeth { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.paymeth .meth { min-height: 60px; border-radius: 16px; font-size: 24px; font-weight: 800; background: var(--t3-key-silver); box-shadow: var(--t3-bevel-silver), 0 4px 8px rgba(24,28,34,.14); color: var(--ink); }
+.paymeth .meth[aria-pressed="true"] { background: linear-gradient(180deg, #43474e, #17191c); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -3px 0 rgba(0,0,0,.45); }
+.payerr { color: var(--red); font-size: 20px; font-weight: 700; min-height: 1em; }
+.payerr:empty { display: none; }
+#rcptPrint { display: none; }
+@media print {
+  body > *:not(#rcptPrint) { display: none !important; }
+  #rcptPrint:not([hidden]) { display: block !important; width: 72mm; margin: 0 auto; font-size: 12pt; color: #000; }
+  #rcptPrint h1 { font-size: 15pt; text-align: center; margin-bottom: 2mm; }
+  #rcptPrint p { text-align: center; margin-bottom: 3mm; }
+  #rcptPrint .rr { display: flex; justify-content: space-between; gap: 6mm; border-bottom: 1px dotted #666; padding: 1mm 0; }
+}
 </style>
 </head>
 <body>
@@ -357,6 +380,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
       <div class="hrow"><div class="no" id="rHouseNo"></div><div class="hbtns"><button class="geo-btn" id="geoBtn" type="button" aria-pressed="false" title="กดเพื่อบันทึกพิกัดมิเตอร์ใหม่ตอนกดบันทึก"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><span id="geoBtnText">พิกัด</span></button><button class="issue-btn" id="issueBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></svg>แจ้งเสีย</button></div></div>
       <div class="meta"><b id="rName"></b> · <span id="rMeter"></span></div>
     </div>
+    <div class="paybox" id="payBar" hidden></div>
     <div class="display" aria-live="polite"><div class="lbl">เลขที่<br>อ่านได้</div><div class="num" id="rValue"></div></div>
     <div class="usage none" id="rUsage"></div>
     <div class="pad" id="pad">
@@ -379,10 +403,14 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
       <div class="r"><span id="dTotalL">ค่าน้ำ</span><b id="dTotal"></b></div>
       <div class="loc" id="dLoc"></div>
     </div>
+    <div class="paybox" id="dPay" hidden></div>
     <button class="btn primary" id="nextBtn" type="button"></button>
     <button class="link" id="editBtn" type="button">แก้ไขเลขบ้านนี้</button>
   </section>
 </div>
+
+<!-- ใบเสร็จสำหรับพิมพ์ (เฉพาะตอนสั่งพิมพ์) -->
+<div id="rcptPrint" hidden></div>
 
 <!-- bottom sheet (เตือนค่าผิดปกติ / วิธีเปิด GPS) -->
 <div class="dim" id="dim" hidden></div>

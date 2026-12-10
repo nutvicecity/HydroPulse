@@ -72,9 +72,11 @@
           </div>
         </div>
         <dl class="adm-roles">
-          <div><dt>ผู้ดูแลระบบ</dt><dd>ทำได้ทุกอย่าง รวมถึงจัดการผู้ใช้และแก้บัญชีรับเงิน</dd></div>
-          <div><dt>การเงิน</dt><dd>ยืนยันรับชำระค่าน้ำ พิมพ์บิล · แก้บัญชีรับเงินและวาดเส้นท่อไม่ได้</dd></div>
-          <div><dt>เจ้าหน้าที่</dt><dd>สำรวจและวาดเส้นท่อ ดูข้อมูล · ยืนยันรับเงินไม่ได้</dd></div>
+          <div><dt>ผู้ใช้น้ำ</dt><dd>ใช้แอปผู้ใช้น้ำเท่านั้น (ดูบิล ประวัติ แจ้งท่อแตก)</dd></div>
+          <div><dt>เจ้าหน้าที่ทั่วไป</dt><dd>แอปเจ้าหน้าที่ + แอปจดมิเตอร์ (จดเลข พิกัด แจ้งมิเตอร์เสีย สำรวจท่อ) · <b>รับชำระเงินไม่ได้</b></dd></div>
+          <div><dt>เจ้าหน้าที่จัดเก็บ</dt><dd>ทุกอย่างของเจ้าหน้าที่ทั่วไป + ระบบจัดเก็บ + <b>รับชำระค่าน้ำในแอปจดมิเตอร์</b> (เงินสด/โอน) ออกใบเสร็จและนำส่งเงิน</dd></div>
+          <div><dt>ผู้อำนวยการ</dt><dd>ดูระบบจัดเก็บและแดชบอร์ดแผนที่ · ดูอย่างเดียว รับเงินไม่ได้</dd></div>
+          <div><dt>ผู้ดูแลระบบ</dt><dd>ทำได้ทุกอย่าง รวมถึงจัดการผู้ใช้ ตั้งค่าบัญชีรับเงิน และยกเลิกใบนำส่ง</dd></div>
         </dl>
       </section>
 
@@ -153,7 +155,7 @@
       <label>ชื่อที่แสดง<input type="text" name="displayName" maxlength="80" autocomplete="off"></label>
       <label>ชื่อผู้ใช้ (อังกฤษตัวเล็ก ตัวเลข . _ -)<input type="text" name="username" maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
       <label>สิทธิ์
-        <select name="role"><option value="staff">เจ้าหน้าที่</option><option value="finance">การเงิน</option><option value="admin">ผู้ดูแลระบบ</option></select>
+        <select name="role"><option value="staff">เจ้าหน้าที่ทั่วไป</option><option value="collector">เจ้าหน้าที่จัดเก็บ</option><option value="director">ผู้อำนวยการ</option><option value="admin">ผู้ดูแลระบบ</option><option value="user">ผู้ใช้น้ำ</option></select>
       </label>
       <label>รหัสผ่านชั่วคราว
         <span class="adm-pw-row"><input type="text" name="password" autocomplete="off" spellcheck="false" required><button type="button" class="adm-btn" data-generate>สุ่มรหัส</button></span>

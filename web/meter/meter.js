@@ -35,7 +35,8 @@
     var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.appendChild(p); return s;
   }
   var CHECK = 'm4 12 5 5L20 6', CHEV = 'm9 5 7 7-7 7', WARN = 'M12 3 2 20h20L12 3zM12 10v4M12 17h.01',
-    PIN = 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', CLOCK = 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z';
+    PIN = 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', CLOCK = 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
+    BAHT = 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6.5 12h.01M17.5 12h.01';
 
   // ---------- รอบบิล ----------
   var now = new Date();
@@ -193,6 +194,7 @@
     // พิกัดมิเตอร์ดึงทุกครั้ง: พิกัดที่บันทึกจากแอปเดิม/แผนที่ ใช้ร่วมกัน (ค้นหาใกล้ฉัน + ไม่บันทึกทับ)
     var jobs = [TKTReadings.sync(), Issues.sync()];
     if (window.TKTMeterGeo) jobs.push(TKTMeterGeo.sync());
+    if (Pay.can()) jobs.push(Pay.sync());
     return Promise.all(jobs).then(function (res) {
       if (res[0] && res[0].ok === false && navigator.onLine) return checkAuth();
     }).then(paintChrome, paintChrome);
@@ -328,8 +330,10 @@
     b.appendChild(info);
     if (dist != null) b.appendChild(el('div', 'dist', fmtDist(dist)));
     if (r) {
-      var badge = el('div', 'done-badge');
-      badge.appendChild(icon(CHECK, '#17763A', 26)); badge.appendChild(document.createTextNode('จดแล้ว'));
+      var due = Pay.owed(m), paid = Pay.paid(m);
+      var badge = el('div', 'done-badge' + (due ? ' flag-badge' : ''));
+      if (due) { badge.appendChild(icon(BAHT, '#9A4A00', 26)); badge.appendChild(document.createTextNode('ค้าง ฿' + int(due))); }
+      else { badge.appendChild(icon(CHECK, '#17763A', 26)); badge.appendChild(document.createTextNode(paid ? 'ชำระแล้ว' : 'จดแล้ว')); }
       b.appendChild(badge);
     } else if (bad) {
       var bb = el('div', 'done-badge flag-badge');
@@ -338,7 +342,7 @@
     } else {
       var c = el('div', 'chev'); c.appendChild(icon(CHEV, '#1B1F24', 22)); b.appendChild(c);
     }
-    b.setAttribute('aria-label', (m.houseNo ? 'บ้านเลขที่ ' + m.houseNo : m.memberCode) + ' ' + (m.fullName || '') + (r ? ' จดแล้ว' : ''));
+    b.setAttribute('aria-label', (m.houseNo ? 'บ้านเลขที่ ' + m.houseNo : m.memberCode) + ' ' + (m.fullName || '') + (r ? (Pay.paid(m) ? ' ชำระแล้ว' : Pay.owed(m) ? ' ค้างชำระ ' + int(Pay.owed(m)) + ' บาท' : ' จดแล้ว') : ''));
     b.addEventListener('click', function () {
       if (showVillage) { var k = villageOf(m); curVillage = villages.filter(function (v) { return v.key === k; })[0] || curVillage; lsSet(VILLAGE_KEY, k); }
       openReading(m, 'push');
@@ -580,6 +584,7 @@
     $('rMeter').textContent = 'มาตร ' + (m.meterNo || '–');
     $('saveLabel').textContent = r ? 'บันทึกการแก้ไข' : 'บันทึก';
     renderValue();
+    paintPayBox($('payBar'), m);
     show('screenRead', mode);
     loadTypical(m.memberCode);
   }
@@ -768,6 +773,122 @@
   function closeSheet() { $('dim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   $('dim').addEventListener('click', closeSheet);
 
+  // ---------- รับชำระค่าน้ำ (เฉพาะผู้ดูแลระบบ / เจ้าหน้าที่จัดเก็บ — เซิร์ฟเวอร์ตรวจสิทธิ์อีกชั้นที่ POST /api/collect/receipts) ----------
+  // เจ้าหน้าที่ทั่วไป (staff) ไม่เห็นปุ่มรับเงินเลย · ยอดเงินคำนวณที่เซิร์ฟเวอร์จากเลขมิเตอร์ที่ซิงก์ขึ้นไปแล้ว (ส่งยอดมาเองไม่ได้)
+  var PAY_ROLES = ['admin', 'collector'];
+  var RC_KEY = 'tkt.meter.receipts.v1';
+  var METHODS = [['cash', 'เงินสด'], ['transfer', 'โอน / EDC']];
+  var Pay = (function () {
+    var db = lsGet(RC_KEY) || { by: {} };          // "<member>|<รอบ>" → { no, amount, method }
+    var persist = function () { lsSet(RC_KEY, db); };
+    var key = function (m) { return m.memberCode + '|' + period; };
+    function can() { return !!(auth.user && PAY_ROLES.indexOf(auth.user.role) >= 0); }
+    function paid(m) { return can() ? db.by[key(m)] || null : null; }
+    function owed(m) {                               // ยอดค้าง (0 = ไม่มี/ชำระแล้ว/ไม่ได้สิทธิ์)
+      if (!can()) return 0;
+      var r = rec(m);
+      return r && !r.baseline && Number(r.total) > 0 && !db.by[key(m)] ? Number(r.total) : 0;
+    }
+    function sync() {                                // ใบเสร็จที่ออกแล้ว (รวมที่ออกจากเครื่องอื่น/ระบบจัดเก็บ) — ดึงไว้ให้ป้ายชำระแล้วตรงกัน
+      return fetch(url('/api/collect'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+        if (!o || !o.ok || !o.receipts) return { ok: false };
+        var by = {};
+        Object.keys(o.receipts).forEach(function (n) {
+          var x = o.receipts[n];
+          if (x.status === 'active' && x.period === period) by[x.memberCode + '|' + x.period] = { no: x.no, amount: x.amount, method: x.method };
+        });
+        db.by = by; persist(); return { ok: true };
+      }).catch(function () { return { ok: false }; });
+    }
+    function issue(m, method) {
+      return TKTReadings.sync().then(function () {   // เลขมิเตอร์ต้องขึ้นเซิร์ฟเวอร์ก่อน (ยอดเงินคำนวณจากที่นั่น)
+        return fetch(url('/api/collect/receipts'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ memberCode: m.memberCode, period: period, method: method }) });
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (j) { return { s: res.status, j: j }; });
+      }).then(function (x) {
+        if (x.s === 409) return sync().then(function () { throw new Error('บ้านนี้ชำระแล้ว'); });
+        if (x.s === 403) throw new Error('บัญชีนี้ไม่มีสิทธิ์รับชำระเงิน');
+        if (x.s === 401) throw new Error('หมดเวลาเข้าสู่ระบบ ให้เข้าสู่ระบบใหม่แล้วลองอีกครั้ง');
+        if (!x.j.ok || !x.j.receipt) throw new Error(x.j.error || 'รับเงินไม่สำเร็จ ลองอีกครั้ง');
+        var rc = x.j.receipt;
+        db.by[key(m)] = { no: rc.no, amount: rc.amount, method: rc.method }; persist();
+        return rc;
+      }, function () { throw new Error('ติดต่อเซิร์ฟเวอร์ไม่ได้ — ต้องมีสัญญาณเน็ตตอนรับเงิน'); });
+    }
+    return { can: can, paid: paid, owed: owed, sync: sync, issue: issue };
+  })();
+
+  // กล่องรับเงินบนหน้าจดเลข (#payBar) และหน้าบันทึกสำเร็จ (#dPay): ค้าง = ปุ่มใหญ่ "รับชำระ" · ชำระแล้ว = ข้อความ + เลขที่ใบเสร็จ
+  function paintPayBox(box, m) {
+    box.textContent = '';
+    var r = m && rec(m);
+    if (!m || !Pay.can() || !r || r.baseline) { box.hidden = true; return; }
+    var paid = Pay.paid(m), due = Pay.owed(m);
+    box.hidden = false;
+    box.className = 'paybox ' + (paid ? 'paid' : due ? 'due' : 'none');
+    if (paid) {
+      box.appendChild(icon(CHECK, '#17763A', 28));
+      box.appendChild(el('span', '', 'ชำระแล้ว ฿' + baht(paid.amount) + ' · ใบเสร็จ ' + paid.no));
+    } else if (due) {
+      var b = el('button', 'btn primary paybtn', 'รับชำระ ฿' + baht(due));
+      b.type = 'button'; b.addEventListener('click', function () { openPaySheet(m); });
+      box.appendChild(b);
+    } else {
+      box.appendChild(el('span', '', 'ยังไม่มียอดค่าน้ำให้รับ (ตรวจอัตราค่าน้ำในหน้าตั้งค่า)'));
+    }
+  }
+  function repaintPay() {
+    if (current && !$('screenRead').hidden) paintPayBox($('payBar'), current);
+    if (lastSaved && !$('screenDone').hidden) paintPayBox($('dPay'), lastSaved.issue ? null : lastSaved.member);
+    rerender();
+  }
+  function openPaySheet(m) {
+    var amt = Pay.owed(m); if (!amt) return;
+    var method = 'cash', busy = false;
+    var s = sheetBase('green', BAHT, '#17763A', 'รับเงินจาก ' + (m.fullName || m.memberCode));
+    s.appendChild(cmpBox('ยอดที่ต้องรับ', '฿' + baht(amt), 'บ้านเลขที่', m.houseNo || m.memberCode));
+    var seg = el('div', 'paymeth'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'วิธีรับเงิน');
+    var segBtns = METHODS.map(function (x) {
+      var b = el('button', 'meth', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', x[0] === method ? 'true' : 'false');
+      b.addEventListener('click', function () { if (busy) return; method = x[0]; segBtns.forEach(function (o, i) { o.setAttribute('aria-pressed', METHODS[i][0] === method ? 'true' : 'false'); }); });
+      seg.appendChild(b); return b;
+    });
+    s.appendChild(seg);
+    var msg = el('p', 'payerr'); msg.setAttribute('role', 'alert'); s.appendChild(msg);
+    var ok = sheetButton('primary', 'ยืนยันรับเงิน ฿' + baht(amt), function () {
+      if (busy) return; busy = true; ok.disabled = true; ok.textContent = 'กำลังบันทึก…'; msg.textContent = '';
+      Pay.issue(m, method).then(function (rc) { feedback(); repaintPay(); openPaidSheet(m, rc); })
+        .catch(function (e) { busy = false; ok.disabled = false; ok.textContent = 'ยืนยันรับเงิน ฿' + baht(amt); msg.textContent = e.message; repaintPay(); });
+    });
+    if (!navigator.onLine) { ok.disabled = true; msg.textContent = 'ไม่มีสัญญาณเน็ต — รับเงินได้เมื่อมีสัญญาณ (จดเลขเก็บไว้ก่อนได้)'; }
+    s.appendChild(ok);
+    s.appendChild(sheetButton('link-btn', 'ยกเลิก', closeSheet));
+    openSheet(ok);
+  }
+  function openPaidSheet(m, rc) {
+    var s = sheetBase('green', CHECK, '#17763A', 'รับเงินแล้ว');
+    s.appendChild(cmpBox('ใบเสร็จเลขที่', rc.no, 'ยอดที่รับ', '฿' + baht(rc.amount)));
+    var done = sheetButton('primary', 'เสร็จสิ้น', closeSheet);
+    s.appendChild(done);
+    if (!window.TKTMeterNative) s.appendChild(sheetButton('ghost', 'พิมพ์ใบเสร็จ', function () { printReceipt(m, rc); }));
+    openSheet(done);
+  }
+  function printReceipt(m, rc) {
+    var box = $('rcptPrint'); box.textContent = '';
+    var org = window.TKTOrg && TKTOrg.full ? TKTOrg.full() : '';
+    box.appendChild(el('h1', '', 'ใบเสร็จรับเงิน'));
+    if (org) box.appendChild(el('p', '', org));
+    [['เลขที่', rc.no], ['วันที่', new Date(rc.issuedAt || Date.now()).toLocaleString('th-TH')], ['ผู้ใช้น้ำ', m.fullName || m.memberCode],
+     ['บ้านเลขที่', m.houseNo || '-'], ['รอบบิล', periodText.replace('รอบ ', '')], ['ใช้น้ำ', int(rc.usage || 0) + ' หน่วย'],
+     ['วิธีชำระ', (METHODS.filter(function (x) { return x[0] === rc.method; })[0] || ['', rc.method])[1]], ['รวมเงิน', '฿' + baht(rc.amount)],
+     ['ผู้รับเงิน', rc.byName || rc.by || '']].forEach(function (x) { var row = el('div', 'rr'); row.appendChild(el('span', '', x[0])); row.appendChild(el('b', '', x[1])); box.appendChild(row); });
+    box.hidden = false;
+    var done = function () { box.hidden = true; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+
   // ---------- 3. บันทึกสำเร็จ ----------
   function paintLoc() {
     var g = lastSaved.geo, loc = $('dLoc'); loc.textContent = '';
@@ -793,6 +914,7 @@
     $('dTotalL').textContent = bad ? 'ส่งถึง' : 'ค่าน้ำ';
     $('dTotal').textContent = bad ? 'ฝ่ายจัดเก็บ' : r.baseline ? 'ไม่คิดเงิน' : '฿' + baht(r.total);
     $('editBtn').textContent = bad ? 'จดเลขบ้านนี้แทน' : 'แก้ไขเลขบ้านนี้';
+    paintPayBox($('dPay'), bad ? null : m);
     paintLoc();
     var nb = $('nextBtn'), nh = nextInVillage(m.memberCode); nb.textContent = '';
     if (nh) {
