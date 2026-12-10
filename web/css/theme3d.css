@@ -361,6 +361,8 @@ html:not([data-theme="dark"]) body.app-mode-user .action-icon.leak { color: #ff9
 html:not([data-theme="dark"]) body.app-mode-user .registry-card { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 18px; box-shadow: var(--t3-shadow-1); }
 html:not([data-theme="dark"]) body.app-mode-user .registry-title { color: #1c1f23; }
 html:not([data-theme="dark"]) body.app-mode-user #btnSubmitLeakReport { background: var(--t3-key-signal) !important; }
+html:not([data-theme="dark"]) body.app-mode-user #citizenUsageSection [style*="color:var(--primary-navy)"] { color: #1c1f23 !important; }
+html:not([data-theme="dark"]) body.app-mode-user #citizenUsageSection, html:not([data-theme="dark"]) body.app-mode-user #leakReportSection { border-radius: 18px !important; }
 @media (prefers-reduced-motion: reduce) { body.app-mode-user .action-btn-item { transition: none; } }
 
 /* ---------- ใบแจ้งค่าน้ำ A5 (js/billing.js) — เอกสารกระดาษ ใช้โทนกราไฟต์/ส้มเดียวกับระบบ (พิมพ์ได้เหมือนบนจอ) ---------- */

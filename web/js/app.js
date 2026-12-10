@@ -341,7 +341,7 @@ const tktStartApp = () => {
         datasets: [{
           label: "ปริมาณใช้น้ำ (ลบ.ม.)",
           data: historyData,
-          backgroundColor: historyData.map((val, i) => i === 11 && val > 30 ? "#ef4444" : "#00b4d8"),
+          backgroundColor: historyData.map((val, i) => i === 11 && val > 30 ? "#ef4444" : (i === 11 ? "#f26b1d" : "#9aa0a7")),
           borderRadius: 6
         }]
       },
