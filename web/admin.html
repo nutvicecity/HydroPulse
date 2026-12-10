@@ -32,6 +32,7 @@
       <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1"><i class="fas fa-users-gear"></i> ผู้ใช้งานระบบ</button>
       <button type="button" role="tab" id="tab-customers" aria-controls="panel-customers" aria-selected="false" tabindex="-1"><i class="fas fa-address-book"></i> ทะเบียนผู้ใช้น้ำ</button>
       <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1"><i class="fas fa-clock-rotate-left"></i> บันทึกกิจกรรม</button>
+      <button type="button" role="tab" id="tab-unmatched" aria-controls="panel-unmatched" aria-selected="false" tabindex="-1"><i class="fas fa-building-columns"></i> ยอดโอนไม่ตรง <span class="adm-count" id="unmatchedCount" hidden></span></button>
     </nav>
 
     <main class="adm-main">
@@ -105,6 +106,27 @@
           <div>
             <button type="button" class="adm-btn" id="prevPage"><i class="fas fa-chevron-left"></i> ก่อนหน้า</button>
             <button type="button" class="adm-btn" id="nextPage">ถัดไป <i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ยอดโอนจากธนาคารที่ระบบตัดยอดอัตโนมัติไม่ได้ -->
+      <section id="panel-unmatched" role="tabpanel" aria-labelledby="tab-unmatched" hidden>
+        <div class="adm-head">
+          <h2>ยอดโอนที่ตัดยอดอัตโนมัติไม่ได้</h2>
+          <span class="adm-actions">
+            <label class="adm-check"><input type="checkbox" id="unmatchedAll"> แสดงที่ตรวจแล้วด้วย</label>
+            <button type="button" class="adm-btn" id="reloadUnmatched"><i class="fas fa-rotate"></i> โหลดใหม่</button>
+          </span>
+        </div>
+        <p class="adm-hint">รายการที่ธนาคารแจ้งว่าผู้ใช้น้ำโอนเงินมา แต่ระบบออกใบเสร็จให้เองไม่ได้ — เช่น ยอดไม่ตรงกับค่าน้ำ ไม่พบเลขผู้ใช้น้ำ ยังไม่ได้จดมิเตอร์ หรือโอนซ้ำหลังจ่ายเงินสดไปแล้ว ตรวจในแอปธนาคาร แล้วออกใบเสร็จมือ/คืนเงิน จากนั้นกด "ตรวจแล้ว" พร้อมบันทึกสิ่งที่ดำเนินการ</p>
+        <p class="adm-status" id="unmatchedMsg" role="status"></p>
+        <div class="adm-card adm-flush">
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>เวลาที่แจ้ง</th><th>ผู้ใช้น้ำ</th><th>รอบบิล</th><th class="r">ยอดโอน</th><th>สาเหตุ</th><th>อ้างอิงธนาคาร</th><th class="r">สถานะ</th></tr></thead>
+              <tbody id="unmatchedRows"></tbody>
+            </table>
           </div>
         </div>
       </section>

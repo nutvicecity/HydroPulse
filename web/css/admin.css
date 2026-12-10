@@ -133,3 +133,9 @@ body { background: radial-gradient(1100px 500px at 50% -120px, #fff, transparent
   box-shadow: 0 0 0 4px #d5d9de, 0 0 0 5px #fff, inset 0 3px 8px rgba(0,0,0,.6); margin: .5rem 5px .9rem; }
 .adm-status[data-kind="error"] { color: #b42318; }
 @media (prefers-reduced-motion: reduce) { .adm-btn { transition: none; } }
+
+/* ยอดโอนไม่ตรง */
+.adm-count { display: inline-block; min-width: 1.4em; padding: 0 0.4em; margin-left: 0.3em; border-radius: 999px; background: #c2410c; color: #fff; font-size: 0.75rem; font-weight: 800; line-height: 1.5; text-align: center; }
+.adm-hint { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--text-muted); }
+.adm-check { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; margin-right: 0.5rem; }
+#unmatchedRows small { display: block; color: var(--text-muted); }

@@ -11,6 +11,7 @@
     user_password_reset: "ตั้งรหัสผ่านใหม่ให้ผู้ใช้", user_delete: "ลบผู้ใช้", doc_update: "แก้ไขข้อมูล",
     login_app: "เข้าสู่ระบบจากแอปมือถือ", customers_export: "ดาวน์โหลดทะเบียนผู้ใช้น้ำ (แอปเจ้าหน้าที่)",
     code_create: "สร้างรหัสผูกบัญชี/สิทธิ์", code_redeem: "ผู้ใช้ใส่รหัสผูกบัญชี", code_redeem_failed: "ใส่รหัสผูกบัญชีผิด", register: "สมัครบัญชีใหม่", claim_create: "สร้างรหัสเชื่อมแอปผู้ใช้น้ำ (ระบบเก่า)", claim_used: "ผู้ใช้น้ำเชื่อมแอปสำเร็จ", claim_failed: "เชื่อมแอปไม่สำเร็จ",
+    bank_unmatched: "ธนาคารแจ้งยอดโอนที่ตัดยอดไม่ได้", bank_duplicate_pay: "ผู้ใช้น้ำโอนซ้ำ (บิลชำระแล้ว)", bank_unmatched_resolve: "ตรวจรายการยอดโอนไม่ตรง",
     receipt_issue: "ออกใบเสร็จรับเงิน", receipt_cancel: "ยกเลิกใบเสร็จ", remit_create: "สร้างใบนำส่งเงิน", remit_cancel: "ยกเลิกใบนำส่งเงิน",
     collect_settings: "แก้ตั้งค่างานจัดเก็บ", collect_export: "ส่งออก CSV งานจัดเก็บ", google_sheet_settings: "ตั้งค่าสำรองขึ้น Google Sheet"
   };
@@ -50,6 +51,7 @@
     });
     if (focus) tab.focus();
     if (tab.id === "tab-audit") loadAudit();
+    if (tab.id === "tab-unmatched") loadUnmatched();
     if (tab.id === "tab-users") loadUsers();
     if (tab.id === "tab-overview") loadOverview();
     try { history.replaceState(null, "", `#${tab.id.slice(4)}`); } catch (e) { /* ไม่สำคัญ */ }
@@ -399,9 +401,60 @@
   $("reloadAudit").addEventListener("click", loadAudit);
 
   // ---------------------------------------------------------------------------
+  // ยอดโอนไม่ตรง (ธนาคารแจ้งผ่าน /api/payments/notify แต่ตัดยอดอัตโนมัติไม่ได้)
+  // ---------------------------------------------------------------------------
+  const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  const refOf = c => String(c).toUpperCase().replace(/[^0-9A-Z]/g, "");
+  const KIND = { mismatch: "ยอดไม่ตรง", no_member: "ไม่พบผู้ใช้น้ำ", no_bill: "ยังไม่จดมิเตอร์", duplicate: "โอนซ้ำ (ชำระแล้ว)", other: "อื่น ๆ" };
+  const periodText = r2 => /^\d{6}$/.test(r2) ? `${MONTHS[+r2.slice(4) - 1] || r2.slice(4)} ${r2.slice(0, 4)}` : (r2 || "–");
+  let unmatched = [];
+  function paintUnmatchedCount() {
+    const n = unmatched.filter(x => x.status !== "done").length, b = $("unmatchedCount");
+    b.hidden = !n; b.textContent = n;
+  }
+  function renderUnmatched() {
+    const all = $("unmatchedAll").checked, list = unmatched.filter(x => all || x.status !== "done");
+    $("unmatchedRows").innerHTML = list.map(x => {
+      const c = customers.find(c => refOf(c.memberCode) === x.ref1);
+      const done = x.status === "done";
+      return `<tr data-txn="${esc(x.txnId)}">
+        <td class="nowrap">${esc(when(x.at))}</td>
+        <td>${c ? `<b>${esc(c.fullName || c.memberCode)}</b><small>${esc(c.memberCode)}${c.houseNo ? " · " + esc(c.houseNo) : ""}</small>` : `<span class="is-bad">${esc(x.ref1 || "–")}</span><small>ไม่อยู่ในทะเบียน</small>`}</td>
+        <td class="nowrap">${esc(periodText(x.ref2))}</td>
+        <td class="r nowrap"><b>฿${Number(x.amount).toLocaleString("th-TH", { minimumFractionDigits: 2 })}</b></td>
+        <td><span class="badge ${x.kind === "duplicate" ? "badge-info" : "badge-warning"}">${esc(KIND[x.kind] || KIND.other)}</span><small>${esc(x.reason)}</small></td>
+        <td class="nowrap"><small>${esc(x.txnId)}</small></td>
+        <td class="r">${done
+          ? `<span class="badge badge-success">ตรวจแล้ว</span><small>${esc(x.note || "")} · ${esc(x.doneBy || "")} ${esc(when(x.doneAt))}</small><button type="button" class="adm-btn" data-act="reopen">เปิดใหม่</button>`
+          : `<button type="button" class="adm-btn" data-act="done">ตรวจแล้ว</button>`}</td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="adm-empty">ไม่มีรายการค้างตรวจ</td></tr>`;
+    paintUnmatchedCount();
+  }
+  async function loadUnmatched() {
+    try { unmatched = (await api("/api/collect")).unmatched || []; $("unmatchedMsg").textContent = ""; renderUnmatched(); }
+    catch (e) { $("unmatchedRows").innerHTML = `<tr><td colspan="7" class="adm-empty">${esc(e.message)}</td></tr>`; }
+  }
+  $("reloadUnmatched").addEventListener("click", loadUnmatched);
+  $("unmatchedAll").addEventListener("change", renderUnmatched);
+  $("unmatchedRows").addEventListener("click", async e => {
+    const btn = e.target.closest("button[data-act]"); if (!btn) return;
+    const txnId = btn.closest("tr").dataset.txn;
+    let note = "";
+    if (btn.dataset.act === "done") {
+      note = (window.prompt("ดำเนินการอะไรไป? (เช่น คืนเงินแล้ว / ออกใบเสร็จมือเลขที่ …)") || "").trim();
+      if (!note) return;
+    }
+    try {
+      await send("/api/collect/unmatched/resolve", "POST", { txnId, action: btn.dataset.act, note });
+      await loadUnmatched();
+    } catch (err) { $("unmatchedMsg").textContent = err.message; $("unmatchedMsg").dataset.kind = "error"; }
+  });
+
+  // ---------------------------------------------------------------------------
   TKTAuth.ready(user => {
     me = user;
     const initial = tabs.find(t => t.id === `tab-${location.hash.slice(1)}`) || tabs[0];
     selectTab(initial);
+    if (initial.id !== "tab-unmatched") api("/api/collect").then(o => { unmatched = o.unmatched || []; paintUnmatchedCount(); }, () => {});   // ตัวเลขค้างตรวจบนแท็บ
   });
 })();
