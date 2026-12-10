@@ -163,7 +163,7 @@
       kpi("fa-file-invoice", "ยอดแจ้งหนี้", `฿${baht(billedSum)}`, `${int(billed.length)} ใบ · พิมพ์แล้ว ${int(printed)}`),
       kpi("fa-hand-holding-dollar", "เก็บได้", `฿${baht(paidSum)}`, `${int(rc.length)} ใบเสร็จ`, "good"),
       kpi("fa-hourglass-half", "ค้างชำระ", `฿${baht(billedSum - paidSum)}`, `${int(billed.length - rc.length)} ราย`, "warn"),
-      `<div class="col-kpi"><i class="fas fa-percent"></i><span>อัตราจัดเก็บ</span>${bar(pct)}<small>${periodLabel(period || "2000-01")}</small></div>`
+      `<div class="col-kpi"><i class="fas fa-percent"></i><span>อัตราจัดเก็บ</span>${bar(pct)}<small>${period ? periodLabel(period) : "ยังไม่มีรอบบิล"}</small></div>`
     ].join("");
 
     const today = col.today;
