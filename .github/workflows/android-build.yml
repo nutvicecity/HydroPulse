@@ -137,11 +137,28 @@ jobs:
         run: |
           chmod +x gradlew
           if [[ "${{ inputs.build_type }}" == "release" ]]; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
-      - name: Collect APK
+      - name: Collect APK (release = เซ็นด้วย keystore จาก GitHub Secrets)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           mkdir -p out
-          src="android/app/build/outputs/apk/${{ inputs.build_type }}"
-          cp "$(ls "$src"/*.apk | head -1)" "out/HydroPulse-meter-${{ inputs.build_type }}.apk"
+          if [[ "${{ inputs.build_type }}" == "release" ]]; then
+            if [[ -z "$KS_B64" || -z "$KS_PASS" || -z "$KEY_ALIAS" || -z "$KEY_PASS" ]]; then
+              echo "::error::ยังไม่ได้ตั้ง Secrets เซ็นแอป (ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)"; exit 1
+            fi
+            BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            unsigned="$(ls android/app/build/outputs/apk/release/*.apk | head -1)"
+            "$BT/zipalign" -f -p 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out out/HydroPulse-meter-release.apk "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" verify --print-certs out/HydroPulse-meter-release.apk
+            rm -f "$RUNNER_TEMP/release.jks"
+          else
+            cp "$(ls android/app/build/outputs/apk/debug/*.apk | head -1)" "out/HydroPulse-meter-debug.apk"
+          fi
           ls -lh out
       - uses: actions/upload-artifact@v4
         with:
