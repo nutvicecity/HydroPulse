@@ -31,6 +31,7 @@
       <button type="button" role="tab" data-tab="invoice" aria-selected="false" data-write><i class="fas fa-file-invoice"></i> ใบแจ้งหนี้</button>
       <button type="button" role="tab" data-tab="pay" aria-selected="false" data-write><i class="fas fa-cash-register"></i> รับชำระเงิน</button>
       <button type="button" role="tab" data-tab="remit" aria-selected="false" data-write><i class="fas fa-file-signature"></i> นำส่งเงินประจำวัน</button>
+      <button type="button" role="tab" data-tab="paysum" aria-selected="false"><i class="fas fa-coins"></i> สรุปรับชำระ</button>
       <button type="button" role="tab" data-tab="reports" aria-selected="false"><i class="fas fa-file-lines"></i> รายงาน</button>
       <button type="button" role="tab" data-tab="settings" aria-selected="false" data-admin><i class="fas fa-gear"></i> ตั้งค่า</button>
     </nav>
@@ -73,6 +74,38 @@
           </div>
         </div>
         <p class="col-note">ยอดแจ้งหนี้มาจากค่าที่เจ้าหน้าที่จดมิเตอร์ในแอปเจ้าหน้าที่ · ยอดเก็บได้มาจากใบเสร็จที่ออกในหน้านี้ (ไม่นับใบที่ยกเลิก)</p>
+      </section>
+
+      <!-- สรุปยอดรับชำระ: เลือกช่วงวันที่ → ยอดรวม แยกวิธีชำระ/ช่องทาง/ผู้รับเงิน/หมู่/รายวัน -->
+      <section class="col-panel" data-panel="paysum" hidden>
+        <div class="col-toolbar">
+          <label>ช่วงเวลา <select id="psPreset">
+            <option value="today">วันนี้</option><option value="week">7 วันล่าสุด</option><option value="month" selected>เดือนนี้</option>
+            <option value="fy">ปีงบประมาณนี้</option><option value="custom">กำหนดเอง</option></select></label>
+          <label>ตั้งแต่ <input type="date" id="psFrom"></label>
+          <label>ถึง <input type="date" id="psTo"></label>
+          <button type="button" class="col-btn" id="psPrint"><i class="fas fa-print"></i> พิมพ์สรุป</button>
+          <button type="button" class="col-link" id="psList" data-rp="receipts" data-rp-set=""><i class="fas fa-file-lines"></i> ดูรายการใบเสร็จ</button>
+        </div>
+        <p class="ps-title" id="psTitle"></p>
+        <div class="col-alert" id="psAlert" hidden></div>
+        <div class="col-kpis" id="psKpis"></div>
+        <div class="col-grid2">
+          <div class="col-card"><h3><i class="fas fa-wallet"></i> วิธีชำระ</h3><div id="psMethod"></div></div>
+          <div class="col-card"><h3><i class="fas fa-route"></i> ช่องทางที่รับเงิน</h3><div id="psChannel"></div></div>
+        </div>
+        <div class="col-grid2">
+          <div class="col-card"><h3><i class="fas fa-user-tie"></i> ผู้รับเงิน</h3><div id="psCollector"></div></div>
+          <div class="col-card"><h3><i class="fas fa-chart-simple"></i> รายวัน <small id="psDailyNote"></small></h3><div class="col-bars" id="psDaily"></div></div>
+        </div>
+        <div class="col-card">
+          <h3><i class="fas fa-map-pin"></i> แยกตามหมู่บ้าน</h3>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>หมู่</th><th class="r">ใบเสร็จ</th><th class="r">ยอดรับ (บาท)</th><th>สัดส่วน</th></tr></thead>
+            <tbody id="psVillage"></tbody>
+          </table></div>
+        </div>
+        <p class="col-note">นับเฉพาะใบเสร็จที่ใช้งาน (ไม่รวมที่ยกเลิก) ตามวันที่ออกใบเสร็จ · "รอนำส่ง" คือใบเสร็จที่ยังไม่ได้อยู่ในใบนำส่งเงิน</p>
       </section>
 
       <!-- ใบแจ้งหนี้ -->

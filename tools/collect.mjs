@@ -75,7 +75,9 @@ export function createCollect({ dataDir, writeJson, readDoc, member, memberByRef
       no, fy, seq, issuedAt: now.toISOString(), date: bkkDate(now),
       memberCode, memberName: m.fullName || rec.memberName || memberCode, houseNo: m.houseNo || "", villageNo: m.villageNo || "", meterNo: m.meterNo || rec.meterNo || "",
       period, prev: rec.prev, reading: rec.reading, usage, water, meterFee: Math.round((amount - water) * 100) / 100, amount,
-      method: body.method, by: user.username, byName: user.displayName, status: "active", remitNo: null
+      method: body.method, by: user.username, byName: user.displayName, status: "active", remitNo: null,
+      // ช่องทางที่ออกใบเสร็จ (ใช้ในสรุปรับชำระ): meter = แอปจดมิเตอร์ · desk = หน้างานจัดเก็บ · bank = ธนาคารตัดยอดอัตโนมัติ · manual = ผู้ดูแลออกจากรายการโอนไม่ตรง
+      channel: extra && extra.channel ? extra.channel : (body.channel === "meter" ? "meter" : "desk")
     };
     if (extra) Object.assign(r, extra);
     db.receipts[no] = r;
@@ -112,7 +114,7 @@ export function createCollect({ dataDir, writeJson, readDoc, member, memberByRef
     const m = memberByRef(e.ref1);
     if (!m || !/^\d{6}$/.test(e.ref2 || "")) return { status: 400, error: "ไม่พบผู้ใช้น้ำ/รอบบิลของรายการนี้" };
     const period = `${+e.ref2.slice(0, 4) - 543}-${e.ref2.slice(4)}`;
-    const r = await issueReceipt({ memberCode: m.memberCode, period, method: "transfer" }, user, req, { bankTxn: e.txnId, bankAmount: e.amount, fromUnmatched: true });
+    const r = await issueReceipt({ memberCode: m.memberCode, period, method: "transfer" }, user, req, { bankTxn: e.txnId, bankAmount: e.amount, fromUnmatched: true, channel: "manual" });
     if (r.status !== 200) return r;
     db.bankTxns = db.bankTxns || {}; db.bankTxns[e.txnId] = r.receipt.no;
     const diff = Math.round((e.amount - r.receipt.amount) * 100) / 100;
@@ -142,7 +144,7 @@ export function createCollect({ dataDir, writeJson, readDoc, member, memberByRef
     if (!rec || rec.baseline || !(Number(rec.total) > 0)) return unmatched("ยังไม่มียอดค่าน้ำของรอบนี้", "no_bill");
     if (Math.abs(Math.round(Number(rec.total) * 100) / 100 - amount) > 0.005) return unmatched(`ยอดไม่ตรง (ระบบ ${rec.total} · ธนาคาร ${amount})`, "mismatch");
     const user = { username: "bank", displayName: "ธนาคาร (ตัดยอดอัตโนมัติ)" };
-    const r = await issueReceipt({ memberCode: m.memberCode, period, method: "transfer" }, user, req, { bankTxn: txnId });
+    const r = await issueReceipt({ memberCode: m.memberCode, period, method: "transfer" }, user, req, { bankTxn: txnId, channel: "bank" });
     if (r.status === 409) {   // บิลนี้ออกใบเสร็จไปแล้ว (เช่นรับเงินสดไปก่อน) แต่ผู้ใช้น้ำโอนซ้ำ → ตอบธนาคารว่ารับแล้ว แต่ลงรายการให้ผู้ดูแลตรวจ/คืนเงิน
       const had = activeReceiptFor(m.memberCode, period);
       db.bankTxns[txnId] = (had || {}).no || "";

@@ -196,3 +196,12 @@ body:not(.can-write) [data-write], body:not(.is-admin) [data-admin] { display: n
 .org-logo-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .org-logo-prev { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 4px; }
 #orgForm textarea.col-input { width: 100%; min-height: 110px; resize: vertical; font: inherit; }
+
+/* สรุปรับชำระ */
+.ps-title { margin: 0 0 0.6rem; font-weight: 700; }
+.col-alert { background: #fff4e5; border: 1px solid #f5c37a; color: #7a4100; border-radius: 10px; padding: 10px 14px; margin-bottom: 0.8rem; }
+.col-alert a { margin-left: 0.5rem; font-weight: 700; }
+@media print {
+  body.print-paysum .col-tabs, body.print-paysum .col-toolbar, body.print-paysum header, body.print-paysum .col-msg { display: none !important; }
+  body.print-paysum .col-panel:not([data-panel="paysum"]) { display: none !important; }
+}

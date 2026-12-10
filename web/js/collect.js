@@ -135,6 +135,7 @@
     else if (name === "invoice") renderInvoices();
     else if (name === "pay") { renderPayMember(); renderPayToday(); }
     else if (name === "remit") { renderRemit(); renderRemitHistory(); }
+    else if (name === "paysum") renderPaySum();
     else if (name === "reports") { if (window.TKTReports) TKTReports.render(); }
     else if (name === "settings") renderSettings();
   }
@@ -204,6 +205,62 @@
     $("dashMethod").innerHTML = group(rc, r => r.method, k => col.methods[k] || k);
     $("dashCollector").innerHTML = group(rc, r => r.byName || r.by, k => k);
   }
+
+  // ---------------------------------------------------------------------------
+  // สรุปรับชำระ
+  // ---------------------------------------------------------------------------
+  const CHANNELS = { meter: "แอปจดมิเตอร์ (เจ้าหน้าที่ภาคสนาม)", desk: "หน้างานจัดเก็บ (เคาน์เตอร์)", bank: "ธนาคาร — ตัดยอดอัตโนมัติ", manual: "ผู้ดูแลออกให้จากรายการโอนไม่ตรง" };
+  const chOf = r => r.channel || (r.by === "bank" ? "bank" : "desk");
+  function psRange() {
+    const today = col.today, base = new Date(today + "T12:00:00"), iso = d => d.toISOString().slice(0, 10), preset = $("psPreset").value;
+    if (preset === "custom") return;
+    const fyStart = (Number(col.fy) - 543 - 1) + "-10-01";
+    const from = { today, week: iso(new Date(base.getTime() - 6 * 86_400_000)), month: today.slice(0, 8) + "01", fy: fyStart }[preset];
+    $("psFrom").value = from; $("psTo").value = today;
+  }
+  function renderPaySum() {
+    if (!$("psFrom").value) psRange();
+    const from = $("psFrom").value, to = $("psTo").value || col.today;
+    $("psTitle").textContent = `ช่วงวันที่ ${thaiDate(from + "T12:00:00")} – ${thaiDate(to + "T12:00:00")}`;
+    const all = Object.values(col.receipts).filter(r => r.date >= from && r.date <= to);
+    const act = all.filter(r => r.status === "active"), canc = all.filter(r => r.status !== "active");
+    const sum = l => l.reduce((s, r) => s + r.amount, 0);
+    const pend = act.filter(r => !r.remitNo), bankAuto = act.filter(r => chOf(r) === "bank");
+    const kpi = (icon, label, value, sub, cls = "") => `<div class="col-kpi ${cls}"><i class="fas ${icon}"></i><span>${label}</span><b>${value}</b><small>${sub}</small></div>`;
+    const days = new Set(act.map(r => r.date)).size;
+    $("psKpis").innerHTML = [
+      kpi("fa-hand-holding-dollar", "ยอดรับชำระรวม", `฿${baht(sum(act))}`, `${int(act.length)} ใบเสร็จ · ${int(days)} วันที่มีการรับเงิน`, "good"),
+      kpi("fa-money-bill-wave", "เงินสด", `฿${baht(sum(act.filter(r => r.method === "cash")))}`, `${int(act.filter(r => r.method === "cash").length)} ใบ`),
+      kpi("fa-mobile-screen", "โอน / อื่น ๆ", `฿${baht(sum(act.filter(r => r.method !== "cash")))}`, `${int(act.filter(r => r.method !== "cash").length)} ใบ`),
+      kpi("fa-building-columns", "ธนาคารตัดยอดอัตโนมัติ", `฿${baht(sum(bankAuto))}`, `${int(bankAuto.length)} ใบ`),
+      kpi("fa-file-signature", "รอนำส่งเงิน", `฿${baht(sum(pend))}`, `${int(pend.length)} ใบ`, pend.length ? "warn" : ""),
+      kpi("fa-ban", "ยกเลิก", `฿${baht(sum(canc))}`, `${int(canc.length)} ใบ`)
+    ].join("");
+    const um = (col.unmatched || []).filter(x => x.status !== "done");
+    $("psAlert").hidden = !um.length;
+    if (um.length) $("psAlert").innerHTML = `<i class="fas fa-triangle-exclamation"></i> มียอดโอนจากธนาคารที่ระบบตัดยอดไม่ได้ <b>${int(um.length)} รายการ (฿${baht(um.reduce((s, x) => s + Number(x.amount), 0))})</b> รอผู้ดูแลตรวจ — ยังไม่รวมในสรุปนี้ ${me && me.role === "admin" ? `<a href="admin.html#unmatched">ไปหน้าตรวจรายการ</a>` : ""}`;
+    const group = (list, key, label) => {
+      const m = new Map();
+      list.forEach(r => { const k = key(r); const x = m.get(k) || { n: 0, sum: 0 }; x.n++; x.sum += r.amount; m.set(k, x); });
+      return [...m.entries()].sort((a, b) => b[1].sum - a[1].sum).map(([k, x]) => `<div class="col-row"><span>${esc(label(k))}</span><b>฿${baht(x.sum)}</b><small>${int(x.n)} ใบ</small></div>`).join("") || `<p class="col-empty">ไม่มีรายการ</p>`;
+    };
+    $("psMethod").innerHTML = group(act, r => r.method, k => col.methods[k] || k);
+    $("psChannel").innerHTML = group(act, chOf, k => CHANNELS[k] || k);
+    $("psCollector").innerHTML = group(act, r => r.byName || r.by, k => k);
+    // รายวัน (แสดงสูงสุด 31 วันล่าสุดของช่วง)
+    const ds = []; for (let d = new Date(to + "T12:00:00"); ds.length < 31 && d.toISOString().slice(0, 10) >= from; d = new Date(d.getTime() - 86_400_000)) ds.unshift(d.toISOString().slice(0, 10));
+    const sums = ds.map(d => sum(act.filter(r => r.date === d))), max = Math.max(1, ...sums);
+    $("psDailyNote").textContent = ds.length >= 31 ? "(31 วันล่าสุดของช่วง)" : "";
+    $("psDaily").innerHTML = ds.map((d, i) => `<div class="col-bar" title="${thaiDate(d + "T12:00:00")}: ฿${baht(sums[i])}"><span style="height:${(sums[i] / max) * 100}%"></span><small>${new Date(d + "T12:00:00").getDate()}</small></div>`).join("");
+    const vm = new Map();
+    act.forEach(r => { const k = memberOf(r).villageNo || r.villageNo || ""; const x = vm.get(k) || { n: 0, sum: 0 }; x.n++; x.sum += r.amount; vm.set(k, x); });
+    const tot = sum(act);
+    $("psVillage").innerHTML = [...vm.entries()].sort((a, b) => (Number(a[0]) || 999) - (Number(b[0]) || 999)).map(([k, x]) => `<tr><td>${villageText(k)}</td><td class="r">${int(x.n)}</td><td class="r">${baht(x.sum)}</td><td>${bar(tot ? (x.sum / tot) * 100 : 0)}</td></tr>`).join("") || `<tr><td colspan="4" class="col-empty">ไม่มีรายการ</td></tr>`;
+    $("psList").dataset.rpSet = `dateFrom=${from};dateTo=${to}`;
+  }
+  $("psPreset").addEventListener("change", () => { psRange(); renderPaySum(); });
+  ["psFrom", "psTo"].forEach(id => $(id).addEventListener("change", () => { $("psPreset").value = "custom"; renderPaySum(); }));
+  $("psPrint").addEventListener("click", () => { document.body.classList.add("print-paysum"); window.addEventListener("afterprint", () => document.body.classList.remove("print-paysum"), { once: true }); window.print(); });
 
   // ---------------------------------------------------------------------------
   // ใบแจ้งหนี้

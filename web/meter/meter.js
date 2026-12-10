@@ -806,7 +806,7 @@
     function issue(m, method) {
       return TKTReadings.sync().then(function () {   // เลขมิเตอร์ต้องขึ้นเซิร์ฟเวอร์ก่อน (ยอดเงินคำนวณจากที่นั่น)
         return fetch(url('/api/collect/receipts'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ memberCode: m.memberCode, period: period, method: method }) });
+          body: JSON.stringify({ memberCode: m.memberCode, period: period, method: method, channel: 'meter' }) });
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) { return { s: res.status, j: j }; });
       }).then(function (x) {
