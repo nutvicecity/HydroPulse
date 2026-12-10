@@ -389,6 +389,21 @@ html:not([data-theme="dark"]) .auth-dialog-actions .is-primary { background: var
 html:not([data-theme="dark"]) .auth-dialog-actions .is-danger { background: linear-gradient(180deg, #d9392b, #a8201a); color: #fff; }
 html:not([data-theme="dark"]) .auth-dialog-error { color: #b42318; }
 
+/* ---------- ใบเสร็จรับเงิน (.pr-*) — โทนกราไฟต์ + เส้นส้ม; ใบนำส่งเงิน (.rm-*) เป็นแบบฟอร์มราชการ คงเดิม ---------- */
+#printArea .pr-doc { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#printArea .pr-head { border-bottom: 0; padding: 3mm 4mm; margin: 0 0 3mm; background: linear-gradient(180deg, #43474e, #17191c); color: #fff; border-radius: 2mm; position: relative; }
+#printArea .pr-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.2mm; height: 1.2mm; background: #f26b1d; border-radius: 0 0 1mm 1mm; }
+#printArea .pr-head span { color: #d5d9de; }
+#printArea .pr-head img { background: #fff; border-radius: 50%; padding: .6mm; }
+#printArea .pr-title { color: #ffb27a; }
+#printArea .pr-title small { color: #d5d9de; }
+#printArea .pr-no { margin-top: 4mm; }
+#printArea .pr-grid th { background: #dfe2e6; border-color: #6b7078; color: #1c1f23; }
+#printArea .pr-grid td { border-color: #6b7078; }
+#printArea .pr-money tr.grand td { background: #1c1f23; color: #fff; border-top: 0; border-bottom: 0; }
+#printArea .pr-money tr.grand td:last-child { color: #ffb27a; }
+#printArea .pr-money tr.arr td { color: #8a3307; }
+
 /* เคารพการลดการเคลื่อนไหว + พิมพ์ไม่เอาเงา/พื้นหลัง (แบบพิมพ์ใช้คลาส .pr-*/.rm-*/.rp-* ของตัวเอง) */
 @media (prefers-reduced-motion: reduce) { .t3-key, .col-btn, .col-tabs button { transition: none; } }
 @media (max-width: 640px) {
