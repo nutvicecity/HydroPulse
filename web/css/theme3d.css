@@ -333,6 +333,36 @@ html:not([data-theme="dark"]) .pay-modes label { background: #fff; border-color:
 html:not([data-theme="dark"]) .qr-code-box { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); border-radius: 14px; }
 html:not([data-theme="dark"]) body:not(.app-mode-staff):not(.app-mode-user) .admin-actions .btn-primary { background: var(--t3-key-signal); color: #fff; border: 0; border-radius: 14px; box-shadow: var(--t3-bevel-signal); font-weight: 700; }
 
+/* ---------- แอปผู้ใช้น้ำ (body.app-mode-user) : หน้าหลัก ---------- */
+html:not([data-theme="dark"]) body.app-mode-user .citizen-header-card { background: linear-gradient(180deg, #43474e, #17191c); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -4px 0 rgba(0,0,0,.45), 0 10px 24px rgba(24,28,34,.3); }
+html:not([data-theme="dark"]) body.app-mode-user .user-avatar-circle { background: var(--t3-key-silver); color: #1c1f23; box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.15), 0 0 0 3px rgba(255,255,255,.18); }
+html:not([data-theme="dark"]) body.app-mode-user .user-welcome-text p { color: #ffb27a; }
+html:not([data-theme="dark"]) body.app-mode-user .household-id-badge { background: #0e1012; color: #ffd0ad; box-shadow: inset 0 2px 4px rgba(0,0,0,.6); border: 1px solid #3a3e44; }
+html:not([data-theme="dark"]) body.app-mode-user .current-bill-card { background: linear-gradient(180deg, #2b2f35, #17191c); color: #fff; border-radius: 20px;
+  box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 14px 26px rgba(24,28,34,.28), inset 0 1px 0 rgba(255,255,255,.14); }
+html:not([data-theme="dark"]) body.app-mode-user .current-bill-card [style*="color:var(--text-muted)"] { color: #b9c0c8 !important; }
+html:not([data-theme="dark"]) body.app-mode-user .current-bill-card strong { color: #fff; }
+html:not([data-theme="dark"]) body.app-mode-user .bill-amount-display { color: #ffb27a; text-shadow: 0 0 14px rgba(242,107,29,.55); font-variant-numeric: tabular-nums; }
+html:not([data-theme="dark"]) body.app-mode-user .bill-amount-display span { color: #b9c0c8; text-shadow: none; }
+html:not([data-theme="dark"]) body.app-mode-user .current-bill-card .badge { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.1); }
+html:not([data-theme="dark"]) body.app-mode-user .current-bill-card .bill-view-btn { background: var(--t3-key-silver); color: #1c1f23; border: 0; }
+html:not([data-theme="dark"]) body.app-mode-user .anomaly-alert-banner { background: linear-gradient(180deg, #fff3ec, #ffe1d1); border: 1px solid #f0a37a; box-shadow: var(--t3-shadow-1); }
+html:not([data-theme="dark"]) body.app-mode-user .water-score-card { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 18px; box-shadow: var(--t3-shadow-1); }
+html:not([data-theme="dark"]) body.app-mode-user .water-score-card [style*="color:#065f46"], html:not([data-theme="dark"]) body.app-mode-user .water-score-card [style*="color:#047857"] { color: #1c1f23 !important; }
+html:not([data-theme="dark"]) body.app-mode-user .score-badge { background: linear-gradient(180deg, #1d2025, #0f1113); color: #ffb27a; text-shadow: 0 0 8px rgba(242,107,29,.55);
+  box-shadow: 0 0 0 3px #d5d9de, 0 0 0 4px #fff, inset 0 3px 6px rgba(0,0,0,.6); }
+html:not([data-theme="dark"]) body.app-mode-user .score-badge small { color: #b9c0c8; text-shadow: none; }
+html:not([data-theme="dark"]) body.app-mode-user .action-btn-item { background: var(--t3-key-silver); border: 0; border-radius: 16px; box-shadow: var(--t3-bevel-silver), 0 5px 10px rgba(24,28,34,.14); transition: transform .08s, box-shadow .08s; }
+html:not([data-theme="dark"]) body.app-mode-user .action-btn-item:hover { border-color: transparent; transform: none; }
+html:not([data-theme="dark"]) body.app-mode-user .action-btn-item:active { transform: translateY(2px); box-shadow: inset 0 3px 6px rgba(0,0,0,.25); }
+html:not([data-theme="dark"]) body.app-mode-user .action-icon { background: linear-gradient(180deg, #43474e, #17191c) !important; color: #ffb27a !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.45); border-radius: 12px; }
+html:not([data-theme="dark"]) body.app-mode-user .action-icon.leak { color: #ff9a8f !important; }
+html:not([data-theme="dark"]) body.app-mode-user .registry-card { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 18px; box-shadow: var(--t3-shadow-1); }
+html:not([data-theme="dark"]) body.app-mode-user .registry-title { color: #1c1f23; }
+html:not([data-theme="dark"]) body.app-mode-user #btnSubmitLeakReport { background: var(--t3-key-signal) !important; }
+@media (prefers-reduced-motion: reduce) { body.app-mode-user .action-btn-item { transition: none; } }
+
 /* เคารพการลดการเคลื่อนไหว + พิมพ์ไม่เอาเงา/พื้นหลัง (แบบพิมพ์ใช้คลาส .pr-*/.rm-*/.rp-* ของตัวเอง) */
 @media (prefers-reduced-motion: reduce) { .t3-key, .col-btn, .col-tabs button { transition: none; } }
 @media (max-width: 640px) {
