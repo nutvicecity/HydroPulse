@@ -1,4 +1,4 @@
-name: Build Android APK (Capacitor) — 2 แอป
+name: Build Android APK (Capacitor) — 3 แอป
 
 # ทำงานเมื่อกดปุ่ม "Run workflow" เท่านั้น (manual trigger) — ไม่รันอัตโนมัติตาม commit/push
 # build ทีเดียวได้ 2 แอป (matrix): user = แอปผู้ใช้น้ำ, staff = แอปเจ้าหน้าที่
@@ -100,4 +100,51 @@ jobs:
         with:
           name: tkt-android-${{ matrix.app }}-${{ inputs.build_type }}
           path: out/*.apk
+          if-no-files-found: error
+
+  # แอปจดมิเตอร์ (apps/meter-app): ไฟล์แอปอยู่ในเครื่อง จดออฟไลน์ได้ + รับชำระ/สแกน QR (ขอสิทธิ์กล้อง/GPS ใน tools/android-setup.mjs)
+  build-meter:
+    name: meter (${{ inputs.build_type }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/meter-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Build web bundle (www)
+        run: npm run www
+      - name: Add Android platform + permissions/version/icon
+        run: |
+          npx cap add android
+          npx cap sync android
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          node tools/android-setup.mjs
+          grep -q 'android.permission.CAMERA' android/app/src/main/AndroidManifest.xml
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+      - name: Build APK
+        working-directory: apps/meter-app/android
+        run: |
+          chmod +x gradlew
+          if [[ "${{ inputs.build_type }}" == "release" ]]; then ./gradlew assembleRelease; else ./gradlew assembleDebug; fi
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          src="android/app/build/outputs/apk/${{ inputs.build_type }}"
+          cp "$(ls "$src"/*.apk | head -1)" "out/HydroPulse-meter-${{ inputs.build_type }}.apk"
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydropulse-android-meter-${{ inputs.build_type }}
+          path: apps/meter-app/out/*.apk
           if-no-files-found: error
