@@ -53,7 +53,7 @@ window.TKTBilling = (() => {
       const x = i * (W + GAP);
       const month = MONTHS[((m - 12 + i) % 12 + 12) % 12];
       const last = i === history.length - 1;
-      return `<rect x="${x}" y="${H - h + 8}" width="${W}" height="${h}" rx="2" fill="${last ? "#0d3b66" : "#9cc9e6"}"/>
+      return `<rect x="${x}" y="${H - h + 8}" width="${W}" height="${h}" rx="2" fill="${last ? "#f26b1d" : "#c3c8ce"}"/>
         ${last ? `<text x="${x + W / 2}" y="${H - h + 5}" text-anchor="middle" class="v">${v}</text>` : ""}
         <text x="${x + W / 2}" y="${H + 16}" text-anchor="middle">${month}</text>`;
     }).join("");

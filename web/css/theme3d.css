@@ -363,6 +363,20 @@ html:not([data-theme="dark"]) body.app-mode-user .registry-title { color: #1c1f2
 html:not([data-theme="dark"]) body.app-mode-user #btnSubmitLeakReport { background: var(--t3-key-signal) !important; }
 @media (prefers-reduced-motion: reduce) { body.app-mode-user .action-btn-item { transition: none; } }
 
+/* ---------- ใบแจ้งค่าน้ำ A5 (js/billing.js) — เอกสารกระดาษ ใช้โทนกราไฟต์/ส้มเดียวกับระบบ (พิมพ์ได้เหมือนบนจอ) ---------- */
+.bill-sheet { --bill-navy: #1c1f23; --bill-sky: #f26b1d; --bill-soft: #f1f2f4; --bill-line: #d5d9de; }
+.bill-head { background: linear-gradient(180deg, #43474e, #17191c); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.bill-logo { box-shadow: 0 0 0 0.6mm rgba(255,255,255,.35); }
+.bill-tile.is-total { background: linear-gradient(180deg, #25282c, #0f1113); box-shadow: inset 0 0.6mm 1.2mm rgba(0,0,0,.6); }
+.bill-tile.is-total span { color: #b9c0c8; }
+.bill-tile.is-total b { color: #ffb27a; text-shadow: 0 0 2mm rgba(242,107,29,.45); }
+.bill-tile:not(.is-total) { box-shadow: inset 0 0.3mm 0 #fff, inset 0 0 0 0.2mm var(--bill-line); }
+.bill-stamp.is-notified { color: #8a3307; }
+.bill-pay-head { background: linear-gradient(180deg, #43474e, #17191c); }
+.bill-sheet h3 { border-left: 1mm solid var(--bill-sky); padding-left: 1.5mm; }
+.bill-table tfoot td { color: #1c1f23; }
+@media screen { .bill-sheet { box-shadow: 0 0 0 1.2mm #d5d9de, 0 0 0 1.5mm #fff, 0 10px 30px rgba(0,0,0,.45); } }
+
 /* เคารพการลดการเคลื่อนไหว + พิมพ์ไม่เอาเงา/พื้นหลัง (แบบพิมพ์ใช้คลาส .pr-*/.rm-*/.rp-* ของตัวเอง) */
 @media (prefers-reduced-motion: reduce) { .t3-key, .col-btn, .col-tabs button { transition: none; } }
 @media (max-width: 640px) {
