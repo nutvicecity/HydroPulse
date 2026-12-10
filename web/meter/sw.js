@@ -7,7 +7,7 @@
  *   — แอปเก็บสำเนารายชื่อแบบย่อใน localStorage เอง และล้างเมื่อพบว่าไม่ได้ล็อกอิน
  * เลขที่จดตอนออฟไลน์อยู่ใน localStorage (js/readings.js) ไม่เกี่ยวกับไฟล์นี้
  */
-const CACHE = 'tkt-meter-v13';
+const CACHE = 'tkt-meter-v15';
 const NETWORK_TIMEOUT_MS = 4000;
 // scope = ".../meter/" (ที่ราก หรือใต้ /water/) → ราก = โฟลเดอร์แม่ของ meter/
 const SCOPE = new URL(self.registration.scope).pathname;          // "/meter/" หรือ "/water/meter/"

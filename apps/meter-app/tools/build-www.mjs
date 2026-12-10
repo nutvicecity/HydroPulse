@@ -13,7 +13,8 @@ mkdirSync(path.join(OUT, "js"), { recursive: true });
 for (const f of ["meter.js", "native.js", "icon.svg", "icon-192.png", "icon-512.png"]) copyFileSync(path.join(WEB, "meter", f), path.join(OUT, f));
 for (const f of SHARED) copyFileSync(path.join(WEB, "js", f), path.join(OUT, "js", f));
 cpSync(path.join(WEB, "vendor/leaflet"), path.join(OUT, "vendor/leaflet"), { recursive: true });
-cpSync(path.join(WEB, "vendor/qrcodejs"), path.join(OUT, "vendor/qrcodejs"), { recursive: true });   // PromptPay QR   // แผนที่หน้าแรก
+cpSync(path.join(WEB, "vendor/qrcodejs"), path.join(OUT, "vendor/qrcodejs"), { recursive: true });
+cpSync(path.join(WEB, "vendor/jsqr"), path.join(OUT, "vendor/jsqr"), { recursive: true });   // อ่าน QR ด้วยกล้อง (เครื่องที่ไม่มี BarcodeDetector)   // PromptPay QR   // แผนที่หน้าแรก
 let html = readFileSync(path.join(WEB, "meter/index.html"), "utf8");
 const cut = (re, what) => { if (!re.test(html)) throw new Error("build-www: ไม่พบ " + what); html = html.replace(re, ""); };
 cut(/<link rel="manifest"[^>]*>\s*/, "manifest");

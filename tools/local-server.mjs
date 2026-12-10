@@ -22,6 +22,7 @@
  *   /api/auth/*, /api/admin/* ดู tools/auth.mjs
  *   GET  /api/collect                         ใบเสร็จ/ใบนำส่ง/ใบแจ้งหนี้ที่พิมพ์แล้ว (admin, collector, director) — tools/collect.mjs
  *   POST /api/collect/receipts                { memberCode, period, method } ออกใบเสร็จ (admin, collector)
+ *   POST /api/payments/notify                 { txnId, ref1, ref2, amount } ธนาคาร/ผู้ให้บริการแจ้งยอดโอน (Bill Payment) → ออกใบเสร็จ "โอน" ตัดยอดอัตโนมัติ — header X-Webhook-Secret = env TKT_PAY_WEBHOOK_SECRET (ไม่ตั้ง = ปิด)
  *   POST /api/collect/receipts/cancel         { no, reason }  (admin, collector — ก่อนนำส่ง)
  *   POST /api/collect/remittances             { receipts:[no…], position } สร้างใบนำส่งเงิน (admin, collector)
  *   POST /api/collect/remittances/cancel      { no, reason }  (admin)
@@ -43,6 +44,7 @@ import vm from "node:vm";
 import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 import { createAuth } from "./auth.mjs";
 import { createCentralAuth } from "./central-auth.mjs";
@@ -287,7 +289,9 @@ const auth = AUTH_MODE === "central"
       publicUrl: process.env.TKT_PUBLIC_URL, secret: process.env.TKT_SSO_SECRET, ...(process.env.TKT_SSO_CLIENT ? { clientId: process.env.TKT_SSO_CLIENT } : {})
     })
   : authLocal();
-const collect = createCollect({ dataDir: DATA, writeJson, readDoc, member: code => customerByCode.get(code), audit: auth.audit });
+const refOf = c => String(c).toUpperCase().replace(/[^0-9A-Z]/g, "");
+const customerByRef = new Map(customers.items.map(c => [refOf(c.memberCode), c]));
+const collect = createCollect({ dataDir: DATA, writeJson, readDoc, member: code => customerByCode.get(code), memberByRef: ref => customerByRef.get(ref), audit: auth.audit });
 
 // ---------------------------------------------------------------------------
 // สำรองข้อมูลรายวัน + ส่งยอดจัดเก็บขึ้น Google Sheet
@@ -410,6 +414,19 @@ async function handleApi(req, res, url) {
   }
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (await auth.handle(req, res, url)) return;
+
+  // จุดรับแจ้งยอดโอนจากธนาคาร/ผู้ให้บริการชำระเงิน → ตัดยอดอัตโนมัติ — ยืนยันตัวตนด้วยรหัสลับ (TKT_PAY_WEBHOOK_SECRET) ไม่ใช้คุกกี้ล็อกอิน
+  if (url.pathname === "/api/payments/notify") {
+    const secret = process.env.TKT_PAY_WEBHOOK_SECRET || "";
+    if (secret.length < 16) return send(res, 503, { ok: false, error: "ยังไม่ได้เปิดใช้ (ตั้ง TKT_PAY_WEBHOOK_SECRET อย่างน้อย 16 ตัวอักษร)" });
+    if (req.method !== "POST") return send(res, 405, { ok: false });
+    const given = Buffer.from(String(req.headers["x-webhook-secret"] || "")), want = Buffer.from(secret);
+    if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) return send(res, 401, { ok: false, error: "unauthorized" });
+    let body;
+    try { body = JSON.parse(await readBody(req)) || {}; } catch (e) { return send(res, 400, { ok: false, error: "bad request" }); }
+    const r = await collect.settleFromBank(body, req);
+    return send(res, r.status, r.status === 200 ? { ok: true, duplicate: !!r.duplicate, receiptNo: r.receipt ? r.receipt.no : null } : { ok: false, error: r.error });
+  }
 
   const user = auth.currentUser(req);
   if (!user) return send(res, 401, { ok: false, error: "login required" });

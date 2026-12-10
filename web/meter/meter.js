@@ -180,12 +180,14 @@
     if (window.TKTMeterNative) return window.TKTMeterNative.loginHref;   // แอป APK: หน้าเข้าสู่ระบบของแอปเอง (native.js)
     return url(auth.loginUrl || '/login.html') + '?next=' + encodeURIComponent(location.pathname);
   }
+  function paintScanBtns() { var on = typeof Pay !== 'undefined' && Pay && Pay.can(); all('[data-scan]').forEach(function (b) { b.hidden = !on; }); }
   function checkAuth() {
     return fetch(url('/api/auth/status'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) {
       auth.checked = true; auth.offline = false;
       auth.user = s && s.user ? s.user : null;
       auth.loginUrl = s && s.central && s.central.loginUrl ? s.central.loginUrl : null;
       if (!auth.user) lsDel(REG_KEY);   // ไม่ได้ล็อกอินแล้ว: ไม่เก็บรายชื่อผู้ใช้น้ำค้างไว้ในเครื่อง
+      paintScanBtns();
       return auth;
     }).catch(function () { auth.offline = true; return auth; });
   }
@@ -273,6 +275,7 @@
 
   // ---------- 0. เลือกหมู่บ้าน ----------
   function renderVillages() {
+    paintScanBtns();
     var q = $('vSearch').value.trim();
     toggleClear();
     $('villageList').hidden = !!q; $('vLead').hidden = !!q; $('vResults').hidden = !q;
@@ -795,7 +798,7 @@
         var by = {};
         Object.keys(o.receipts).forEach(function (n) {
           var x = o.receipts[n];
-          if (x.status === 'active' && x.period === period) by[x.memberCode + '|' + x.period] = { no: x.no, amount: x.amount, method: x.method };
+          if (x.status === 'active' && x.period === period) by[x.memberCode + '|' + x.period] = { no: x.no, amount: x.amount, method: x.method, auto: x.by === 'bank' };
         });
         db.by = by; persist(); return { ok: true };
       }).catch(function () { return { ok: false }; });
@@ -851,7 +854,7 @@
     box.className = 'paybox ' + (paid ? 'paid' : due ? 'due' : 'none');
     if (paid) {
       box.appendChild(icon(CHECK, '#17763A', 28));
-      box.appendChild(el('span', '', 'ชำระแล้ว ฿' + baht(paid.amount) + ' · ใบเสร็จ ' + paid.no));
+      box.appendChild(el('span', '', 'ชำระแล้ว ฿' + baht(paid.amount) + ' · ใบเสร็จ ' + paid.no + (paid.auto ? ' (โอน ตัดยอดอัตโนมัติ)' : '')));
     } else if (due) {
       var b = el('button', 'btn primary paybtn', 'รับชำระ ฿' + baht(due));
       b.type = 'button'; b.addEventListener('click', function () { openPaySheet(m); });
@@ -861,6 +864,7 @@
     }
   }
   function repaintPay() {
+    paintScanBtns();
     if (current && !$('screenRead').hidden) paintPayBox($('payBar'), current);
     if (lastSaved && !$('screenDone').hidden) paintPayBox($('dPay'), lastSaved.issue ? null : lastSaved.member);
     rerender();
@@ -922,6 +926,107 @@
     window.addEventListener('afterprint', done);
     window.print();
   }
+
+  // ---------- สแกน QR ชำระเงิน (QR เดียวกับที่ผู้ใช้น้ำสแกนจ่าย) → ขึ้นรายละเอียดผู้ใช้ + ปุ่ม "ชำระแล้ว" ----------
+  // QR แบบ Bill Payment บอกเลขผู้ใช้น้ำ (Ref1) + รอบบิล (Ref2) → เปิดบ้านนั้นได้ตรง ๆ · QR แบบ PromptPay ไม่มีเลขอ้างอิง → หาบ้านที่ยอดค้างเท่ากับยอดใน QR
+  var scanStream = null, scanTimer = 0;
+  var jsqrSrc = (function () { var q = document.querySelector('script[src*="qrcodejs"]'); return q ? q.getAttribute('src').replace('qrcodejs/qrcode.min.js', 'jsqr/jsQR.js') : ''; })();
+  function stopScan() {
+    clearTimeout(scanTimer);
+    if (scanStream) { scanStream.getTracks().forEach(function (t) { t.stop(); }); scanStream = null; }
+    $('scanVideo').srcObject = null; $('scan').hidden = true;
+  }
+  function loadJsQR() {
+    if (window.jsQR) return Promise.resolve();
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = jsqrSrc; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  function openScan() {
+    var hint = $('scanHint'), video = $('scanVideo');
+    hint.textContent = 'เล็งกล้องที่ QR บนใบแจ้งค่าน้ำ'; $('scan').hidden = false;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { hint.textContent = 'เครื่องนี้เปิดกล้องไม่ได้ (ต้องเปิดผ่านลิงก์ https)'; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
+      scanStream = stream; video.srcObject = stream; video.play().catch(function () {});
+      var det = window.BarcodeDetector ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+      var cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+      var next = function () { if (scanStream) scanTimer = setTimeout(tick, 140); };
+      function tick() {
+        if (!scanStream) return;
+        if (video.readyState < 2 || !video.videoWidth) return next();
+        if (det) { det.detect(video).then(function (r) { if (r && r.length) onScan(r[0].rawValue); else next(); }, next); return; }
+        var w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth);
+        cv.width = w; cv.height = h; cx.drawImage(video, 0, 0, w, h);
+        var c = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+        if (c && c.data) onScan(c.data); else next();
+      }
+      (det ? Promise.resolve() : loadJsQR()).then(next, function () { hint.textContent = 'โหลดตัวอ่าน QR ไม่ได้ ลองใหม่'; });
+    }, function () { hint.textContent = 'เปิดกล้องไม่ได้ — ให้สิทธิ์ใช้กล้องกับแอป/เบราว์เซอร์ แล้วลองใหม่'; });
+  }
+  function onScan(text) {
+    stopScan(); feedback();
+    Pay.sync().then(function () { handleQr(String(text)); });   // ดึงใบเสร็จล่าสุดก่อน — ถ้าธนาคารตัดยอดอัตโนมัติไปแล้วจะขึ้น "ชำระแล้ว"
+  }
+  function noticeSheet(title, text) {
+    var s = sheetBase('amber', WARN, '#9A4A00', title); s.appendChild(el('p', 'payerr', text));
+    var b = sheetButton('primary', 'ตกลง', closeSheet); s.appendChild(b); openSheet(b);
+  }
+  function handleQr(text) {
+    var P = null; try { P = window.TKTThaiQR && TKTThaiQR.parse(text); } catch (e) { P = null; }
+    if (!P || !P.crcOk) return noticeSheet('ไม่ใช่ QR ชำระเงิน', 'QR นี้อ่านไม่ได้หรือไม่ใช่ QR ชำระเงินของไทย ลองสแกนใหม่');
+    var f = function (t) { for (var i = 0; i < P.fields.length; i++) if (P.fields[i].tag === t) return P.fields[i]; return {}; };
+    var sub = function (fld, t) { var l = fld.sub || []; for (var i = 0; i < l.length; i++) if (l[i].tag === t) return l[i].value; return ''; };
+    var amount = f('54').value ? Number(f('54').value) : null, q = { amount: amount, ref2: '' };
+    if (f('30').sub) {
+      var ref1 = sub(f('30'), '02'); q.ref2 = sub(f('30'), '03');
+      var m = members.filter(function (x) { return TKTThaiQR.cleanRef(x.memberCode) === ref1; })[0];
+      return m ? openScanResult(m, q) : noticeSheet('ไม่พบผู้ใช้น้ำ', 'ไม่พบเลขผู้ใช้น้ำ ' + ref1 + ' ในทะเบียนของเครื่องนี้');
+    }
+    if (amount == null) return noticeSheet('QR ไม่มียอดเงิน', 'QR นี้ไม่ระบุยอด ให้ผู้ใช้น้ำเปิด QR จากใบแจ้งค่าน้ำ');
+    var hit = members.filter(function (x) { return Math.abs(Pay.owed(x) - amount) < 0.005; });
+    if (hit.length === 1) return openScanResult(hit[0], q);
+    if (!hit.length) return noticeSheet('ไม่พบบ้านที่ค้าง ฿' + baht(amount), 'QR แบบ PromptPay ไม่มีเลขผู้ใช้น้ำ ระบบหาจากยอดค้าง — ไม่พบบ้านที่ค้างยอดนี้ (ยังไม่ได้จดมิเตอร์ หรือชำระไปแล้ว)');
+    var s = sheetBase('green', BAHT, '#17763A', 'มี ' + hit.length + ' บ้านที่ค้าง ฿' + baht(amount) + ' — เลือกบ้าน');
+    hit.slice(0, 8).forEach(function (x) { s.appendChild(sheetButton('ghost', (x.houseNo || '-') + ' · ' + (x.fullName || x.memberCode), function () { openScanResult(x, q); })); });
+    var c = sheetButton('link-btn', 'ยกเลิก', closeSheet); s.appendChild(c); openSheet(c);
+  }
+  function openScanResult(m, q) {
+    var r = rec(m), cur = window.TKTBilling ? TKTBilling.periodOf(new Date()).ref2 : '';
+    var s = sheetBase('green', BAHT, '#17763A', m.fullName || m.memberCode);
+    var info = el('p', 'payerr'); info.style.color = 'var(--muted)';
+    info.textContent = 'เลขสมาชิก ' + m.memberCode + ' · บ้านเลขที่ ' + (m.houseNo || '-') + ' · ' + villageLabel(villageOf(m)) + (m.meterNo ? ' · มาตร ' + m.meterNo : '');
+    s.appendChild(info);
+    var close = function () { return sheetButton('link-btn', 'ปิด', closeSheet); };
+    var paid = Pay.paid(m), owe = Pay.owed(m), msg = el('p', 'payerr'); msg.setAttribute('role', 'alert');
+    if (q.ref2 && cur && q.ref2 !== cur) {
+      msg.textContent = 'QR นี้เป็นของรอบบิล ' + q.ref2 + ' ไม่ใช่รอบปัจจุบัน — รับเงินได้เฉพาะรอบ ' + cur;
+      s.appendChild(msg); var c0 = close(); s.appendChild(c0); return openSheet(c0);
+    }
+    if (paid) {
+      s.appendChild(cmpBox('ชำระแล้ว', '฿' + baht(paid.amount), 'ใบเสร็จเลขที่', paid.no));
+      if (paid.auto) s.appendChild(el('p', '', 'ผู้ใช้น้ำโอนแล้ว ระบบตัดยอดอัตโนมัติ — ไม่ต้องรับเงินซ้ำ'));
+      var c1 = sheetButton('primary', 'เสร็จสิ้น', closeSheet); s.appendChild(c1); return openSheet(c1);
+    }
+    if (!owe) {
+      msg.textContent = r && !r.baseline ? 'ไม่มียอดค่าน้ำที่ต้องรับ' : 'ยังไม่ได้จดมิเตอร์รอบนี้ — จดมิเตอร์ก่อนจึงจะรับเงินได้';
+      s.appendChild(msg);
+      var c2 = sheetButton('primary', r && !r.baseline ? 'ตกลง' : 'ไปจดมิเตอร์', function () { closeSheet(); if (!(r && !r.baseline)) openReading(m); });
+      s.appendChild(c2); return openSheet(c2);
+    }
+    s.appendChild(cmpBox('ยอดที่ต้องรับ', '฿' + baht(owe), 'ใช้น้ำ', int(r.usage || 0) + ' หน่วย'));
+    if (q.amount != null && Math.abs(q.amount - owe) > 0.005) { msg.textContent = 'ยอดใน QR ฿' + baht(q.amount) + ' ไม่ตรงกับยอดในระบบ — ตรวจใบแจ้งค่าน้ำอีกครั้ง'; }
+    s.appendChild(msg);
+    var busy = false;
+    function go(method, btn, label) {
+      if (busy) return; busy = true; btn.disabled = true; btn.textContent = 'กำลังบันทึก…'; msg.textContent = '';
+      Pay.issue(m, method).then(function (rc) { feedback(); repaintPay(); openPaidSheet(m, rc); })
+        .catch(function (e) { busy = false; btn.disabled = false; btn.textContent = label; msg.textContent = e.message; repaintPay(); });
+    }
+    var cash = sheetButton('primary', 'ชำระแล้ว (รับเงินสด) ฿' + baht(owe), function () { go('cash', cash, 'ชำระแล้ว (รับเงินสด) ฿' + baht(owe)); });
+    var tr = sheetButton('ghost', 'ผู้ใช้น้ำโอนแล้ว (ตรวจเงินเข้าแล้ว)', function () { go('transfer', tr, 'ผู้ใช้น้ำโอนแล้ว (ตรวจเงินเข้าแล้ว)'); });
+    if (!navigator.onLine) { cash.disabled = tr.disabled = true; msg.textContent = 'ไม่มีสัญญาณเน็ต — รับเงินได้เมื่อมีสัญญาณ'; }
+    s.appendChild(cash); s.appendChild(tr); s.appendChild(close()); openSheet(cash);
+  }
+  all('[data-scan]').forEach(function (b) { b.addEventListener('click', openScan); });
+  $('scanClose').addEventListener('click', stopScan);
 
   // ---------- 3. บันทึกสำเร็จ ----------
   function paintLoc() {

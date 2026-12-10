@@ -308,6 +308,14 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
 .ppqr .qrbox img, .ppqr .qrbox canvas { width: min(48vw, 190px) !important; height: auto !important; }
 .ppqr b { font-size: 24px; font-variant-numeric: tabular-nums; }
 .ppqr small { font-size: 17px; color: var(--muted); }
+.scanbtn { width: 100%; min-height: 64px; margin: 4px 0 10px; background: linear-gradient(180deg, #1f9d55, #136a35); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.2), 0 8px 18px rgba(23,118,58,.3); }
+.scanbtn[hidden] { display: none; }
+#scan { position: fixed; inset: 0; z-index: 40; background: #0c0e10; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
+#scan[hidden] { display: none; }
+#scan video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-frame { position: absolute; left: 50%; top: 42%; width: min(72vw, 320px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 4px solid #fff; border-radius: 26px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.5); }
+#scanHint { position: relative; margin: 0; color: #fff; font-size: 22px; font-weight: 700; text-align: center; text-shadow: 0 2px 6px #000; }
+#scan .btn { position: relative; width: 100%; max-width: 420px; }
 .payerr { color: var(--red); font-size: 20px; font-weight: 700; min-height: 1em; }
 .payerr:empty { display: none; }
 #rcptPrint { display: none; }
@@ -342,6 +350,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
       <button class="map-btn big" id="mapBig" type="button">ขยายแผนที่</button>
     </div>
     <div class="map-legend"><span><i style="background:#0B5CAD"></i>ยังไม่จด</span><span><i style="background:#17763A"></i>จดแล้ว</span><span><i style="background:#C96A00"></i>แจ้งเสีย</span><span><i class="me"></i>ฉัน</span><span class="cnt" id="mapCount"></span></div>
+    <button class="btn primary scanbtn" data-scan type="button" hidden>สแกน QR รับชำระ</button>
     <label class="search" for="vSearch">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4B5560" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
       <input id="vSearch" type="search" inputmode="search" autocomplete="off" placeholder="ค้นหา บ้านเลขที่ / ชื่อ / เลขมาตร">
@@ -366,6 +375,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
       <div class="t"><span id="progressText"></span><span class="pct" id="progressPct"></span></div>
       <div class="bar"><i id="progressBar"></i></div>
     </div>
+    <button class="btn primary scanbtn" data-scan type="button" hidden>สแกน QR รับชำระ</button>
     <label class="search" for="searchInput">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4B5560" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
       <input id="searchInput" type="search" inputmode="search" autocomplete="off" placeholder="ค้นหา บ้านเลขที่ / ชื่อ">
@@ -417,6 +427,12 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
 
 <!-- ใบเสร็จสำหรับพิมพ์ (เฉพาะตอนสั่งพิมพ์) -->
 <div id="rcptPrint" hidden></div>
+<div id="scan" role="dialog" aria-modal="true" aria-label="สแกน QR รับชำระ" hidden>
+  <video id="scanVideo" playsinline muted></video>
+  <div class="scan-frame" aria-hidden="true"></div>
+  <p id="scanHint">เล็งกล้องที่ QR บนใบแจ้งค่าน้ำ</p>
+  <button class="btn ghost" id="scanClose" type="button">ปิดกล้อง</button>
+</div>
 
 <!-- bottom sheet (เตือนค่าผิดปกติ / วิธีเปิด GPS) -->
 <div class="dim" id="dim" hidden></div>

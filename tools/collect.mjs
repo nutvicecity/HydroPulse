@@ -30,7 +30,7 @@ export function fiscalYear(d = new Date()) {
 }
 const pad5 = n => String(n).padStart(5, "0");
 
-export function createCollect({ dataDir, writeJson, readDoc, member, audit }) {
+export function createCollect({ dataDir, writeJson, readDoc, member, memberByRef = () => null, audit }) {
   const file = path.join(dataDir, "collect.json");
   let db = { receipts: {}, remittances: {}, printed: {}, seq: {}, settings: { ...DEFAULT_SETTINGS }, sent: {} };
 
@@ -56,9 +56,9 @@ export function createCollect({ dataDir, writeJson, readDoc, member, audit }) {
     Object.values(db.receipts).find(r => r.memberCode === memberCode && r.period === period && r.status === "active");
 
   // ข้อมูลที่ให้หน้าเว็บ (ไม่มีอะไรลับ — ทุกบทบาทที่เข้าหน้าจัดเก็บได้อ่านได้)
-  const view = () => ({ receipts: db.receipts, remittances: db.remittances, printed: db.printed, settings: db.settings, methods: METHODS, today: bkkDate(), fy: fiscalYear() });
+  const view = () => ({ receipts: db.receipts, remittances: db.remittances, printed: db.printed, unmatched: db.unmatched || [], settings: db.settings, methods: METHODS, today: bkkDate(), fy: fiscalYear() });
 
-  async function issueReceipt(body, user, req) {
+  async function issueReceipt(body, user, req, extra = null) {
     const memberCode = String(body.memberCode || ""), period = String(body.period || "");
     if (!/^\d{4}-\d{2}$/.test(period)) return { status: 400, error: "รอบบิลไม่ถูกต้อง" };
     if (!METHODS[body.method]) return { status: 400, error: "วิธีชำระไม่ถูกต้อง" };
@@ -77,10 +77,45 @@ export function createCollect({ dataDir, writeJson, readDoc, member, audit }) {
       period, prev: rec.prev, reading: rec.reading, usage, water, meterFee: Math.round((amount - water) * 100) / 100, amount,
       method: body.method, by: user.username, byName: user.displayName, status: "active", remitNo: null
     };
+    if (extra) Object.assign(r, extra);
     db.receipts[no] = r;
     await save();
-    await audit("receipt_issue", req, { no, amount, method: r.method }, user);
+    await audit("receipt_issue", req, { no, amount, method: r.method, ...(extra || {}) }, user);
     return { status: 200, receipt: r };
+  }
+
+  // ตัดยอดอัตโนมัติจากธนาคาร/ผู้ให้บริการชำระเงิน (Bill Payment: Ref1 = เลขสมาชิก, Ref2 = รอบบิล พ.ศ.+เดือน เช่น 256912)
+  // ซ้ำ (txnId เดิม) = ตอบสำเร็จซ้ำโดยไม่ออกใบเสร็จใหม่ · ยอดไม่ตรง/ไม่พบรายการ = เก็บไว้ให้ผู้ดูแลตรวจ (db.unmatched)
+  async function settleFromBank(body, req) {
+    const txnId = String(body.txnId || "").trim().slice(0, 60);
+    const ref1 = String(body.ref1 || "").toUpperCase().replace(/[^0-9A-Z]/g, ""), ref2 = String(body.ref2 || "").replace(/\D/g, "");
+    const amount = Math.round(Number(body.amount) * 100) / 100;
+    if (!txnId || !ref1 || !/^\d{6}$/.test(ref2) || !(amount > 0)) return { status: 400, error: "ข้อมูลไม่ครบ (txnId, ref1, ref2 เป็น พ.ศ.+เดือน 6 หลัก, amount)" };
+    db.bankTxns = db.bankTxns || {};
+    if (db.bankTxns[txnId]) return { status: 200, duplicate: true, receipt: db.receipts[db.bankTxns[txnId]] || null };
+    const unmatched = async reason => {
+      db.unmatched = [{ at: new Date().toISOString(), txnId, ref1, ref2, amount, reason }, ...(db.unmatched || [])].slice(0, 200);
+      await save(); await audit("bank_unmatched", req, { txnId, ref1, ref2, amount, reason }, { username: "bank", role: "system" });
+      return { status: 422, error: reason };
+    };
+    const m = memberByRef(ref1);
+    if (!m) return unmatched("ไม่พบเลขผู้ใช้น้ำตาม Ref1");
+    const period = `${+ref2.slice(0, 4) - 543}-${ref2.slice(4)}`;
+    const rec = (((await readDoc("readings")).data || {}).records || {})[`${m.memberCode}|${period}`];
+    if (!rec || rec.baseline || !(Number(rec.total) > 0)) return unmatched("ยังไม่มียอดค่าน้ำของรอบนี้");
+    if (Math.abs(Math.round(Number(rec.total) * 100) / 100 - amount) > 0.005) return unmatched(`ยอดไม่ตรง (ระบบ ${rec.total} · ธนาคาร ${amount})`);
+    const user = { username: "bank", displayName: "ธนาคาร (ตัดยอดอัตโนมัติ)" };
+    const r = await issueReceipt({ memberCode: m.memberCode, period, method: "transfer" }, user, req, { bankTxn: txnId });
+    if (r.status === 409) {   // บิลนี้ออกใบเสร็จไปแล้ว (เช่นรับเงินสดไปก่อน) แต่ผู้ใช้น้ำโอนซ้ำ → ตอบธนาคารว่ารับแล้ว แต่ลงรายการให้ผู้ดูแลตรวจ/คืนเงิน
+      const had = activeReceiptFor(m.memberCode, period);
+      db.bankTxns[txnId] = (had || {}).no || "";
+      db.unmatched = [{ at: new Date().toISOString(), txnId, ref1, ref2, amount, reason: `ชำระซ้ำ — บิลนี้มีใบเสร็จ ${(had || {}).no || ""} แล้ว (อาจต้องคืนเงิน)` }, ...(db.unmatched || [])].slice(0, 200);
+      await save(); await audit("bank_duplicate_pay", req, { txnId, ref1, ref2, amount }, user);
+      return { status: 200, duplicate: true, receipt: had || null };
+    }
+    if (r.status !== 200) return unmatched(r.error);
+    db.bankTxns[txnId] = r.receipt.no; await save();
+    return { status: 200, receipt: r.receipt };
   }
 
   async function cancelReceipt(no, body, user, req) {
@@ -175,5 +210,5 @@ export function createCollect({ dataDir, writeJson, readDoc, member, audit }) {
     await save();
   }
 
-  return { load, view, issueReceipt, cancelReceipt, createRemittance, cancelRemittance, markPrinted, saveSettings, exportRows, markSent };
+  return { load, view, issueReceipt, settleFromBank, cancelReceipt, createRemittance, cancelRemittance, markPrinted, saveSettings, exportRows, markSent };
 }
