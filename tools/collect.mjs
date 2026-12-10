@@ -103,6 +103,26 @@ export function createCollect({ dataDir, writeJson, readDoc, member, memberByRef
     return { status: 200, entry: e };
   }
 
+  // ผู้ดูแลออกใบเสร็จ "โอน" ให้รายการที่ธนาคารแจ้งแต่ยอดไม่ตรง — ใบเสร็จใช้ยอดค่าน้ำตามระบบ (ส่วนต่างกับยอดโอนจริงบันทึกไว้ในใบเสร็จ + หมายเหตุ ให้ตามคืนเงิน/เรียกเก็บเอง)
+  async function issueFromUnmatched(body, user, req) {
+    const e = (db.unmatched || []).find(x => x.txnId === String(body.txnId || ""));
+    if (!e) return { status: 404, error: "ไม่พบรายการนี้" };
+    if (e.status === "done") return { status: 409, error: "รายการนี้ตรวจแล้ว" };
+    if (!["mismatch", "other"].includes(e.kind || "other")) return { status: 400, error: "รายการประเภทนี้ออกใบเสร็จจากหน้านี้ไม่ได้" };
+    const m = memberByRef(e.ref1);
+    if (!m || !/^\d{6}$/.test(e.ref2 || "")) return { status: 400, error: "ไม่พบผู้ใช้น้ำ/รอบบิลของรายการนี้" };
+    const period = `${+e.ref2.slice(0, 4) - 543}-${e.ref2.slice(4)}`;
+    const r = await issueReceipt({ memberCode: m.memberCode, period, method: "transfer" }, user, req, { bankTxn: e.txnId, bankAmount: e.amount, fromUnmatched: true });
+    if (r.status !== 200) return r;
+    db.bankTxns = db.bankTxns || {}; db.bankTxns[e.txnId] = r.receipt.no;
+    const diff = Math.round((e.amount - r.receipt.amount) * 100) / 100;
+    Object.assign(e, { status: "done", doneAt: new Date().toISOString(), doneBy: user.username, receiptNo: r.receipt.no,
+      note: `ออกใบเสร็จ ${r.receipt.no} (ยอดบิล ${r.receipt.amount} · โอนมา ${e.amount}${diff ? ` · ${diff > 0 ? "เกิน" : "ขาด"} ${Math.abs(diff)}` : ""})` });
+    await save();
+    await audit("bank_unmatched_issue", req, { txnId: e.txnId, receipt: r.receipt.no, billed: r.receipt.amount, paid: e.amount }, user);
+    return { status: 200, receipt: r.receipt, entry: e };
+  }
+
   async function settleFromBank(body, req) {
     const txnId = String(body.txnId || "").trim().slice(0, 60);
     const ref1 = String(body.ref1 || "").toUpperCase().replace(/[^0-9A-Z]/g, ""), ref2 = String(body.ref2 || "").replace(/\D/g, "");
@@ -227,5 +247,5 @@ export function createCollect({ dataDir, writeJson, readDoc, member, memberByRef
     await save();
   }
 
-  return { load, view, issueReceipt, settleFromBank, resolveUnmatched, cancelReceipt, createRemittance, cancelRemittance, markPrinted, saveSettings, exportRows, markSent };
+  return { load, view, issueReceipt, settleFromBank, resolveUnmatched, issueFromUnmatched, cancelReceipt, createRemittance, cancelRemittance, markPrinted, saveSettings, exportRows, markSent };
 }

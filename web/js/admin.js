@@ -11,7 +11,7 @@
     user_password_reset: "ตั้งรหัสผ่านใหม่ให้ผู้ใช้", user_delete: "ลบผู้ใช้", doc_update: "แก้ไขข้อมูล",
     login_app: "เข้าสู่ระบบจากแอปมือถือ", customers_export: "ดาวน์โหลดทะเบียนผู้ใช้น้ำ (แอปเจ้าหน้าที่)",
     code_create: "สร้างรหัสผูกบัญชี/สิทธิ์", code_redeem: "ผู้ใช้ใส่รหัสผูกบัญชี", code_redeem_failed: "ใส่รหัสผูกบัญชีผิด", register: "สมัครบัญชีใหม่", claim_create: "สร้างรหัสเชื่อมแอปผู้ใช้น้ำ (ระบบเก่า)", claim_used: "ผู้ใช้น้ำเชื่อมแอปสำเร็จ", claim_failed: "เชื่อมแอปไม่สำเร็จ",
-    bank_unmatched: "ธนาคารแจ้งยอดโอนที่ตัดยอดไม่ได้", bank_duplicate_pay: "ผู้ใช้น้ำโอนซ้ำ (บิลชำระแล้ว)", bank_unmatched_resolve: "ตรวจรายการยอดโอนไม่ตรง",
+    bank_unmatched: "ธนาคารแจ้งยอดโอนที่ตัดยอดไม่ได้", bank_duplicate_pay: "ผู้ใช้น้ำโอนซ้ำ (บิลชำระแล้ว)", bank_unmatched_resolve: "ตรวจรายการยอดโอนไม่ตรง", bank_unmatched_issue: "ออกใบเสร็จจากยอดโอนไม่ตรง",
     receipt_issue: "ออกใบเสร็จรับเงิน", receipt_cancel: "ยกเลิกใบเสร็จ", remit_create: "สร้างใบนำส่งเงิน", remit_cancel: "ยกเลิกใบนำส่งเงิน",
     collect_settings: "แก้ตั้งค่างานจัดเก็บ", collect_export: "ส่งออก CSV งานจัดเก็บ", google_sheet_settings: "ตั้งค่าสำรองขึ้น Google Sheet"
   };
@@ -412,6 +412,7 @@
     const n = unmatched.filter(x => x.status !== "done").length, b = $("unmatchedCount");
     b.hidden = !n; b.textContent = n;
   }
+  const canIssue = x => (x.kind === "mismatch" || (!x.kind || x.kind === "other")) && x.ref2 && customers.some(c => refOf(c.memberCode) === x.ref1);
   function renderUnmatched() {
     const all = $("unmatchedAll").checked, list = unmatched.filter(x => all || x.status !== "done");
     $("unmatchedRows").innerHTML = list.map(x => {
@@ -426,12 +427,12 @@
         <td class="nowrap"><small>${esc(x.txnId)}</small></td>
         <td class="r">${done
           ? `<span class="badge badge-success">ตรวจแล้ว</span><small>${esc(x.note || "")} · ${esc(x.doneBy || "")} ${esc(when(x.doneAt))}</small><button type="button" class="adm-btn" data-act="reopen">เปิดใหม่</button>`
-          : `<button type="button" class="adm-btn" data-act="done">ตรวจแล้ว</button>`}</td></tr>`;
+          : `${canIssue(x) ? `<button type="button" class="adm-btn is-primary" data-act="issue">ออกใบเสร็จ</button> ` : ""}<button type="button" class="adm-btn" data-act="done">ตรวจแล้ว</button>`}</td></tr>`;
     }).join("") || `<tr><td colspan="7" class="adm-empty">ไม่มีรายการค้างตรวจ</td></tr>`;
     paintUnmatchedCount();
   }
   async function loadUnmatched() {
-    try { unmatched = (await api("/api/collect")).unmatched || []; $("unmatchedMsg").textContent = ""; renderUnmatched(); }
+    try { unmatched = (await api("/api/collect")).unmatched || []; renderUnmatched(); }
     catch (e) { $("unmatchedRows").innerHTML = `<tr><td colspan="7" class="adm-empty">${esc(e.message)}</td></tr>`; }
   }
   $("reloadUnmatched").addEventListener("click", loadUnmatched);
@@ -440,6 +441,13 @@
     const btn = e.target.closest("button[data-act]"); if (!btn) return;
     const txnId = btn.closest("tr").dataset.txn;
     let note = "";
+    if (btn.dataset.act === "issue") {
+      const x = unmatched.find(u => u.txnId === txnId);
+      if (!window.confirm(`ออกใบเสร็จ "โอน" ตามยอดบิลในระบบ ให้บ้านนี้ (ธนาคารแจ้งโอน ฿${Number(x.amount).toLocaleString("th-TH", { minimumFractionDigits: 2 })})\n\nส่วนต่างระหว่างยอดบิลกับยอดที่โอนจริงต้องตามคืน/เรียกเก็บเอง — ดำเนินการต่อ?`)) return;
+      try { const out = await send("/api/collect/unmatched/issue", "POST", { txnId }); $("unmatchedMsg").dataset.kind = "ok"; $("unmatchedMsg").textContent = `ออกใบเสร็จ ${out.receipt.no} แล้ว`; await loadUnmatched(); }
+      catch (err) { $("unmatchedMsg").dataset.kind = "error"; $("unmatchedMsg").textContent = err.message; }
+      return;
+    }
     if (btn.dataset.act === "done") {
       note = (window.prompt("ดำเนินการอะไรไป? (เช่น คืนเงินแล้ว / ออกใบเสร็จมือเลขที่ …)") || "").trim();
       if (!note) return;

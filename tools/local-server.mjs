@@ -372,13 +372,14 @@ async function handleCollect(req, res, url, user) {
   if (req.method !== "POST") return send(res, 405, { ok: false });
   let body;
   try { body = JSON.parse(await readBody(req)) || {}; } catch (e) { return send(res, 400, { ok: false, error: "bad request" }); }
-  const adminOnly = ["/api/collect/unmatched/resolve", "/api/collect/remittances/cancel", "/api/collect/settings", "/api/collect/google"];
+  const adminOnly = ["/api/collect/unmatched/resolve", "/api/collect/unmatched/issue", "/api/collect/remittances/cancel", "/api/collect/settings", "/api/collect/google"];
   if (p === "/api/collect/receipts" ? !canPay(user) : (!COLLECT_WRITERS.includes(user.role) || !hasApp(user, "tkt-collect") || (adminOnly.includes(p) && user.role !== "admin"))) return send(res, 403, { ok: false, error: "forbidden" });
   let r;
   if (p === "/api/collect/receipts") r = await collect.issueReceipt(body, user, req);
   else if (p === "/api/collect/receipts/cancel") r = await collect.cancelReceipt(String(body.no || ""), body, user, req);
   else if (p === "/api/collect/remittances") r = await collect.createRemittance(body, user, req);
   else if (p === "/api/collect/remittances/cancel") r = await collect.cancelRemittance(String(body.no || ""), body, user, req);
+  else if (p === "/api/collect/unmatched/issue") r = await collect.issueFromUnmatched(body, user, req);
   else if (p === "/api/collect/unmatched/resolve") r = await collect.resolveUnmatched(body, user, req);
   else if (p === "/api/collect/printed") r = await collect.markPrinted(body, user);
   else if (p === "/api/collect/settings") r = await collect.saveSettings(body, user, req);
