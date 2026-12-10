@@ -194,7 +194,7 @@
     // พิกัดมิเตอร์ดึงทุกครั้ง: พิกัดที่บันทึกจากแอปเดิม/แผนที่ ใช้ร่วมกัน (ค้นหาใกล้ฉัน + ไม่บันทึกทับ)
     var jobs = [TKTReadings.sync(), Issues.sync()];
     if (window.TKTMeterGeo) jobs.push(TKTMeterGeo.sync());
-    if (Pay.can()) jobs.push(Pay.sync());
+    if (Pay.can()) { jobs.push(Pay.sync()); ppLoad(); }
     return Promise.all(jobs).then(function (res) {
       if (res[0] && res[0].ok === false && navigator.onLine) return checkAuth();
     }).then(paintChrome, paintChrome);
@@ -819,6 +819,28 @@
     return { can: can, paid: paid, owed: owed, sync: sync, issue: issue };
   })();
 
+  // บัญชีรับเงิน (ตั้งที่หน้าระบบจัดเก็บ) ใช้สร้าง PromptPay QR — เก็บสำเนาไว้ในเครื่อง เปิดแอปตอนไม่มีเน็ตก็ยังโชว์ QR ได้
+  var PP_KEY = 'tkt.meter.paysettings.v1';
+  var ppSet = lsGet(PP_KEY) || null;
+  function ppLoad() {
+    fetch(url('/api/doc/payment-settings'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+      if (o && o.ok && o.data) { ppSet = o.data; lsSet(PP_KEY, ppSet); }
+    }).catch(function () {});
+  }
+  // ข้อมูล QR ของบ้านนี้ → { payload, name, id, bill } หรือ null (ยังไม่ได้ตั้งบัญชีรับเงิน / ไลบรารีไม่พร้อม)
+  function ppFor(m, amt) {
+    var Q = window.TKTThaiQR; if (!Q || !ppSet || !window.QRCode) return null;
+    try {
+      if (ppSet.mode === 'biller') {
+        if (Q.billerError(ppSet.billerId)) return null;
+        var r2 = window.TKTBilling ? TKTBilling.periodOf(new Date()).ref2 : '';
+        return { payload: Q.billPayment({ billerId: ppSet.billerId, ref1: m.memberCode, ref2: r2, amount: amt }), name: ppSet.payeeName || '', id: 'Ref.1 ' + Q.cleanRef(m.memberCode), bill: true };
+      }
+      var t = Q.promptPayTarget(ppSet.promptpayId); if (t.error) return null;
+      return { payload: Q.promptPay(ppSet.promptpayId, amt), name: ppSet.payeeName || '', id: 'PromptPay ' + t.display, bill: false };
+    } catch (e) { return null; }
+  }
+
   // กล่องรับเงินบนหน้าจดเลข (#payBar) และหน้าบันทึกสำเร็จ (#dPay): ค้าง = ปุ่มใหญ่ "รับชำระ" · ชำระแล้ว = ข้อความ + เลขที่ใบเสร็จ
   function paintPayBox(box, m) {
     box.textContent = '';
@@ -851,10 +873,22 @@
     var seg = el('div', 'paymeth'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'วิธีรับเงิน');
     var segBtns = METHODS.map(function (x) {
       var b = el('button', 'meth', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', x[0] === method ? 'true' : 'false');
-      b.addEventListener('click', function () { if (busy) return; method = x[0]; segBtns.forEach(function (o, i) { o.setAttribute('aria-pressed', METHODS[i][0] === method ? 'true' : 'false'); }); });
+      b.addEventListener('click', function () { if (busy) return; method = x[0]; segBtns.forEach(function (o, i) { o.setAttribute('aria-pressed', METHODS[i][0] === method ? 'true' : 'false'); }); paintQr(); });
       seg.appendChild(b); return b;
     });
     s.appendChild(seg);
+    var qr = el('div', 'ppqr'); qr.hidden = true; s.appendChild(qr);
+    function paintQr() {
+      qr.textContent = '';
+      if (method !== 'transfer') { qr.hidden = true; return; }
+      var q = ppFor(m, amt); qr.hidden = false;
+      if (!q) { qr.appendChild(el('small', '', 'ยังไม่ได้ตั้งบัญชีรับเงิน (PromptPay) — ใช้เครื่อง EDC หรือให้ผู้ดูแลตั้งที่หน้าระบบจัดเก็บ')); return; }
+      var box = el('div', 'qrbox'); qr.appendChild(box);
+      new QRCode(box, { text: q.payload, width: 240, height: 240, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      qr.appendChild(el('b', '', '฿' + baht(amt)));
+      qr.appendChild(el('small', '', (q.name ? q.name + ' · ' : '') + q.id));
+      qr.appendChild(el('small', '', q.bill ? 'ให้ผู้ใช้น้ำสแกนจ่าย แล้วกดยืนยันเมื่อเห็นเงินเข้า' : 'ให้ผู้ใช้น้ำสแกนจ่าย — ตรวจยอดเข้าในแอปธนาคารก่อนกดยืนยัน'));
+    }
     var msg = el('p', 'payerr'); msg.setAttribute('role', 'alert'); s.appendChild(msg);
     var ok = sheetButton('primary', 'ยืนยันรับเงิน ฿' + baht(amt), function () {
       if (busy) return; busy = true; ok.disabled = true; ok.textContent = 'กำลังบันทึก…'; msg.textContent = '';

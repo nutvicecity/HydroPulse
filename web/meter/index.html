@@ -124,7 +124,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid #F2B84B; outline-
 .sheet h2 { font-size: 30px; font-weight: 800; line-height: 1.25; }
 .sheet p { font-size: 22px; line-height: 1.5; }
 .sheet ol { font-size: 22px; line-height: 1.5; padding-left: 28px; display: flex; flex-direction: column; gap: 6px; }
-.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
 .cmp div { min-width: 0; overflow-wrap: anywhere; }
 .cmp div { background: #F4F2EC; border-radius: 14px; padding: 10px 14px; font-size: 19px; color: var(--muted); }
 .cmp b { display: block; font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -302,6 +302,12 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
 .paymeth { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .paymeth .meth { min-height: 60px; border-radius: 16px; font-size: 24px; font-weight: 800; background: var(--t3-key-silver); box-shadow: var(--t3-bevel-silver), 0 4px 8px rgba(24,28,34,.14); color: var(--ink); }
 .paymeth .meth[aria-pressed="true"] { background: linear-gradient(180deg, #43474e, #17191c); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -3px 0 rgba(0,0,0,.45); }
+.ppqr { display: grid; justify-items: center; gap: 6px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: var(--t3-well); text-align: center; }
+.ppqr[hidden] { display: none; }
+.ppqr .qrbox { padding: 10px; background: #fff; border-radius: 10px; line-height: 0; }
+.ppqr .qrbox img, .ppqr .qrbox canvas { width: min(48vw, 190px) !important; height: auto !important; }
+.ppqr b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.ppqr small { font-size: 17px; color: var(--muted); }
 .payerr { color: var(--red); font-size: 20px; font-weight: 700; min-height: 1em; }
 .payerr:empty { display: none; }
 #rcptPrint { display: none; }
@@ -421,6 +427,8 @@ button:focus-visible, input:focus-visible { outline: 4px solid #f26b1d; outline-
 <script src="../js/org.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/billing.js"></script>
+<script src="../js/thai-qr.js"></script>
+<script src="../vendor/qrcodejs/qrcode.min.js"></script>
 <script src="../js/readings.js"></script>
 <script src="../js/meter-geo.js"></script>
 <!-- ทะเบียนผู้ใช้น้ำจริง: เซิร์ฟเวอร์ส่งให้เฉพาะเจ้าหน้าที่ที่ล็อกอินแล้ว (ไม่อยู่ใน git) — โหลดไม่ได้ (ออฟไลน์) = ใช้สำเนาในเครื่อง -->
