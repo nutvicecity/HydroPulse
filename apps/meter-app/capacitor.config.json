@@ -1,0 +1,6 @@
+{
+  "appId": "th.hydropulse.meter",
+  "appName": "จดมิเตอร์",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
