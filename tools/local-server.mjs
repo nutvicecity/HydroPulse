@@ -67,7 +67,8 @@ const APP_VERSION = (() => { try { return readFileSync(path.join(ROOT, "VERSION"
 // cash-claims = เงินสดที่เจ้าหน้าที่แจ้งว่าเก็บหน้างาน (js/cash-claims.js) — staff เพิ่มได้เฉพาะรายการ pending, ยืนยัน/ปฏิเสธได้เฉพาะ admin/finance (ดู claimsAllowed)
 const DOCS = { "payment-settings": ["admin"], "payments": ["admin", "collector"], "readings": ["admin", "collector"], "cash-claims": ["admin", "collector"],
   "org-settings": ["admin"],   // ข้อมูลหน่วยงานที่นำระบบไปใช้ (js/org.js) — ผู้ดูแลแก้ได้ ทุกคนที่ล็อกอินอ่านได้
-  "meter-geo": ["admin", "collector"] };   // meter-geo = พิกัดมิเตอร์ที่เจ้าหน้าที่บันทึกตอนจด (js/meter-geo.js) ใช้ปักจุดบนแผนที่ประปา
+  "meter-geo": ["admin", "collector"],     // meter-geo = พิกัดมิเตอร์ที่เจ้าหน้าที่บันทึกตอนจด (js/meter-geo.js) ใช้ปักจุดบนแผนที่ประปา
+  "meter-issues": ["admin", "collector"] }; // meter-issues = แจ้งมิเตอร์เสียจากแอปจดมิเตอร์ (web/meter/)
 
 // พิกัดต้องเป็นตัวเลขจริงในช่วงโลก (กันข้อมูลขยะ/ฝัง HTML ในเอกสารที่หน้าแผนที่นำไปแสดง)
 function validMeterGeo(data) {
@@ -80,6 +81,23 @@ function validMeterGeo(data) {
     return k.length <= 40 && v && typeof v === "object" && v.memberCode === k &&
       Number.isFinite(v.lat) && v.lat >= -90 && v.lat <= 90 && Number.isFinite(v.lng) && v.lng >= -180 && v.lng <= 180 &&
       (v.acc == null || (Number.isFinite(v.acc) && v.acc >= 0 && v.acc < 100000));
+  });
+}
+
+// แจ้งมิเตอร์เสีย (web/meter/meter.js) — key "<เลขสมาชิก>|<รอบ YYYY-MM>"
+const ISSUE_REASONS = new Set(["broken_face", "stopped", "leak", "not_found", "other"]);
+function validMeterIssues(data) {
+  const r = data && data.records;
+  if (!r || typeof r !== "object" || Array.isArray(r)) return false;
+  const keys = Object.keys(r);
+  if (keys.length > 20000) return false;
+  const str = (v, n) => v == null || (typeof v === "string" && v.length <= n);
+  return keys.every(k => {
+    const v = r[k], m = /^([^|]{1,40})\|(\d{4}-\d{2})$/.exec(k);
+    return m && v && typeof v === "object" && v.memberCode === m[1] && v.period === m[2] && ISSUE_REASONS.has(v.reason) &&
+      ["open", "fixed"].includes(v.status) && str(v.note, 200) && str(v.memberName, 120) && str(v.meterNo, 40) && str(v.houseNo, 40) &&
+      str(v.villageKey, 8) && str(v.by, 64) && str(v.fixedBy, 64) && typeof v.at === "string" && v.at.length <= 40 && Number.isFinite(Date.parse(v.at)) &&
+      (v.lat == null || (Number.isFinite(v.lat) && Math.abs(v.lat) <= 90 && Number.isFinite(v.lng) && Math.abs(v.lng) <= 180));
   });
 }
 
@@ -123,13 +141,15 @@ const APP_ORIGINS = new Set(["https://localhost", "http://localhost", "capacitor
 const CUSTOMERS_FILE = path.join(WEB, "js", "customers.js");
 
 // ไฟล์ที่เปิดได้โดยไม่ล็อกอิน — ที่เหลือต้องล็อกอินทั้งหมด (เช่น js/customers.js มีชื่อ-ที่อยู่ผู้ใช้น้ำจริง)
-const PUBLIC_FILE = /^\/(login\.html|js\/login\.js|js\/maintenance\.js|css\/login\.css|images\/|vendor\/)/;
+// meter/(manifest|sw|ไอคอน) = แอปจดมิเตอร์ (PWA): เบราว์เซอร์ดึงโดยไม่ส่งคุกกี้ ต้องเปิดได้ก่อนล็อกอิน (ไม่มีข้อมูลลับ)
+const PUBLIC_FILE = /^\/(login\.html|js\/login\.js|js\/maintenance\.js|css\/login\.css|images\/|vendor\/|meter\/(manifest\.webmanifest|sw\.js|icon(-\d+)?\.(svg|png))$)/;
 const ADMIN_FILE = /^\/(admin\.html|js\/admin\.js|css\/admin\.css)$/;   // หน้าจัดการผู้ใช้ของโหมดล็อกอินในเครื่อง (เฉพาะแอดมิน)
 // หน้าเว็บที่แต่ละบทบาทเปิดได้ (admin เปิดได้ทุกหน้า) — หน้า "/" (index.html) แยกตาม ?app=staff
 const PAGE_ROLES = {
   "/collect.html": ["collector", "director"],
   "/index.html": ["director"],          // แดชบอร์ดรวม + แผนที่
-  "/index.html?staff": ["collector"]    // แอปเจ้าหน้าที่บนเว็บ (/?app=staff)
+  "/index.html?staff": ["collector"],   // แอปเจ้าหน้าที่บนเว็บ (/?app=staff)
+  "/meter/index.html": ["collector"]    // แอปจดมิเตอร์หน้าเดียว (web/meter/ — ตัวอักษรใหญ่ ใช้ง่าย)
 };
 // หน้าที่ต้องมีสิทธิ์ "ระบบ" ของตัวเองด้วย (ผู้ดูแลกำหนดรายคนที่ Log in by Toe — ดู tools/apps.mjs) · smartwork/ และ toenews/ ตรวจใน handleStatic
 const PAGE_APP = { "/collect.html": "tkt-collect", "/index.html": "tkt-water" };
@@ -141,7 +161,7 @@ const COLLECT_READERS = ["admin", "collector", "director"];
 const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml",
-  ".ico": "image/x-icon", ".geojson": "application/geo+json",
+  ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".geojson": "application/geo+json",
   ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".eot": "application/vnd.ms-fontobject",
   ".wasm": "application/wasm", ".otf": "font/otf", ".bin": "application/octet-stream", ".frag": "text/plain; charset=utf-8"   // ไฟล์ของเว็บแอป Flutter (Toe News)
 };
@@ -462,6 +482,7 @@ async function handleApi(req, res, url) {
       try { body = JSON.parse(await readBody(req)); } catch (e) { return send(res, 400, { ok: false, error: "bad request" }); }
       if (!body || typeof body.data !== "object" || body.data === null || Array.isArray(body.data)) return send(res, 400, { ok: false, error: "bad data" });
       if (doc[1] === "meter-geo" && !validMeterGeo(body.data)) return send(res, 400, { ok: false, error: "bad geo" });
+      if (doc[1] === "meter-issues" && !validMeterIssues(body.data)) return send(res, 400, { ok: false, error: "bad issues" });
       if (doc[1] === "org-settings" && (JSON.stringify(body.data).length > 500000 || (body.data.plants !== undefined && !Array.isArray(body.data.plants)))) return send(res, 400, { ok: false, error: "bad org" });
       if (doc[1] === "cash-claims" && !claimsAllowed(user.role, (await readDoc("cash-claims")).data, body.data)) return send(res, 403, { ok: false, error: "forbidden" });
       const updatedAt = await writeJson(docFile(doc[1]), { data: body.data });
@@ -483,6 +504,7 @@ async function handleStatic(req, res, url) {
   let rel;
   try { rel = decodeURIComponent(url.pathname); } catch (e) { return send(res, 400, { ok: false }); }
   if (rel.includes("\0")) return send(res, 400, { ok: false });
+  if (rel === "/meter") return redirect(res, "/meter/");   // แอปจดมิเตอร์ (ที่อยู่สั้นจำง่าย)
   if (rel.endsWith("/")) rel += "index.html";
   // /dist/<app>/ = แอปที่ build แล้วด้วย tools/build-app.mjs (ไว้ดูตัวอย่างก่อน build APK)
   const isDist = rel.startsWith("/dist/");
