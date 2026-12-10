@@ -158,6 +158,8 @@ const PAGE_APP = { "/collect.html": "tkt-collect", "/index.html": "tkt-water" };
 // หน้าแรกของแต่ละบทบาท (เปิดหน้าที่ไม่มีสิทธิ์ = พาไปที่นี่)
 const HOME = { admin: "/", collector: "/collect.html", director: "/collect.html", staff: "/meter/", user: "/dist/user/" };
 const COLLECT_WRITERS = ["admin", "collector"];
+// รับเงินได้ไหม: ผู้ดูแลได้เสมอ · ผู้ใช้น้ำไม่ได้ · นอกนั้นดูค่าที่ผู้ดูแลตั้งรายคน (user.canPay true/false) ถ้าไม่ได้ตั้ง = ตามบทบาท (จัดเก็บ)
+const canPay = u => !!u && (u.role === "admin" || (u.role !== "user" && (u.canPay === true || (u.canPay !== false && COLLECT_WRITERS.includes(u.role) && hasApp(u, "tkt-collect")))));
 const COLLECT_READERS = ["admin", "collector", "director"];
 
 const MIME = {
@@ -269,7 +271,7 @@ customers.items.forEach(c => customerByCode.set(c.memberCode, c));
 const ROLES = { staff: "เจ้าหน้าที่ทั่วไป", collector: "เจ้าหน้าที่จัดเก็บ", director: "ผู้อำนวยการ", admin: "ผู้ดูแลระบบ", user: "ผู้ใช้น้ำ" };
 const SYSTEMS = { "tkt-water": "ระบบประปาอัจฉริยะ (TKT Water)" };
 const authLocal = () => createAuth({
-  dataDir: DATA, writeJson, readBody, send, roles: ROLES, systems: SYSTEMS, legacyRoles: { finance: "collector" },
+  dataDir: DATA, writeJson, readBody, send, roles: ROLES, systems: SYSTEMS, legacyRoles: { finance: "collector" }, canPay,
   registration: { enabled: process.env.TKT_REGISTRATION === "on", role: "user" },
   member: code => customerByCode.get(code), trustProxy: BEHIND_PROXY,
   info: () => ({ server: { lan: LAN, https: HTTPS || BEHIND_PROXY, port: PORT, startedAt: STARTED_AT, node: process.version } })
@@ -350,7 +352,8 @@ function toCsv(rows) {
 
 async function handleCollect(req, res, url, user) {
   const p = url.pathname;
-  if (!COLLECT_READERS.includes(user.role) || !hasApp(user, "tkt-collect")) return send(res, 403, { ok: false, error: "forbidden" });
+  const payOnly = req.method === "POST" && p === "/api/collect/receipts" && canPay(user);   // ออกใบเสร็จ: ตามสิทธิ์รับเงินรายคน (แอปจดมิเตอร์ใช้ทางนี้)
+  if (!payOnly && (!COLLECT_READERS.includes(user.role) || !hasApp(user, "tkt-collect"))) return send(res, 403, { ok: false, error: "forbidden" });
   if (req.method === "GET" && p === "/api/collect") {
     const g = await readGoogle();
     return send(res, 200, { ok: true, ...collect.view(), google: { configured: !!(g && g.url), last: lastGoogle } });
@@ -366,7 +369,7 @@ async function handleCollect(req, res, url, user) {
   let body;
   try { body = JSON.parse(await readBody(req)) || {}; } catch (e) { return send(res, 400, { ok: false, error: "bad request" }); }
   const adminOnly = ["/api/collect/remittances/cancel", "/api/collect/settings", "/api/collect/google"];
-  if (!COLLECT_WRITERS.includes(user.role) || !hasApp(user, "tkt-collect") || (adminOnly.includes(p) && user.role !== "admin")) return send(res, 403, { ok: false, error: "forbidden" });
+  if (p === "/api/collect/receipts" ? !canPay(user) : (!COLLECT_WRITERS.includes(user.role) || !hasApp(user, "tkt-collect") || (adminOnly.includes(p) && user.role !== "admin"))) return send(res, 403, { ok: false, error: "forbidden" });
   let r;
   if (p === "/api/collect/receipts") r = await collect.issueReceipt(body, user, req);
   else if (p === "/api/collect/receipts/cancel") r = await collect.cancelReceipt(String(body.no || ""), body, user, req);

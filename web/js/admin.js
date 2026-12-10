@@ -135,6 +135,16 @@
     }
   }
 
+  // รับเงินในแอปจดมิเตอร์: ตามบทบาท (เจ้าหน้าที่จัดเก็บ/ผู้ดูแล) หรือเปิด/ปิดรายคน
+  function payCell(u) {
+    if (u.role === "admin") return `<span class="badge badge-success">รับได้เสมอ</span>`;
+    if (u.role === "user") return `<span class="adm-muted">—</span>`;
+    const v = u.payOverride === true ? "on" : u.payOverride === false ? "off" : "auto";
+    const opt = (k, t) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`;
+    return `<select data-act="pay" aria-label="สิทธิ์รับเงินของ ${esc(u.displayName)}">${opt("auto", "ตามบทบาท")}${opt("on", "อนุญาต")}${opt("off", "ไม่อนุญาต")}</select>
+      <small>${u.canPay ? "ตอนนี้: รับเงินได้" : "ตอนนี้: รับเงินไม่ได้"}</small>`;
+  }
+
   function renderUsers() {
     $("userRows").innerHTML = users.map(u => {
       const mine = u.id === me.id;
@@ -142,6 +152,7 @@
       return `<tr data-id="${esc(u.id)}">
         <td><b>${esc(u.displayName)}</b>${mine ? `<span class="adm-you">คุณ</span>` : ""}<small>${esc(u.username)}</small></td>
         <td><select data-act="role" aria-label="สิทธิ์ของ ${esc(u.displayName)}"${mine ? " disabled" : ""}>${options}</select></td>
+        <td>${payCell(u)}</td>
         <td><span class="badge ${u.active ? "badge-success" : "badge-danger"}">${u.active ? "ใช้งานได้" : "ปิดใช้งาน"}</span>${u.mustChange ? `<small>รอเปลี่ยนรหัสผ่าน</small>` : ""}</td>
         <td class="nowrap">${esc(when(u.lastLoginAt))}</td>
         <td class="r"><span class="adm-actions">
@@ -150,7 +161,7 @@
           <button type="button" class="adm-btn is-danger" data-act="delete"${mine ? " disabled" : ""}>ลบ</button>
         </span></td>
       </tr>`;
-    }).join("") || `<tr><td colspan="5" class="adm-empty">ยังไม่มีผู้ใช้</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="adm-empty">ยังไม่มีผู้ใช้</td></tr>`;
   }
 
   async function patchUser(user, changes, doneText) {
@@ -165,6 +176,12 @@
 
   const rowUser = el => users.find(u => u.id === el.closest("tr")?.dataset.id);
   $("userRows").addEventListener("change", e => {
+    if (e.target.dataset.act === "pay") {
+      const user = users.find(x => x.id === e.target.closest("tr").dataset.id);
+      if (!user) return;
+      const v = e.target.value;
+      return patchUser(user, { canPay: v === "on" ? true : v === "off" ? false : null }, `ตั้งสิทธิ์รับเงินของ ${user.displayName} แล้ว`);
+    }
     if (e.target.dataset.act !== "role") return;
     const user = rowUser(e.target);
     patchUser(user, { role: e.target.value }, `เปลี่ยนสิทธิ์ของ ${user.displayName} แล้ว`);
@@ -358,6 +375,7 @@
     if (a.action === "user_update" && a.changes) {
       const parts = [];
       if (a.changes.role) parts.push(`สิทธิ์เป็น ${roles[a.changes.role] || a.changes.role}`);
+      if (a.changes.canPay !== undefined) parts.push(a.changes.canPay === true ? "อนุญาตรับเงิน" : a.changes.canPay === false ? "ไม่อนุญาตรับเงิน" : "สิทธิ์รับเงินตามบทบาท");
       if (a.changes.active !== undefined) parts.push(a.changes.active ? "เปิดใช้งาน" : "ปิดใช้งาน");
       if (a.changes.displayName) parts.push(`ชื่อเป็น ${a.changes.displayName}`);
       return `${a.target}: ${parts.join(", ") || "ไม่มีการเปลี่ยนแปลง"}`;

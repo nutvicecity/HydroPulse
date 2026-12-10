@@ -782,7 +782,7 @@
     var db = lsGet(RC_KEY) || { by: {} };          // "<member>|<รอบ>" → { no, amount, method }
     var persist = function () { lsSet(RC_KEY, db); };
     var key = function (m) { return m.memberCode + '|' + period; };
-    function can() { return !!(auth.user && PAY_ROLES.indexOf(auth.user.role) >= 0); }
+    function can() { return !!(auth.user && (auth.user.canPay === undefined ? PAY_ROLES.indexOf(auth.user.role) >= 0 : auth.user.canPay)); }
     function paid(m) { return can() ? db.by[key(m)] || null : null; }
     function owed(m) {                               // ยอดค้าง (0 = ไม่มี/ชำระแล้ว/ไม่ได้สิทธิ์)
       if (!can()) return 0;

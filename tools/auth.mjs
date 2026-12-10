@@ -131,7 +131,7 @@ const isLocalHost = req => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.
  * @param {boolean} [o.trustProxy] เชื่อ X-Forwarded-Proto / CF-Connecting-IP เมื่อมี proxy/tunnel หน้าเซิร์ฟเวอร์
  * @param {{enabled:boolean, role:string, perIpPerHour:number, globalPerHour:number}} [o.registration] ตั้งค่าการสมัครสมาชิกเอง (ค่าเริ่มต้น: ปิด)
  */
-export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT_ROLES, systems = {}, member = null, info = () => ({}), legacyRoles = {}, trustProxy = false, registration = {} }) {
+export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT_ROLES, systems = {}, member = null, info = () => ({}), legacyRoles = {}, canPay = null, trustProxy = false, registration = {} }) {
   if (!roles.admin) throw new Error('roles ต้องมีบทบาท "admin"');
   const reg = { ...DEFAULT_REGISTRATION, ...registration };
   // สมัครเองห้ามได้สิทธิ์ admin เด็ดขาด และสิทธิ์ที่ให้ต้องมีอยู่จริงในรายการบทบาท
@@ -201,7 +201,9 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
     active: u.active, mustChange: !!u.mustChange, createdAt: u.createdAt, lastLoginAt: u.lastLoginAt || null,
     avatar: publicAvatar(u),
     systems: userSystems(u), systemNames: Object.fromEntries(userSystems(u).map(k => [k, SYSTEMS[k]])),
-    memberCode: u.memberCode || null
+    memberCode: u.memberCode || null,
+    // สิทธิ์รับเงิน: canPay = ผลจริง · payOverride = ค่าที่ผู้ดูแลตั้งรายคน (true/false/null=ตามบทบาท)
+    canPay: canPay ? !!canPay(u) : false, payOverride: typeof u.canPay === "boolean" ? u.canPay : null
   });
   // ข้อมูลของตัวเอง (ตอบเจ้าของบัญชีเท่านั้น): เพิ่มระเบียนสมาชิกที่ผูกอยู่ ไม่ส่งของคนอื่น
   const selfUser = u => ({ ...publicUser(u), ...(member && u.memberCode ? { member: member(u.memberCode) || null } : {}) });
@@ -603,6 +605,8 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       if (isLastAdmin && ((body.role !== undefined && body.role !== "admin") || body.active === false)) return fail(res, 400, "ต้องมีผู้ดูแลระบบที่ใช้งานได้อย่างน้อย 1 บัญชี");
       const sys = body.systems === undefined ? undefined : cleanSystems(body.systems);
       if (sys === null) return fail(res, 400, "ระบบที่เลือกไม่ถูกต้อง");
+      if (body.canPay !== undefined && body.canPay !== null && typeof body.canPay !== "boolean") return fail(res, 400, "ค่าสิทธิ์รับเงินไม่ถูกต้อง");
+      if (body.canPay !== undefined && user.role === "user") return fail(res, 400, "ผู้ใช้น้ำตั้งสิทธิ์รับเงินไม่ได้");
       let mcPatch;
       if (body.memberCode !== undefined) {
         if (!member) return fail(res, 400, "เซิร์ฟเวอร์นี้ไม่มีทะเบียนสมาชิกให้ผูก");
@@ -615,6 +619,7 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       const changes = {};
       if (mcPatch !== undefined && mcPatch !== (user.memberCode || null)) { changes.memberCode = mcPatch; if (mcPatch) user.memberCode = mcPatch; else delete user.memberCode; }
       if (sys && JSON.stringify([...sys].sort()) !== JSON.stringify([...userSystems(user)].sort())) { changes.systems = sys; user.systems = sys; }
+      if (body.canPay !== undefined && (body.canPay ?? null) !== (typeof user.canPay === "boolean" ? user.canPay : null)) { changes.canPay = body.canPay; if (body.canPay === null) delete user.canPay; else user.canPay = body.canPay; }
       if (body.role !== undefined && body.role !== user.role) { changes.role = body.role; user.role = body.role; }
       if (typeof body.active === "boolean" && body.active !== user.active) { changes.active = body.active; user.active = body.active; }
       if (name !== user.displayName) { changes.displayName = name; user.displayName = name; }
