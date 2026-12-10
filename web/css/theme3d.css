@@ -379,6 +379,16 @@ html:not([data-theme="dark"]) body.app-mode-user #citizenUsageSection, html:not(
 .bill-table tfoot td { color: #1c1f23; }
 @media screen { .bill-sheet { box-shadow: 0 0 0 1.2mm #d5d9de, 0 0 0 1.5mm #fff, 0 10px 30px rgba(0,0,0,.45); } }
 
+/* ---------- กล่องโต้ตอบ/เมนูบัญชี (auth.js) ใช้ร่วมทุกหน้า ---------- */
+html:not([data-theme="dark"]) .auth-dialog { background: var(--t3-panel); border-radius: 22px; box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 28px 60px rgba(0,0,0,.45); }
+html:not([data-theme="dark"]) .auth-dialog::backdrop { background: rgba(20,23,27,.72); }
+html:not([data-theme="dark"]) .auth-dialog h2 { color: #1c1f23; }
+html:not([data-theme="dark"]) .auth-dialog input, html:not([data-theme="dark"]) .auth-dialog select { background: #fff; border: 1px solid #cfd3d8; border-radius: 12px; box-shadow: var(--t3-well); }
+html:not([data-theme="dark"]) .auth-dialog-actions button { border: 0; border-radius: 12px; font-weight: 600; background: var(--t3-key-silver); color: #1c1f23; box-shadow: var(--t3-bevel-silver), 0 4px 8px rgba(24,28,34,.12); }
+html:not([data-theme="dark"]) .auth-dialog-actions .is-primary { background: var(--t3-key-signal); color: #fff; box-shadow: var(--t3-bevel-signal); }
+html:not([data-theme="dark"]) .auth-dialog-actions .is-danger { background: linear-gradient(180deg, #d9392b, #a8201a); color: #fff; }
+html:not([data-theme="dark"]) .auth-dialog-error { color: #b42318; }
+
 /* เคารพการลดการเคลื่อนไหว + พิมพ์ไม่เอาเงา/พื้นหลัง (แบบพิมพ์ใช้คลาส .pr-*/.rm-*/.rp-* ของตัวเอง) */
 @media (prefers-reduced-motion: reduce) { .t3-key, .col-btn, .col-tabs button { transition: none; } }
 @media (max-width: 640px) {
