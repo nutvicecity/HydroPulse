@@ -290,6 +290,49 @@ html[data-theme="dark"] body.app-mode-staff .gps-btn { background: #0f2a22; colo
 html[data-theme="dark"] body.app-mode-staff .offline-badge-pill { background: #12354f; color: #7cc4f5; box-shadow: none; }
 html[data-theme="dark"] body.app-mode-staff .form-control { background: #0f1828; color: var(--text-main); border-color: #2b3b55; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .5); }
 
+/* ================= แดชบอร์ด / GIS (มุมมองผู้ดูแล) + หน้าต่างป๊อปอัป ================= */
+html:not([data-theme="dark"]) body:not(.app-mode-staff):not(.app-mode-user):not(.collect-page) { background: radial-gradient(1100px 500px at 50% -120px, #fff, transparent 70%), #e3e6ea; }
+html:not([data-theme="dark"]) .kpi-card { position: relative; background: linear-gradient(180deg, #2b2f35, #17191c); border: 0; border-radius: 18px; color: #fff;
+  box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 14px 26px rgba(24,28,34,.22), inset 0 1px 0 rgba(255,255,255,.14); margin: 6px; }
+html:not([data-theme="dark"]) .kpi-card::before, html:not([data-theme="dark"]) .kpi-card::after { content: ""; position: absolute; top: 9px; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #8d939a 55%, #4b5056); }
+html:not([data-theme="dark"]) .kpi-card::before { left: 9px; } html:not([data-theme="dark"]) .kpi-card::after { right: 9px; }
+html:not([data-theme="dark"]) .kpi-card .kpi-title { color: #b9c0c8; }
+html:not([data-theme="dark"]) .kpi-card .kpi-value { color: #ffb27a; text-shadow: 0 0 12px rgba(242,107,29,.55); font-variant-numeric: tabular-nums; }
+html:not([data-theme="dark"]) .kpi-card .kpi-icon { background: linear-gradient(180deg, #43474e, #25282c) !important; color: #ffd0ad !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 0 rgba(0,0,0,.4); }
+html:not([data-theme="dark"]) .kpi-card .trend-up { color: #7be0a3; } html:not([data-theme="dark"]) .kpi-card .trend-down { color: #ff9a8f; }
+html:not([data-theme="dark"]) .kpi-card .kpi-footer { color: #b9c0c8; }
+html:not([data-theme="dark"]) .kpi-card .kpi-footer.trend-up { color: #7be0a3; } html:not([data-theme="dark"]) .kpi-card .kpi-footer.trend-down { color: #ff9a8f; }
+
+html:not([data-theme="dark"]) .map-card-wrapper, html:not([data-theme="dark"]) .admin-sidebar-list { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 22px; box-shadow: var(--t3-shadow-2); }
+html:not([data-theme="dark"]) .map-header-toolbar { background: var(--t3-metal); border-bottom: 1px solid #a9aeb5; box-shadow: inset 0 1px 0 #fff; }
+html:not([data-theme="dark"]) .map-header-toolbar h3 { color: var(--t3-ink); }
+html:not([data-theme="dark"]) .draw-bar { background: var(--t3-panel); border-bottom: 1px solid var(--t3-line); }
+html:not([data-theme="dark"]) .plant-bar { background: var(--t3-panel); }
+html:not([data-theme="dark"]) .plant-btn { background: var(--t3-key-silver); border: 0; color: #24282d; box-shadow: var(--t3-bevel-silver), 0 3px 6px rgba(24,28,34,.14); }
+html:not([data-theme="dark"]) .plant-btn.is-on { background: var(--t3-key-dark); color: #fff; box-shadow: var(--t3-bevel-dark), 0 3px 6px rgba(24,28,34,.2); }
+html:not([data-theme="dark"]) .plant-btn.is-on .plant-count { background: rgba(255,255,255,.18); }
+html:not([data-theme="dark"]) .plant-color-seg { border-color: #cfd3d8; box-shadow: var(--t3-well); background: #fff; }
+html:not([data-theme="dark"]) .plant-color-seg button[aria-checked="true"] { background: var(--t3-key-signal); color: #fff; }
+html:not([data-theme="dark"]) .plant-summary { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); }
+html:not([data-theme="dark"]) .plant-summary h4 { color: var(--t3-ink); }
+html:not([data-theme="dark"]) .plant-sum-row { background: #f3f4f6; }
+html:not([data-theme="dark"]) .sv-plant { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); }
+
+html:not([data-theme="dark"]) .map-legend { background: rgba(247,248,249,.96); border: 1px solid #b9bec5; border-radius: 14px; box-shadow: var(--t3-shadow-1); }
+html:not([data-theme="dark"]) .leaflet-bar { border: 0; border-radius: 12px; box-shadow: 0 4px 10px rgba(24,28,34,.25); overflow: hidden; }
+html:not([data-theme="dark"]) .leaflet-bar a { background: var(--t3-key-silver); color: #24282d; border-bottom: 1px solid #aeb3ba; }
+html:not([data-theme="dark"]) .leaflet-bar a:hover { background: var(--t3-key-signal); color: #fff; }
+html:not([data-theme="dark"]) .leaflet-control-layers { border: 0; border-radius: 14px; background: rgba(247,248,249,.96); box-shadow: var(--t3-shadow-1); }
+
+html:not([data-theme="dark"]) .modal-backdrop { background: rgba(20,23,27,.72); }
+html:not([data-theme="dark"]) .modal-card { background: var(--t3-panel); border-radius: 22px; box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 28px 60px rgba(0,0,0,.45); }
+html:not([data-theme="dark"]) .modal-header { background: linear-gradient(180deg, #43474e, #17191c); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -3px 0 rgba(0,0,0,.4); }
+html:not([data-theme="dark"]) .modal-card input:not([type=checkbox]):not([type=radio]), html:not([data-theme="dark"]) .modal-card select, html:not([data-theme="dark"]) .modal-card textarea { background: #fff; border: 1px solid #cfd3d8; border-radius: 12px; box-shadow: var(--t3-well); }
+html:not([data-theme="dark"]) .pay-modes label { background: #fff; border-color: #cfd3d8; box-shadow: var(--t3-well); }
+html:not([data-theme="dark"]) .qr-code-box { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); border-radius: 14px; }
+html:not([data-theme="dark"]) body:not(.app-mode-staff):not(.app-mode-user) .admin-actions .btn-primary { background: var(--t3-key-signal); color: #fff; border: 0; border-radius: 14px; box-shadow: var(--t3-bevel-signal); font-weight: 700; }
+
 /* เคารพการลดการเคลื่อนไหว + พิมพ์ไม่เอาเงา/พื้นหลัง (แบบพิมพ์ใช้คลาส .pr-*/.rm-*/.rp-* ของตัวเอง) */
 @media (prefers-reduced-motion: reduce) { .t3-key, .col-btn, .col-tabs button { transition: none; } }
 @media (max-width: 640px) {
