@@ -11,7 +11,7 @@
 (function () {
   'use strict';
   var SERVER_KEY = 'tkt.server.base.v1', TOKEN_KEY = 'tkt.meter.app.token.v1', USER_KEY = 'tkt.meter.app.user.v1', REG_KEY = 'tkt.meter.registry.v1';
-  var DEFAULT_SERVER = window.TKT_METER_SERVER || 'https://water.thakhantho.com';
+  var DEFAULT_SERVER = window.TKT_METER_SERVER || 'https://167-172-66-22.sslip.io';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* เต็ม */ } }
   var norm = function (u) { return String(u || '').trim().replace(/\/+$/, ''); };
@@ -21,7 +21,7 @@
   var user = null; try { user = JSON.parse(get(USER_KEY) || 'null'); } catch (e) { user = null; }
 
   // readings.js / meter-geo.js อ่านที่อยู่ API จาก TKTConfig และชื่อผู้จดจาก TKTAuth
-  var DEFAULT_UPDATE = 'https://login.thakhantho.com';   // ทะเบียนเวอร์ชันแอปของระบบล็อกอินกลาง (ใช้ร่วมกับแอปอื่น)
+  var DEFAULT_UPDATE = 'https://167-172-66-22.sslip.io';   // ทะเบียนเวอร์ชันแอปของระบบล็อกอินกลาง (ใช้ร่วมกับแอปอื่น)
   function updateBase() { return norm(get('tkt.update.base.v1')) || DEFAULT_UPDATE; }
   window.TKTConfig = { base: base, updateBase: updateBase, isNative: function () { return true; } };
   window.TKTAuth = { getUser: function () { return user; } };

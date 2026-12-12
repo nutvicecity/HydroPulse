@@ -1,5 +1,5 @@
 /**
- * ปุ่มคู่ "หน้าแรก | สโตร์" — ใส่ในทุกแอป/ระบบของเทศบาลตำบลท่าคันโท (ใช้ไฟล์เดียวกันทั้ง TKT และ Log in by Toe)
+ * ปุ่มคู่ "หน้าแรก | สโตร์" — ใส่ในทุกแอป/ระบบของHydroPulse (ใช้ไฟล์เดียวกันทั้ง TKT และ Log in by Toe)
  *   หน้าแรก = หน้าต้อนรับ https://www.thakhantho.com/welcome/   สโตร์ = https://login.thakhantho.com/store/
  * วางตัวเองให้อัตโนมัติ: แถบสีน้ำเงินของ TKT (.top-navbar) · แถบบนของ Log in by Toe (.topbar .in) · หัวสโตร์ (.top .wrap)
  * ไม่พบที่วาง = ปุ่มลอยมุมขวาบน · ไฟล์ CSS (css/sitelinks.css) โหลดจากข้างไฟล์นี้ (ไม่ใช้ inline style เพราะ Log in by Toe ห้ามด้วย CSP)

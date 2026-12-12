@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - ตั้งค่าที่อยู่เซิร์ฟเวอร์ (API base URL)
+ * HydroPulse - ตั้งค่าที่อยู่เซิร์ฟเวอร์ (API base URL)
  *
  * ปัญหา: ในแอป Android (Capacitor) หน้าเว็บถูกโหลดจาก https://localhost
  * ดังนั้น path แบบ relative (/api/...) จะชี้ไปที่ตัวเครื่องเอง ไม่ใช่เซิร์ฟเวอร์จริง
@@ -15,10 +15,10 @@ window.TKTConfig = (() => {
   const LS_KEY = "tkt.server.base.v1";
   // ค่าเริ่มต้นสำหรับแอปมือถือ — เซิร์ฟเวอร์ทดสอบบนคลาวด์ (คลาวด์) · เปลี่ยนในแอปได้ (ปุ่มตั้งค่าเซิร์ฟเวอร์) หรือแก้ตรงนี้ก่อน build เมื่อมีเซิร์ฟเวอร์จริง
   // ระบบประปาอยู่ใต้ www.thakhantho.com/water (ชื่อเดิม water.thakhantho.com ยังใช้ได้ — เซิร์ฟเวอร์รับทั้งสองแบบ) · แอปที่ build รุ่นก่อนหน้ายังชี้ชื่อเดิมได้ต่อ
-  const DEFAULT_LAN = "https://www.thakhantho.com/water";
+  const DEFAULT_LAN = "https://167-172-66-22.sslip.io";
   const LOCAL_FILE_BASE = "http://localhost:8787";
   // ทะเบียนเวอร์ชันแอป (ระบบอัปเดต) อยู่ที่ระบบล็อกอินกลางของเทศบาล — แอปเช็กรุ่นใหม่จากที่นี่ (js/app-update.js) · แก้ได้ที่ localStorage tkt.update.base.v1
-  const DEFAULT_UPDATE_BASE = "https://login.thakhantho.com";
+  const DEFAULT_UPDATE_BASE = "https://167-172-66-22.sslip.io";
 
   const isNative = () => !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
   const isFile = () => location.protocol === "file:";

@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - ที่อยู่ฐานของระบบประปา (รองรับทั้ง water.thakhantho.com และ www.thakhantho.com/water/)
+ * HydroPulse - ที่อยู่ฐานของระบบประปา (รองรับทั้ง water.thakhantho.com และ www.thakhantho.com/water/)
  *
  * ระบบประปาเปิดได้ 2 แบบพร้อมกัน — ตรวจจากที่อยู่ที่เปิดอยู่จริง ไม่ต้องตั้งค่า:
  *   https://water.thakhantho.com/collect.html          TKT_BASE = ""
@@ -25,6 +25,20 @@
     return BASE + p;
   };
   window.tktUrl = tktUrl;
+  // เซิร์ฟเวอร์ที่ไม่ใช่ของจริง (TKT_ENV=test — เช่น HydroPulse บน DigitalOcean) = แถบเตือนติดล่างทุกหน้า + ชื่อแท็บขึ้นต้น [ทดสอบ] · ของจริงไม่แสดงอะไร
+  const markTest = () => {
+    if (!/^https?:$/.test(location.protocol) || typeof window.fetch !== "function") return;
+    window.fetch(tktUrl("/api/health")).then(r => r.json()).then(j => {
+      if (!j || j.env !== "test") return;
+      document.title = "[ทดสอบ] " + document.title;
+      const bar = document.createElement("div");
+      bar.setAttribute("role", "status");
+      bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#b42318;color:#fff;font:700 13px/1.3 system-ui,sans-serif;padding:5px 10px;text-align:center;pointer-events:none";
+      bar.textContent = "เซิร์ฟเวอร์ทดสอบ — " + (j.name || "ไม่ใช่ระบบจริง") + " · ข้อมูลที่นี่ไม่ใช่ข้อมูลจริงของเทศบาล";
+      (document.body || document.documentElement).appendChild(bar);
+    }).catch(() => {});
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", markTest); else markTest();
   if (!BASE || typeof window.fetch !== "function") return;
   const original = window.fetch.bind(window);
   window.fetch = (input, init) => {

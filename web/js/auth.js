@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - ผู้ใช้ที่ล็อกอินอยู่ (โหลดใน index.html, wsp.html, admin.html และแอปมือถือที่ build จาก tools/build-app.mjs)
+ * HydroPulse - ผู้ใช้ที่ล็อกอินอยู่ (โหลดใน index.html, wsp.html, admin.html และแอปมือถือที่ build จาก tools/build-app.mjs)
  *
  * เว็บ     — ตรวจสถานะกับเซิร์ฟเวอร์ (คุกกี้) · เมนูผู้ใช้บนหัวเว็บ, เปลี่ยนรหัสผ่าน, ออกจากระบบ, แจ้งเมื่อเซสชันหมดอายุ
  * แอปมือถือ (Capacitor) — ล็อกอินก่อนเข้าแอป ด้วย token (คุกกี้ข้ามที่มาไม่ได้)
@@ -263,7 +263,7 @@ window.TKTAuth = (() => {
       el.setAttribute("aria-modal", "true");
       el.setAttribute("aria-labelledby", "appLoginTitle");
       el.innerHTML = `<form class="app-login-card" novalidate>
-        <img class="app-login-logo" src="images/tkt_logo.png" alt="">
+        <img class="app-login-logo" src="images/hydropulse_logo.png" alt="">
         <h1 id="appLoginTitle">${citizen ? "เข้าสู่ระบบผู้ใช้น้ำ" : "เข้าสู่ระบบเจ้าหน้าที่"}</h1>
         <p class="app-login-sub">${citizen ? "ใช้บัญชีผู้ใช้เดียวกับระบบของเทศบาล" : "สำหรับเจ้าหน้าที่กองการประปา"}</p>
         <label data-signup hidden>ชื่อที่แสดง
@@ -341,7 +341,7 @@ window.TKTAuth = (() => {
       el.className = "app-login";
       el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
       el.innerHTML = `<form class="app-login-card" novalidate>
-        <img class="app-login-logo" src="images/tkt_logo.png" alt="">
+        <img class="app-login-logo" src="images/hydropulse_logo.png" alt="">
         <h1>ผูกบัญชีกับเลขสมาชิก</h1>
         <p class="app-login-sub">ใส่รหัสที่ได้รับจากเทศบาล เพื่อดูบิลและข้อมูลของคุณ</p>
         <label>รหัสผูกเลขสมาชิก

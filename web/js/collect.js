@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - หน้าจัดเก็บค่าน้ำประปา (web/collect.html)
+ * HydroPulse - หน้าจัดเก็บค่าน้ำประปา (web/collect.html)
  *
  *   แดชบอร์ด        ยอดแจ้งหนี้/เก็บได้/ค้างของรอบ แยกหมู่ วิธีชำระ ผู้รับเงิน + ยอดวันนี้ + 14 วันล่าสุด
  *   ใบแจ้งหนี้      พิมพ์ที่สำนักงาน (A4 แผ่นละ 6 ใบ ขาวดำ แบบเดียวกับใบแจ้งค่าน้ำในแอปผู้ใช้น้ำ) จากค่าที่เจ้าหน้าที่จดในแอป — ยังไม่มีเครื่องพิมพ์พกพา
@@ -10,7 +10,7 @@
  * เซิร์ฟเวอร์ตรวจสิทธิ์ทุกคำขอ (tools/local-server.mjs + tools/collect.mjs) — ไฟล์นี้แค่ซ่อนปุ่ม
  */
 (() => {
-  const ORG = { name: "เทศบาลตำบลท่าคันโท", division: "กองการประปา", district: "อ.ท่าคันโท", province: "จ.กาฬสินธุ์" };
+  const ORG = { name: "HydroPulse", division: "กองการประปา", district: "", province: "" };
   const WATER_RATE = 5;
   const DUE_DAYS = 15;
   const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
@@ -442,7 +442,7 @@
   }
 
   function header(title, right) {
-    return `<div class="pr-head"><img src="images/tkt_logo.png" alt=""><div><b>${ORG.name}</b><span>${ORG.division} · ${ORG.district} ${ORG.province}</span></div>
+    return `<div class="pr-head"><img src="images/hydropulse_logo.png" alt=""><div><b>${ORG.name}</b><span>${ORG.division} · ${ORG.district} ${ORG.province}</span></div>
       <div class="pr-title">${title}${right ? `<small>${right}</small>` : ""}</div></div>`;
   }
   function memberBlock(m, code) {
@@ -460,7 +460,7 @@
     const addr = `บ้านเลขที่ ${m.houseNo || "-"} ${villageText(vkey(m))}`;
     return `<article class="b6">
       <header class="b6-head">
-        <img src="images/tkt_logo.png" alt="">
+        <img src="images/hydropulse_logo.png" alt="">
         <div class="b6-org"><b>${ORG.name}</b><span>${ORG.division} · ${ORG.district} ${ORG.province}</span></div>
         <div class="b6-title"><b>ใบแจ้งค่าน้ำประปา</b><span>WATER BILL</span><span>เลขที่ ${esc(ref2)}-${esc(rec.memberCode)}</span></div>
       </header>

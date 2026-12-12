@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - พิมพ์ลงกระดาษ / บันทึกเป็น PDF
+ * HydroPulse - พิมพ์ลงกระดาษ / บันทึกเป็น PDF
  *   open("map")    แผนผังท่อน้ำ 1 หน้า (แนวนอน/แนวตั้ง) เลือกขนาดได้ A0 A1 A2 A3 A4 A5 หรือกำหนดเอง (มม.) — ปุ่ม "ส่งออก PDF" บนแผนที่ GIS ของ Admin
  *                  ขนาดใหญ่: ตัวอักษร/ขอบ/คำอธิบายขยายตามสัดส่วน (--k) แผนที่ใช้พื้นที่จริงของกระดาษ จึงเห็นรายละเอียดมากขึ้น ไม่ใช่แค่ขยายภาพ
  *   open("report") รายงานสรุปสถานการณ์ แนวตั้ง (ภาพรวม · โรงผลิต · โครงข่ายท่อ · ข้อสังเกต · แผนผัง) เลือก A3 / A4 / A5
@@ -11,7 +11,7 @@
  */
 
 window.TKTPrint = (() => {
-  const ORG = "กองการประปา เทศบาลตำบลท่าคันโท อำเภอท่าคันโท จังหวัดกาฬสินธุ์";
+  const ORG = "ฝ่ายประปา HydroPulse (ระบบตัวอย่าง)";
   const NRW_TARGET = 15;   // เป้าหมายน้ำสูญเสีย (%) ตามการ์ด KPI
   const BASES = { street: "osm", hybrid: "hybrid", none: null };
   // ขนาดกระดาษ (กว้าง × ยาว มม. แนวตั้ง) ตามมาตรฐาน ISO 216
@@ -298,7 +298,7 @@ window.TKTPrint = (() => {
 
   const header = title => `
     <header class="print-head">
-      <img src="images/tkt_logo.png" alt="">
+      <img src="images/hydropulse_logo.png" alt="">
       <div class="print-head-text">
         <h1 contenteditable="true" spellcheck="false">${title}</h1>
         <p>${ORG}</p>

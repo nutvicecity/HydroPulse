@@ -1,2 +1,0 @@
-คัดลอกจาก repo nutvicecity/TKT-Service โฟลเดอร์ web/ ด้วย tools/sync-infra.mjs — ห้ามแก้ไฟล์ในโฟลเดอร์นี้ตรง ๆ (แก้ที่ต้นทางแล้วคัดลอกใหม่)
-commit: e100d94 2026-12-10 Roads: more Overpass mirrors, clear error messages, import roads from a file (Overpass JSON / GeoJSON)

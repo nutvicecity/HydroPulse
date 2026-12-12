@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - รายงานงานจัดเก็บ (แท็บ "รายงาน" ใน web/collect.html)
+ * HydroPulse - รายงานงานจัดเก็บ (แท็บ "รายงาน" ใน web/collect.html)
  *
  *   เลือกรายงาน → ตั้งตัวกรอง (รอบบิล/ช่วงวันที่/หมู่/วิธีชำระ/ผู้รับเงิน/สถานะ/ยอดขั้นต่ำ) → เลือกคอลัมน์ที่ต้องการ →
  *   ดูตัวอย่าง → พิมพ์ (A4 แนวตั้ง/นอน หัวตารางซ้ำทุกหน้า) หรือส่งออก CSV (UTF-8 เปิดใน Excel ได้เลย) เฉพาะส่วนที่เลือกเท่านั้น
@@ -356,7 +356,7 @@
     const dense = b.cols.length > 12 ? "dense" : "";
     const now = new Date(), who = c.me.displayName || c.me.username || "";
     const html = `<div class="rp-doc ${dense}">
-      <div class="pr-head"><img src="images/tkt_logo.png" alt=""><div><b>${esc(D.ORG.name)}</b><span>${esc(D.ORG.division)}</span></div>
+      <div class="pr-head"><img src="images/hydropulse_logo.png" alt=""><div><b>${esc(D.ORG.name)}</b><span>${esc(D.ORG.division)}</span></div>
         <div class="pr-title">${esc(b.rep.title)}<small>${esc(b.text)}</small></div></div>
       <table class="rp-print"><thead><tr><th class="c">ที่</th>${b.cols.map(cl => `<th class="${isNum(cl) ? "r" : ""}">${esc(cl.l)}</th>`).join("")}</tr></thead>
         <tbody>${b.rows.map((r, i) => `<tr class="${r._off ? "off" : ""}"><td class="c">${i + 1}</td>${b.cols.map(cl => `<td class="${isNum(cl) ? "r" : ""}">${esc(display(cl, r[cl.k]))}</td>`).join("")}</tr>`).join("")}</tbody>

@@ -1,6 +1,6 @@
 /**
- * TKT Water Smart System - WSP Sensor Monitor
- * โรงผลิตน้ำประปาบ้านนาตาล (เฟส 1)
+ * HydroPulse - WSP Sensor Monitor
+ * โรงผลิตน้ำประปา 1 (เฟส 1)
  *
  * ตอนนี้ข้อมูลมาจากตัวจำลองในเบราว์เซอร์ (ส่วนที่ 2) และตรวจกฎในเบราว์เซอร์ (ส่วนที่ 3)
  * เมื่อ server พร้อม: ส่วนที่ 2–3 ย้ายไป Node-RED แล้วหน้านี้รับ readings/alerts จาก API แทน
@@ -916,13 +916,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ปุ่มเลือกโรงผลิต 1–5 — ตอนนี้เปลี่ยนเฉพาะชื่อบนหน้าจอ/ผัง ข้อมูลจำลองยังเป็นชุดเดียว
-  const NATAN_ZONES = ["โซน 1 ตลาดสด (ปลายท่อ)", "โซน 2 ท่าคันโทเหนือ", "โซน 6 เขตขยาย"];
+  const NATAN_ZONES = ["โซน 1 ตลาดสด (ปลายท่อ)", "โซน 2 เขตเหนือ", "โซน 6 เขตขยาย"];
   const PLANT_LIST = [
-    { name: "โรงผลิตนาตาล 1" },
-    { name: "โรงผลิตนาตาล 2" },
-    { name: "โรงผลิตนาตาล 3" },
-    { name: "โรงผลิตท่าเมือง 4", source: "", zones: ["โซน 3 ท่าคันโทใต้", "โซน 4 ศรีสมบูรณ์", "โซน 5 หนองกุง"] },
-    { name: "โรงผลิตนาตาล 5" }
+    { name: "โรงผลิต 1" },
+    { name: "โรงผลิต 2" },
+    { name: "โรงผลิต 3" },
+    { name: "โรงผลิต 4", source: "", zones: ["โซน 3 เขตใต้", "โซน 4 ศรีสมบูรณ์", "โซน 5 หนองกุง"] },
+    { name: "โรงผลิต 5" }
   ];
   const PLANT_KEY = "tkt.wsp.plant.v1";
 
@@ -937,7 +937,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("plantName").textContent = p.name;
       document.getElementById("plantSubtitle").textContent = p.name;
       document.getElementById("plantStage").textContent = `🏭 ${p.name}`;
-      document.getElementById("plantSource").textContent = p.source ?? "หนองนาตาล";
+      document.getElementById("plantSource").textContent = p.source ?? "แหล่งน้ำดิบ";
       document.querySelectorAll("#wspDiagram [data-zone]").forEach((el, n) => { el.textContent = (p.zones || NATAN_ZONES)[n]; });
       try { localStorage.setItem(PLANT_KEY, i); } catch (e) { /* โหมดส่วนตัว */ }
     };

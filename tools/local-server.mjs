@@ -71,6 +71,10 @@ const khn = createKhn({ dataDir: DATA, log: (...a) => console.log(new Date().toL
 const STARTED_AT = new Date().toISOString();
 // รุ่นของโค้ดที่รันอยู่ (บรรทัดแรกของไฟล์ VERSION ที่สคริปต์ deploy เขียนไว้ — เปลี่ยนทุกครั้งที่ deploy) · ไม่มีไฟล์ = เวลาเริ่มเซิร์ฟเวอร์
 // หน้าเว็บเทียบค่านี้จาก GET /api/health (js/app-update.js) เพื่อแจ้งให้รีเฟรชเมื่อมีรุ่นใหม่
+// ตัวตนของเซิร์ฟเวอร์ (กันทำงานผิดเครื่อง): ระบบเดียวมี 2 ชื่อ/2 เครื่อง — "TKT Water Smart System" จริงที่โรงนาตาล (Windows) และ "HydroPulse" ทดสอบบน DigitalOcean (Linux)
+// TKT_ENV=prod|test ตั้งชัดเจนได้ · ไม่ตั้ง = Windows เป็น prod, อย่างอื่นเป็น test · เครื่องที่ไม่ใช่ prod จะมีแถบเตือน "ทดสอบ" ทุกหน้า (web/js/base.js)
+const SERVER_ENV = ["prod", "test"].includes((process.env.TKT_ENV || "").toLowerCase()) ? process.env.TKT_ENV.toLowerCase() : "test";
+const SERVER_NAME = (process.env.TKT_SERVER_NAME || (SERVER_ENV === "prod" ? "HydroPulse" : "HydroPulse (ทดสอบ)")).slice(0, 80);
 const APP_VERSION = (() => { try { return readFileSync(path.join(ROOT, "VERSION"), "utf8").split("\n")[0].trim().slice(0, 120) || STARTED_AT; } catch (e) { return STARTED_AT; } })();
 // ตั้งค่ารับชำระเงิน (เลข PromptPay / Biller ID) + บันทึกรับชำระ — ไม่เก็บใน git (data/ อยู่ใน .gitignore)
 // readings = เลขมิเตอร์ที่เจ้าหน้าที่จด (js/readings.js)
@@ -542,7 +546,7 @@ const autoPublishApps = () => appStore.autoPublish(ROOT).catch(e => console.erro
 autoPublishApps(); setInterval(autoPublishApps, 60 * 60 * 1000).unref();   // APK ที่มากับ Deploy (release/) ลงทะเบียนเอง
 
 async function handleApi(req, res, url) {
-  if (url.pathname === "/api/health") return send(res, 200, { ok: true, version: APP_VERSION });
+  if (url.pathname === "/api/health") return send(res, 200, { ok: true, version: APP_VERSION, env: SERVER_ENV, name: SERVER_NAME });
   // LINE webhook ของ Khanthonews: ไม่มีคุกกี้/ล็อกอิน ตรวจด้วยลายเซ็น X-Line-Signature (channel secret) แทน
   if (url.pathname === "/api/line/webhook") {
     if (req.method !== "POST") return send(res, 405, { ok: false, error: "method not allowed" });
@@ -761,7 +765,8 @@ async function handleStatic(req, res, url) {
   try { rel = decodeURIComponent(url.pathname); } catch (e) { return send(res, 400, { ok: false }); }
   if (rel.includes("\0")) return send(res, 400, { ok: false });
   // ทางลัดที่จำง่ายของเว็บแอปเจ้าหน้าที่: /staff → /?app=staff (ยังไม่ล็อกอินก็พาไปล็อกอินแล้วกลับมาหน้าเดียวกัน)
-  if (rel === "/staff" || rel === "/staff/") return redirect(res, "/?app=staff");
+  if (rel === "/staff" || rel === "/staff/") return redirect(res, "/");   // HydroPulse: ไม่มีแอปเจ้าหน้าที่บนเว็บ
+  if ((rel === "/" || rel === "/index.html") && url.searchParams.get("app") === "staff") return redirect(res, "/");
   if (rel === "/meter") return redirect(res, "/meter/");   // แอปจดมิเตอร์ (ที่อยู่สั้นจำง่าย)
   if (rel === "/outsource") return redirect(res, "/outsource/");   // OutSource Pro
   if (rel === "/infra") return redirect(res, "/infra/");   // TKT Infra (กองช่าง)

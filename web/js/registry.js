@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - ทะเบียนผู้ใช้น้ำ: ค้นหา · หน้ารายละเอียด · พิมพ์รายชื่อ · ส่งออก CSV
+ * HydroPulse - ทะเบียนผู้ใช้น้ำ: ค้นหา · หน้ารายละเอียด · พิมพ์รายชื่อ · ส่งออก CSV
  * ใช้ร่วมกันหลายหน้า (แดชบอร์ดแผนที่ · admin.html · collect.html) — ไม่พึ่งไลบรารีอื่น ใส่ CSS ของตัวเอง
  *
  *   TKTRegistry.search(q, {village, limit})   ค้นหา ชื่อ/เลขสมาชิก/เลขมาตร/บ้านเลขที่/หมู่/เส้นทาง (หลายคำต้องตรงทุกคำ)
@@ -13,7 +13,7 @@ window.TKTRegistry = (() => {
   const num = n => Number(n).toLocaleString("th-TH");
   const items = () => (window.TKTCustomers && window.TKTCustomers.items) || [];
   const byCode = code => items().find(c => c.memberCode === code) || null;
-  const vkey = c => TKTVillages.keyOf(c);   // รหัสหมู่บ้าน (TM1 = ท่าคันโท ม.1 · NM12 = นาตาล ม.12) — เลขหมู่เดี่ยวซ้ำกันข้ามตำบล
+  const vkey = c => TKTVillages.keyOf(c);   // รหัสหมู่บ้าน (TM1 = ตัวอย่าง ม.1 · NM12 = นาตาล ม.12) — เลขหมู่เดี่ยวซ้ำกันข้ามตำบล
   const natural = (a, b) => String(a).localeCompare(String(b), "th", { numeric: true });
   const periodKey = () => (window.TKTBilling ? TKTBilling.periodOf().key : null);
 
@@ -60,8 +60,8 @@ window.TKTRegistry = (() => {
   }
   const doneThisPeriod = code => !!(window.TKTReadings && periodKey() && TKTReadings.get(code, periodKey()));
   const periodLabel = key => { try { return TKTBilling.periodOf(new Date(key + "-15")).label; } catch (e) { return key; } };
-  // เส้นทางที่แค่ซ้ำชื่อหมู่บ้าน (เช่น "หมู่ 5", "1 ท่าคันโท", "หมู่ 1 นาตาล") ไม่ใส่ซ้ำในที่อยู่ — ตำบลต้องคู่กับหมู่เสมอ (ม.1/2/3 มีทั้งสองตำบล)
-  const routeIsVillage = r => /^(หมู่\s*)?\d+\s*(ท่าคันโท|นาตาล)?$/.test(String(r || "").trim());
+  // เส้นทางที่แค่ซ้ำชื่อหมู่บ้าน (เช่น "หมู่ 5", "1 ตัวอย่าง", "หมู่ โรง 1") ไม่ใส่ซ้ำในที่อยู่ — ตำบลต้องคู่กับหมู่เสมอ (ม.1/2/3 มีทั้งสองตำบล)
+  const routeIsVillage = r => /^(หมู่\s*)?\d+\s*(ตัวอย่าง|นาตาล)?$/.test(String(r || "").trim());
   const addressOf = c => [c.houseNo, vkey(c) ? TKTVillages.label(vkey(c)) : "", routeIsVillage(c.route) ? "" : c.route].filter(Boolean).join(" ");
 
   // ---------------------------------------------------------------------------
@@ -229,7 +229,7 @@ window.TKTRegistry = (() => {
     const showGeo = !!window.TKTMeterGeo;
     const html = [...groups.entries()].map(([v, arr]) => `<section class="pr-sec">
       <h2>รายชื่อผู้ใช้น้ำประปา ${v ? "หมู่ " + esc(TKTVillages.label(v).replace(/^ม\./, "")) : "(ไม่ระบุหมู่)"}</h2>
-      <p class="pr-sub">กองการประปา เทศบาลตำบลท่าคันโท · ${num(arr.length)} ราย${opt.onlyNoGeo ? " · เฉพาะที่ยังไม่มีพิกัดมิเตอร์" : ""}${opt.onlyNotRead ? " · เฉพาะที่ยังไม่จดรอบนี้" : ""}</p>
+      <p class="pr-sub">ฝ่ายประปา HydroPulse · ${num(arr.length)} ราย${opt.onlyNoGeo ? " · เฉพาะที่ยังไม่มีพิกัดมิเตอร์" : ""}${opt.onlyNotRead ? " · เฉพาะที่ยังไม่จดรอบนี้" : ""}</p>
       <table><thead><tr><th class="c">#</th><th>เลขสมาชิก</th><th>ชื่อ-นามสกุล</th><th>บ้านเลขที่</th><th>เลขมาตร</th><th class="r">เลขครั้งก่อน</th>${opt.blank ? '<th class="blank">เลขครั้งนี้</th>' : ""}${showGeo ? '<th class="c">พิกัด</th>' : ""}</tr></thead><tbody>
       ${arr.map((c, i) => { const p = prevOf(c); return `<tr><td class="c">${i + 1}</td><td>${esc(c.memberCode)}</td><td>${esc(c.fullName)}</td><td>${esc(c.houseNo || "–")}</td><td>${esc(c.meterNo || "–")}</td><td class="r">${p != null ? num(p) : ""}</td>${opt.blank ? '<td class="blank"></td>' : ""}${showGeo ? `<td class="c">${geoOf(c.memberCode) ? "✓" : ""}</td>` : ""}</tr>`; }).join("")}
       </tbody></table>

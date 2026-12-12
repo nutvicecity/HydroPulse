@@ -1,4 +1,4 @@
-/* TKT Water Smart System - หน้าจัดเก็บค่าน้ำประปา (collect.html) + แบบพิมพ์ ใบแจ้งหนี้ / ใบเสร็จ / ใบนำส่งเงิน */
+/* HydroPulse - หน้าจัดเก็บค่าน้ำประปา (collect.html) + แบบพิมพ์ ใบแจ้งหนี้ / ใบเสร็จ / ใบนำส่งเงิน */
 :root {
   --col-ink: #0f172a; --col-muted: #64748b; --col-line: #e2e8f0; --col-bg: #f1f5f9; --col-card: #fff;
   --col-pri: #0b5394; --col-good: #15803d; --col-warn: #b45309; --col-bad: #b91c1c;

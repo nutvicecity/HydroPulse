@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - สร้าง/อ่านข้อความ Thai QR Payment (มาตรฐาน EMVCo ของธนาคารแห่งประเทศไทย)
+ * HydroPulse - สร้าง/อ่านข้อความ Thai QR Payment (มาตรฐาน EMVCo ของธนาคารแห่งประเทศไทย)
  *
  *   promptPay(id, amount)      Tag 29 — โอนเข้า PromptPay (เบอร์มือถือ / เลขบัตรประชาชน / เลขผู้เสียภาษี / e-Wallet)
  *                              ใช้ทดสอบกับบัญชีส่วนตัวระหว่างรอ Biller ID — เงินเข้าแบบไม่มีเลขอ้างอิง ต้องตรวจยอดเอง

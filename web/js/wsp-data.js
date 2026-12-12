@@ -1,13 +1,13 @@
 /**
- * TKT Water Smart System - WSP Sensor Monitor configuration
- * โรงผลิตน้ำประปาบ้านนาตาล (เฟส 1)
+ * HydroPulse - WSP Sensor Monitor configuration
+ * โรงผลิตน้ำประปา 1 (เฟส 1)
  *
  * ชื่อ metric / rule ตรงกับ server/postgres/init/02-schema.sql
  * ค่าเกณฑ์ทั้งหมดเป็น "ค่าตัวอย่าง" — ตั้งค่าจริงหลังเก็บ baseline 1–2 สัปดาห์ (CLAUDE.md หัวข้อ 7)
  */
 
 window.WSPConfig = {
-  plantName: "โรงผลิตน้ำประปาบ้านนาตาล",
+  plantName: "โรงผลิตน้ำประปา 1",
   reportIntervalMin: 1,        // ตัวจำลองส่งทุก 1 นาที (ของจริงตั้งไว้ 5–15 นาที)
   silentAfterIntervals: 3,     // ไม่มีข้อมูลเกิน 3 รอบ → node_silent
   historyMinutes: 180,         // ช่วงที่แสดงในกราฟเส้นเล็ก
@@ -67,7 +67,7 @@ window.WSPConfig = {
     {
       id: "N1",
       name: "น้ำดิบเข้าโรง",
-      location: "ท่อสูบน้ำดิบจากหนองนาตาล",
+      location: "ท่อสูบน้ำดิบจากแหล่งน้ำดิบ",
       wspStage: "1 แหล่งน้ำดิบ",
       purpose: "ปรับปริมาณสารส้ม + อัตราไหลสำหรับคำนวณการเติมสารเคมี",
       x: 154, y: 152,

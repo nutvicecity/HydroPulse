@@ -1,5 +1,5 @@
 /**
-* TKT Water Smart System - ไลน์กลุ่มกองการประปา (ผ่านบอท Khanthonews ที่อยู่ในเซิร์ฟเวอร์ TKT เอง — tools/khanthonews.mjs)
+* HydroPulse - ไลน์กลุ่มกองการประปา (ผ่านบอท Khanthonews ที่อยู่ในเซิร์ฟเวอร์ TKT เอง — tools/khanthonews.mjs)
  *
  * เรียก /api/khn ของเซิร์ฟเวอร์เดียวกันด้วยล็อกอินของ TKT (แอดมิน/ผู้บริหาร) ไม่ต้องตั้งที่อยู่หรือ token — เห็นเฉพาะกลุ่มของกองการประปา
  *   GET  ?action=tktChat   → ข้อความล่าสุด + กลุ่ม + โควตา

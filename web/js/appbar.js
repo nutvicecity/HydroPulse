@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - แถบปุ่มแอปบนหัวเว็บ (แดชบอร์ด · มอนิเตอร์ · ระบบจัดเก็บ …)
+ * HydroPulse - แถบปุ่มแอปบนหัวเว็บ (แดชบอร์ด · มอนิเตอร์ · ระบบจัดเก็บ …)
  *
  *  - แสดงเฉพาะแอปที่ผู้ใช้คนนั้นเข้าได้ (ตามบทบาท — ตรงกับ PAGE_ROLES ใน tools/local-server.mjs ซึ่งเป็นตัวคุมสิทธิ์จริง
  *    ไฟล์นี้แค่ซ่อนปุ่มที่กดแล้วเข้าไม่ได้) · เพิ่มแอปใหม่ = เติมรายการใน APPS ด้านล่าง
@@ -17,13 +17,7 @@
   const APPS = [
     { key: "dashboard", href: "/", icon: "fa-chart-line", label: "แดชบอร์ด", roles: ["admin", "director"], system: "tkt-water" },
     { key: "monitor", href: "/wsp.html", icon: "fa-tower-broadcast", label: "มอนิเตอร์", roles: ["admin", "director"], system: "tkt-water" },
-    { key: "collect", href: "/collect.html", icon: "fa-cash-register", label: "ระบบจัดเก็บ", roles: ["admin", "collector", "director"], system: "tkt-collect" },
-    { key: "staff", href: "/?app=staff", icon: "fa-mobile-screen-button", label: "แอปเจ้าหน้าที่", roles: ["admin", "collector"], system: "tkt-collect", local: true },   // เว็บแอปจดมิเตอร์สำหรับมือถือ (ติดตั้งลงหน้าจอหลักได้)
-    { key: "smartwork", href: "/smartwork/", icon: "fa-user-clock", label: "SmartWork", roles: ["admin"], system: "smartwork", local: true },   // เว็บแอปบันทึกเวลาเข้างาน (web/smartwork/) เฉพาะแอดมิน
-    { key: "toenews", href: "/toenews/", icon: "fa-newspaper", label: "Khanthonews", roles: ["admin"], system: "khanthonews", local: true },   // แดชบอร์ดบอทไลน์ประชาสัมพันธ์ (web/toenews/) เฉพาะแอดมิน
-    { key: "ecopaw", href: "/ecopaw/", icon: "fa-paw", label: "EcoPaw", roles: ["admin"], system: "ecopaw" },   // EcoPaw งานควบคุมโรค (web/ecopaw/ ต้นแบบ) อยู่ใต้ระบบประปา (/water/ecopaw/ บน www)
-    { key: "outsource", href: "/outsource/", icon: "fa-print", label: "OutSource Pro", roles: ["admin"], system: "outsource" },
-    { key: "infra", href: "/infra/", icon: "fa-road", label: "TKT Infra", roles: ["admin"], system: "infra" }   // พิมพ์เอกสารจ้างเหมาบริการ (web/outsource/)
+    { key: "collect", href: "/collect.html", icon: "fa-cash-register", label: "ระบบจัดเก็บ", roles: ["admin", "collector", "director"], system: "tkt-collect" }
   ];
   // window.TKT_APP_ORIGIN: หน้าที่เปิดผ่านชื่ออื่น (เช่น www) ตั้งไว้เพื่อให้ปุ่มแอปประปาชี้ไปที่เซิร์ฟเวอร์ประปา · local:true = แอปที่อยู่บนชื่อเดียวกับหน้านี้
   const HOLD_MS = 350;      // จอสัมผัส: กดค้างเท่านี้ถึงเริ่มลาก (ก่อนหน้านั้นคือการปัดเลื่อนแถบ)

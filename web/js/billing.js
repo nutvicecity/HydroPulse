@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - คำนวณค่าน้ำ + ใบแจ้งค่าน้ำประปา (A5)
+ * HydroPulse - คำนวณค่าน้ำ + ใบแจ้งค่าน้ำประปา (A5)
  *
  *   calc(usage, member?)  ค่าน้ำตาม TKTData.tariff — ตอนนี้อัตราเดียว 5 บาท/ลบ.ม. (ถ้ามีหลายขั้นในอนาคต แต่ละขั้นคิดเฉพาะหน่วยที่อยู่ในขั้นนั้น)
  *                    เช่น 22 ลบ.ม. = 10×8 + 10×10 + 2×12 = 204 บาท · บวก ค่าบริการรายเดือน + ค่ารักษามาตร
@@ -90,15 +90,15 @@ window.TKTBilling = (() => {
       <div class="bill-pay is-office">
         <i class="fas fa-building-columns"></i>
         <b>ชำระที่สำนักงานเทศบาล</b>
-        <span>กองคลัง เทศบาลตำบลท่าคันโท<br>ในวันและเวลาราชการ</span>
+        <span>ฝ่ายการเงิน HydroPulse<br>ในวันและเวลาราชการ</span>
       </div>`;
 
     return `<article class="bill-sheet">
       <header class="bill-head">
-        <img class="bill-logo" src="images/tkt_logo.png" alt="ตราเทศบาลตำบลท่าคันโท">
+        <img class="bill-logo" src="images/hydropulse_logo.png" alt="โลโก้ HydroPulse">
         <div class="bill-org">
-          <b>เทศบาลตำบลท่าคันโท</b>
-          <span>กองการประปา · อ.ท่าคันโท จ.กาฬสินธุ์</span>
+          <b>HydroPulse</b>
+          <span>ฝ่ายประปา · ระบบตัวอย่าง</span>
           <span>โทร ${esc(org.contact)}</span>
         </div>
         <div class="bill-title">

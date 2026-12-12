@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - ใบแจ้งค่าน้ำแบบสลิปสำหรับเครื่องพิมพ์ความร้อนพกพา (เครื่องพิมพ์ห้อยคอ 58 / 80 มม.)
+ * HydroPulse - ใบแจ้งค่าน้ำแบบสลิปสำหรับเครื่องพิมพ์ความร้อนพกพา (เครื่องพิมพ์ห้อยคอ 58 / 80 มม.)
  * ใช้พิมพ์ให้ผู้ใช้น้ำหน้าบ้านทันทีหลังจดมิเตอร์ (แอปเจ้าหน้าที่ → บันทึกค่าจดมิเตอร์)
  *
  * วาดสลิปลงภาพ canvas "ครั้งเดียว" แล้วใช้ภาพเดียวกันเป็น 3 ทาง — ที่เห็นบนจอจึงเหมือนที่พิมพ์ออกมา และภาษาไทยถูกต้องโดยไม่ต้องพึ่งฟอนต์ในเครื่องพิมพ์
@@ -167,7 +167,7 @@ window.TKTReceipt = (() => {
     }
     const user = window.TKTAuth && TKTAuth.getUser ? TKTAuth.getUser() : null;
     const d = {
-      ...data, org: { shortName: "เทศบาลตำบลท่าคันโท", division: "กองการประปา", contact: org.contact, emergency: String(org.emergencyContact).split(" ")[0] },
+      ...data, org: { shortName: "HydroPulse", division: "กองการประปา", contact: org.contact, emergency: String(org.emergencyContact).split(" ")[0] },
       period, dueDays: TKTData.billing.dueDays, qr, staffName: user ? user.displayName : data.rec.by
     };
     // รอฟอนต์ก่อนวาด ไม่งั้น canvas ใช้ฟอนต์สำรองแล้ววัดความกว้างผิด

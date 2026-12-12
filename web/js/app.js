@@ -1,6 +1,6 @@
 /**
- * TKT Water Smart System - Main Application Logic
- * เทศบาลตำบลท่าคันโท จ.กาฬสินธุ์
+ * HydroPulse - Main Application Logic
+ * HydroPulse
  */
 
 // แอปที่ build แล้ว (dist/) โหลดไฟล์นี้หลังล็อกอินเสร็จ (js/auth.js) ซึ่ง DOMContentLoaded ผ่านไปแล้ว จึงเรียกเองถ้าหน้าโหลดเสร็จแล้ว
@@ -149,8 +149,8 @@ const tktStartApp = () => {
     if (m.houseNo) parts.push(m.houseNo);
     if (m.villageNo) parts.push(TKTVillages.label(TKTVillages.keyOf(m)));   // ม.1 ซ้ำกันสองตำบล: ใส่ตำบลคู่กับหมู่เสมอ
     const text = parts.join(" ");
-    // เส้นทางที่แค่ซ้ำชื่อหมู่บ้าน ("หมู่ 5", "1 ท่าคันโท", "หมู่ 1 นาตาล") ไม่ใส่ซ้ำ
-    const route = m.route && !/^(หมู่\s*)?\d+\s*(ท่าคันโท|นาตาล)?$/.test(String(m.route).trim()) ? m.route : "";
+    // เส้นทางที่แค่ซ้ำชื่อหมู่บ้าน ("หมู่ 5", "1 ตัวอย่าง", "หมู่ โรง 1") ไม่ใส่ซ้ำ
+    const route = m.route && !/^(หมู่\s*)?\d+\s*(ตัวอย่าง|นาตาล)?$/.test(String(m.route).trim()) ? m.route : "";
     return route ? `${text} ${route}`.trim() : (text || m.route || "-");
   }
 
@@ -452,7 +452,7 @@ const tktStartApp = () => {
     const fill = u => {
       if (!u) return;
       if (who) who.textContent = "👨‍🔧 " + (u.displayName || u.username);
-      if (role) role.textContent = (u.roleLabel || "เจ้าหน้าที่") + " · กองการประปา เทศบาลตำบลท่าคันโท";
+      if (role) role.textContent = (u.roleLabel || "เจ้าหน้าที่") + " · ฝ่ายประปา HydroPulse";
     };
     if (window.TKTAuth) TKTAuth.ready(fill);
     if (!btn || native || !window.TKTAuth) return;
@@ -952,7 +952,7 @@ const tktStartApp = () => {
 
     const view = TKTData.gisNetwork.defaultView;
     const map = L.map("gisMap").setView(view.center, view.zoom);
-    map.attributionControl.addAttribution("เทศบาลตำบลท่าคันโท Smart Water GIS");
+    map.attributionControl.addAttribution("HydroPulse Smart Water GIS");
     state.gisMap = map;
 
     const baseLayers = {};
@@ -969,7 +969,7 @@ const tktStartApp = () => {
     };
     L.control.layers(baseLayers, null, { position: "topright", collapsed: window.innerWidth < 760 }).addTo(map);   // จอมือถือ: พับเป็นไอคอน ไม่บังแผนที่
 
-    // 1. Water Treatment Plants Markers (ทั้ง 2 แห่ง: บ้านนาตาล และ บ้านท่าเมือง) — พิกัดสมมติ ซ่อนไว้จนกว่าจะเก็บพิกัดจริง
+    // 1. Water Treatment Plants Markers (ทั้ง 2 แห่ง: พื้นที่ 1 และ พื้นที่ 2) — พิกัดสมมติ ซ่อนไว้จนกว่าจะเก็บพิกัดจริง
     if (TKTData.features.sampleMapData) TKTData.gisNetwork.waterPlants.forEach(plant => {
       const isNaTan = plant.id === "PLANT-NATAN";
       const badgeBg = isNaTan ? "#0077b6" : "#7e22ce";
@@ -1416,7 +1416,7 @@ const tktStartApp = () => {
     const { member, lat, lng } = geoPick, map = state.gisMap, old = TKTMeterGeo.get(member.memberCode);
     const c = TKTData.gisNetwork.defaultView.center;
     const far = TKTMeterGeo.distanceM({ lat: c[0], lng: c[1] }, { lat, lng });
-    if (far > 25000 && !window.confirm(`พิกัดนี้อยู่ห่างจากตัวเมืองท่าคันโทประมาณ ${Math.round(far / 1000)} กม. — ถูกต้องไหม?`)) return;
+    if (far > 25000 && !window.confirm(`พิกัดนี้อยู่ห่างจากตัวเมืองตัวอย่างประมาณ ${Math.round(far / 1000)} กม. — ถูกต้องไหม?`)) return;
     if (old) {
       const d = Math.round(TKTMeterGeo.distanceM(old, { lat, lng }));
       if (!window.confirm(`${member.fullName} มีพิกัดอยู่แล้ว${old.by ? " (บันทึกโดย " + old.by + ")" : ""} — พิกัดใหม่ห่างจากเดิม ${d} ม.\n\nทับพิกัดเดิมไหม?`)) return;

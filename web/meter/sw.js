@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - Service Worker ของแอปจดมิเตอร์ (web/meter/) — เปิดแอปได้แม้ไม่มีสัญญาณ
+ * HydroPulse - Service Worker ของแอปจดมิเตอร์ (web/meter/) — เปิดแอปได้แม้ไม่มีสัญญาณ
  *
  * เก็บเฉพาะ "ตัวแอป": ไฟล์ในโฟลเดอร์ meter/ + ไฟล์กลางที่แอปใช้ (../js/base|villages|data|billing|readings|meter-geo.js)
  * เครือข่ายก่อนเสมอ (ออนไลน์ได้รุ่นล่าสุด) · ล้มเหลว/ช้า = ใช้ที่เก็บไว้

@@ -1,5 +1,5 @@
 /**
- * TKT Water Smart System - แอปจดมิเตอร์ (หน้าเดียว ออกแบบให้ผู้สูงอายุใช้) · web/meter/
+ * HydroPulse - แอปจดมิเตอร์ (หน้าเดียว ออกแบบให้ผู้สูงอายุใช้) · web/meter/
  *
  * ใช้ข้อมูลชุดเดียวกับหน้าจัดเก็บ/แอปเจ้าหน้าที่:
  *   ทะเบียนผู้ใช้น้ำจริง  window.TKTCustomers (../js/customers.js — เซิร์ฟเวอร์ให้เฉพาะผู้ที่ล็อกอิน) → สำเนาในเครื่องไว้เปิดตอนออฟไลน์
@@ -457,7 +457,7 @@
   function mapInit() {
     if (map.m || !window.L || !$('map')) { if (!window.L && $('mapBox')) $('mapBox').hidden = true; return; }
     var cfg = (window.TKTData && TKTData.gisNetwork) || {};
-    var view = cfg.defaultView || { center: [16.9367, 103.2390], zoom: 15 };
+    var view = cfg.defaultView || { center: [16.124233, 104.117152], zoom: 16 };
     map.m = L.map('map', { zoomControl: true, attributionControl: true, tap: true }).setView(view.center, view.zoom);
     map.m.attributionControl.setPrefix(false);
     // สลับได้ 2 แบบ: แผนที่ (ถนน ชั้นเดียว เบา) / ดาวเทียม (ภาพถ่ายชั้นเดียว) — จำตัวเลือกไว้ในเครื่อง

@@ -415,3 +415,9 @@ html .auth-dialog-error { color: #b42318; }
 /* TKT: พื้นหลังหน้าแดชบอร์ดหลัก (index) ให้เป็นเทาอ่อนเหมือนหน้าจัดเก็บ */
 html:has(body:not(.collect-page):not(.app-mode-staff):not(.app-mode-user)) { background: #e3e6ea; }
 html body:not(.collect-page):not(.app-mode-staff):not(.app-mode-user) { background: radial-gradient(1200px 600px at 20% 0%, #f7f8fa, #e3e6ea) no-repeat fixed #e3e6ea; }
+
+/* ช่องพิมพ์ในแถบวาดเส้นท่อ/ค้นหาแผนที่: พื้นขาว ตัวอักษรเข้ม อ่านง่ายเสมอ (เดิมเป็นพื้นเทาเข้ม ตัวหนังสือจมหาย) */
+html .draw-field input, html .draw-bar input[type=text], html .map-card-wrapper input[type=text], html .map-card-wrapper input[type=search] {
+  background: #fff; color: #15181c; -webkit-text-fill-color: #15181c; caret-color: #c94a0a; border: 1px solid #cfd3d8; border-radius: 10px; box-shadow: var(--t3-well); min-height: 36px; padding: 4px 10px; font-size: .95rem;
+}
+html .draw-field input::placeholder, html .map-card-wrapper input::placeholder { color: #7a8087; -webkit-text-fill-color: #7a8087; opacity: 1; }

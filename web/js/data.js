@@ -1,6 +1,6 @@
 /**
- * TKT Water Smart System - Data Store & Mock Database
- * เทศบาลตำบลท่าคันโท จ.กาฬสินธุ์
+ * HydroPulse - Data Store & Mock Database
+ * HydroPulse
  */
 
 window.TKTData = {
@@ -16,8 +16,8 @@ window.TKTData = {
 
   // ข้อมูลเทศบาล
   organization: {
-    name: "กองการประปา เทศบาลตำบลท่าคันโท",
-    province: "จังหวัดกาฬสินธุ์",
+    name: "ฝ่ายประปา HydroPulse",
+    province: "",
     code: "TKT-WATER-46190",
     contact: "043-899-111",
     emergencyContact: "043-899-199 (แจ้งท่อแตก 24 ชม.)",
@@ -26,14 +26,14 @@ window.TKTData = {
     totalPipesKm: 48.5
   },
 
-  // โซนจ่ายน้ำในเทศบาลตำบลท่าคันโท (แยกตาม 2 โรงผลิต)
+  // โซนจ่ายน้ำในHydroPulse (แยกตาม 2 โรงผลิต)
   zones: [
-    { id: 1, name: "โซน 1: ตลาดสด - ศูนย์ราชการ", plantCode: "PLANT-NATAN", plantName: "โรงประปาบ้านนาตาล", color: "#0077b6", center: [16.8925, 103.2380], totalHouseholds: 520, nrwPct: 14.2 },
-    { id: 2, name: "โซน 2: ชุมชนท่าคันโทเหนือ", plantCode: "PLANT-NATAN", plantName: "โรงประปาบ้านนาตาล", color: "#10b981", center: [16.8980, 103.2395], totalHouseholds: 610, nrwPct: 18.5 },
-    { id: 3, name: "โซน 3: ชุมชนท่าคันโทใต้", plantCode: "PLANT-THAMUEANG", plantName: "โรงประปาบ้านท่าเมือง", color: "#f59e0b", center: [16.8870, 103.2360], totalHouseholds: 580, nrwPct: 22.1 },
-    { id: 4, name: "โซน 4: ชุมชนศรีสมบูรณ์", plantCode: "PLANT-THAMUEANG", plantName: "โรงประปาบ้านท่าเมือง", color: "#8b5cf6", center: [16.8950, 103.2450], totalHouseholds: 440, nrwPct: 12.8 },
-    { id: 5, name: "โซน 5: ชุมชนหนองกุง", plantCode: "PLANT-THAMUEANG", plantName: "โรงประปาบ้านท่าเมือง", color: "#ec4899", center: [16.8850, 103.2480], totalHouseholds: 390, nrwPct: 26.4 },
-    { id: 6, name: "โซน 6: เขตขยายบริการประปา", plantCode: "PLANT-NATAN", plantName: "โรงประปาบ้านนาตาล", color: "#06b6d4", center: [16.9030, 103.2320], totalHouseholds: 300, nrwPct: 15.9 }
+    { id: 1, name: "โซน 1: ตลาดสด - ศูนย์ราชการ", plantCode: "PLANT-NATAN", plantName: "โรงประปา 1", color: "#0077b6", center: [16.8925, 103.2380], totalHouseholds: 520, nrwPct: 14.2 },
+    { id: 2, name: "โซน 2: เขตเหนือ", plantCode: "PLANT-NATAN", plantName: "โรงประปา 1", color: "#10b981", center: [16.8980, 103.2395], totalHouseholds: 610, nrwPct: 18.5 },
+    { id: 3, name: "โซน 3: เขตใต้", plantCode: "PLANT-THAMUEANG", plantName: "โรงประปา 2", color: "#f59e0b", center: [16.8870, 103.2360], totalHouseholds: 580, nrwPct: 22.1 },
+    { id: 4, name: "โซน 4: ชุมชนศรีสมบูรณ์", plantCode: "PLANT-THAMUEANG", plantName: "โรงประปา 2", color: "#8b5cf6", center: [16.8950, 103.2450], totalHouseholds: 440, nrwPct: 12.8 },
+    { id: 5, name: "โซน 5: ชุมชนหนองกุง", plantCode: "PLANT-THAMUEANG", plantName: "โรงประปา 2", color: "#ec4899", center: [16.8850, 103.2480], totalHouseholds: 390, nrwPct: 26.4 },
+    { id: 6, name: "โซน 6: เขตขยายบริการประปา", plantCode: "PLANT-NATAN", plantName: "โรงประปา 1", color: "#06b6d4", center: [16.9030, 103.2320], totalHouseholds: 300, nrwPct: 15.9 }
   ],
 
   // อัตราค่าน้ำประปาเทศบาล: อัตราเดียว 5 บาท/ลบ.ม. (ผู้ใช้ยืนยัน 2026-11-06 — ไม่ใช่อัตราก้าวหน้า)
@@ -60,7 +60,7 @@ window.TKTData = {
       userCode: "0100421",
       ownerName: "นายสมชาย ใจดี",
       phone: "081-234-5678",
-      address: "123 ม.1 ถ.ท่าคันโท-กระนวน ต.ท่าคันโท",
+      address: "123 ม.1 ถ.ตัวอย่าง-กระนวน",
       zoneId: 1,
       meterNo: "WM-2023-0891",
       meterBrand: "SANWA 1/2\"",
@@ -86,7 +86,7 @@ window.TKTData = {
       userCode: "0100422",
       ownerName: "นางนภา สุขสวัสดิ์",
       phone: "089-876-5432",
-      address: "45/2 ม.1 ถ.เทศบาล 4 ต.ท่าคันโท",
+      address: "45/2 ม.1 ถ.เทศบาล 4",
       zoneId: 1,
       meterNo: "WM-2022-0412",
       meterBrand: "ASAHI 1/2\"",
@@ -112,7 +112,7 @@ window.TKTData = {
       userCode: "0200105",
       ownerName: "นายบุญมี ขอนแก่น",
       phone: "084-555-1234",
-      address: "88 ม.2 บ้านท่าคันโท ต.ท่าคันโท",
+      address: "88 ม.2 บ้านตัวอย่าง",
       zoneId: 2,
       meterNo: "WM-2024-1102",
       meterBrand: "SANWA 1/2\"",
@@ -136,9 +136,9 @@ window.TKTData = {
       id: "H-46190-004",
       nationalId: "5-4608-00321-99-0",
       userCode: "0300511",
-      ownerName: "ร้านกาแฟท่าคันโทคาเฟ่ (นายวิชัย)",
+      ownerName: "ร้านกาแฟตัวอย่างคาเฟ่ (นายวิชัย)",
       phone: "062-111-2233",
-      address: "12 ม.3 ถ.รอบเมือง ต.ท่าคันโท",
+      address: "12 ม.3 ถ.รอบเมือง",
       zoneId: 3,
       meterNo: "WM-2021-0088",
       meterBrand: "ASAHI 3/4\"",
@@ -164,7 +164,7 @@ window.TKTData = {
       userCode: "0400088",
       ownerName: "นางจันทร์หอม สมบูรณ์",
       phone: "087-999-8877",
-      address: "99/1 ม.4 ชุมชนศรีสมบูรณ์ ต.ท่าคันโท",
+      address: "99/1 ม.4 ชุมชนศรีสมบูรณ์",
       zoneId: 4,
       meterNo: "WM-2023-0199",
       meterBrand: "SANWA 1/2\"",
@@ -200,7 +200,7 @@ window.TKTData = {
       id: "LR-2026-042",
       reporterName: "นายสมชาย ใจดี",
       reporterPhone: "081-234-5678",
-      locationName: "ริมถนนตรงข้ามตลาดสดท่าคันโท",
+      locationName: "ริมถนนตรงข้ามตลาดสด",
       lat: 16.8938,
       lng: 103.2378,
       zoneId: 1,
@@ -219,7 +219,7 @@ window.TKTData = {
       id: "LR-2026-041",
       reporterName: "นางนภา สุขสวัสดิ์",
       reporterPhone: "089-876-5432",
-      locationName: "ปากซอยเทศบาล 6 ชุมชนท่าคันโทเหนือ",
+      locationName: "ปากซอยเทศบาล 6 เขตเหนือ",
       lat: 16.8992,
       lng: 103.2401,
       zoneId: 2,
@@ -257,41 +257,41 @@ window.TKTData = {
 
   // ผังท่อประปา GIS (Pipe Lines & Infrastructure Data)
   gisNetwork: {
-    // โรงผลิตน้ำประปาทั้ง 2 แห่งของเทศบาลตำบลท่าคันโท
+    // โรงผลิตน้ำประปาทั้ง 2 แห่งของHydroPulse
     waterPlants: [
       {
         id: "PLANT-NATAN",
-        name: "โรงผลิตน้ำประปาบ้านนาตาล",
+        name: "โรงผลิตน้ำประปา 1",
         lat: 16.9010,
         lng: 103.2310,
         capacity: "2,200 ลบ.ม./วัน",
         dailyProduction: 1850,
-        rawWaterSource: "หนองนาตาล",
-        zonesServed: "โซน 1 (ตลาดสด), โซน 2 (ท่าคันโทเหนือ), โซน 6 (เขตขยาย)",
+        rawWaterSource: "แหล่งน้ำดิบ",
+        zonesServed: "โซน 1 (ตลาดสด), โซน 2 (เขตเหนือ), โซน 6 (เขตขยาย)",
         status: "normal"
       },
       {
         id: "PLANT-THAMUEANG",
-        name: "โรงผลิตน้ำประปาบ้านท่าเมือง",
+        name: "โรงผลิตน้ำประปา 2",
         lat: 16.8820,
         lng: 103.2460,
         capacity: "1,800 ลบ.ม./วัน",
         dailyProduction: 1650,
-        rawWaterSource: "ห้วยท่าเมือง / ลำน้ำพอง",
-        zonesServed: "โซน 3 (ท่าคันโทใต้), โซน 4 (ศรีสมบูรณ์), โซน 5 (หนองกุง)",
+        rawWaterSource: "แหล่งน้ำดิบ 2",
+        zonesServed: "โซน 3 (เขตใต้), โซน 4 (ศรีสมบูรณ์), โซน 5 (หนองกุง)",
         status: "normal"
       }
     ],
     pumps: [
-      { name: "สถานีสูบส่งแรงดันสูง 1 (บ้านนาตาล-ตลาดสด)", lat: 16.8920, lng: 103.2370, status: "normal", plantId: "PLANT-NATAN" },
-      { name: "สถานีสูบส่งแรงดันสูง 2 (บ้านท่าเมือง-ศรีสมบูรณ์)", lat: 16.8860, lng: 103.2440, status: "normal", plantId: "PLANT-THAMUEANG" }
+      { name: "สถานีสูบส่งแรงดันสูง 1 (พื้นที่ 1-ตลาดสด)", lat: 16.8920, lng: 103.2370, status: "normal", plantId: "PLANT-NATAN" },
+      { name: "สถานีสูบส่งแรงดันสูง 2 (พื้นที่ 2-ศรีสมบูรณ์)", lat: 16.8860, lng: 103.2440, status: "normal", plantId: "PLANT-THAMUEANG" }
     ],
     valves: [
-      { id: "V-01", name: "วาล์วควบคุมระบบโรงประปาบ้านนาตาล (Main Valve 1)", lat: 16.8950, lng: 103.2350, isOpen: true },
-      { id: "V-02", name: "วาล์วควบคุมระบบโรงประปาบ้านท่าเมือง (Main Valve 2)", lat: 16.8850, lng: 103.2430, isOpen: true },
+      { id: "V-01", name: "วาล์วควบคุมระบบโรงประปา 1 (Main Valve 1)", lat: 16.8950, lng: 103.2350, isOpen: true },
+      { id: "V-02", name: "วาล์วควบคุมระบบโรงประปา 2 (Main Valve 2)", lat: 16.8850, lng: 103.2430, isOpen: true },
       { id: "V-03", name: "วาล์วตัดเชื่อมโยงฉุกเฉิน (Inter-Plant Valve)", lat: 16.8890, lng: 103.2400, isOpen: false }
     ],
-    // ชนิดท่อตามสัญลักษณ์ในบอร์ด "ผังท่อเมน กองการประปา เทศบาลตำบลท่าคันโท"
+    // ชนิดท่อตามสัญลักษณ์ในบอร์ด "ผังท่อเมน ฝ่ายประปา HydroPulse"
     pipeTypes: [
       { id: "pvc6", label: "ท่อ PVC 6 นิ้ว", material: "PVC", diameterIn: 6, diameterMm: 150, color: "#2f80ed", weight: 6 },
       { id: "pvc4", label: "ท่อ PVC 4 นิ้ว", material: "PVC", diameterIn: 4, diameterMm: 100, color: "#2e7d32", weight: 5 },
@@ -303,12 +303,12 @@ window.TKTData = {
       { id: "gs2", label: "ท่อเหล็ก 2 นิ้ว", material: "GS", diameterIn: 2, diameterMm: 50, color: "#8a8f98", weight: 3 }
     ],
 
-    // มุมมองเริ่มต้นของแผนที่ (Admin + แอปสำรวจท่อ) — เขตเทศบาลตำบลท่าคันโท (ตัวเมือง/บ้านนาตาล) ตามภาพที่ผู้ใช้เลือก
-    // อ้างอิง Esri geocoder: เทศบาลท่าคันโท 16.93993, 103.24434 · บ้านท่าคันโท 16.94003, 103.23252
-    defaultView: { center: [16.9367, 103.2390], zoom: 15 },
+    // มุมมองเริ่มต้นของแผนที่ (Admin + แอปสำรวจท่อ) — เขตHydroPulse (ตัวเมือง/พื้นที่ 1) ตามภาพที่ผู้ใช้เลือก
+    // อ้างอิง Esri geocoder: เทศบาลตัวอย่าง 16.93993, 103.24434 · บ้านตัวอย่าง 16.94003, 103.23252
+    defaultView: { center: [16.124233, 104.117152], zoom: 16 },
 
     // แผนที่ฐาน (ใช้ทั้งแผนที่ GIS ของ Admin และแผนที่ในแอปสำรวจท่อ)
-    // maxNativeZoom = ระดับสุดท้ายที่ Esri มีภาพจริงในพื้นที่ท่าคันโท — ซูมเกินจากนั้นจะขยายภาพระดับนั้นแทน
+    // maxNativeZoom = ระดับสุดท้ายที่ Esri มีภาพจริงในพื้นที่ตัวอย่าง — ซูมเกินจากนั้นจะขยายภาพระดับนั้นแทน
     // (ถ้าขอ tile ระดับที่ไม่มีภาพ Esri จะส่งภาพ "Map data not yet available" มาแทน)
     baseMaps: {
       osm: {
