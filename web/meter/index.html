@@ -230,6 +230,22 @@ button:focus-visible, input:focus-visible { outline: 4px solid #F2B84B; outline-
 .state h2 { font-size: 30px; font-weight: 800; line-height: 1.3; }
 .state p { font-size: 22px; color: var(--muted); }
 .state .btn { width: 100%; }
+/* การ์ดความคืบหน้า = ปุ่ม แตะดูรายละเอียดรายบ้าน */
+button.progress { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.progress .p-more { margin-top: 8px; font-size: 17px; font-weight: 600; color: var(--blue); text-align: right; }
+.sheet.prog-sheet { max-height: 88dvh; }
+.prog-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.prog-tiles div { background: #F4F2EC; border-radius: 14px; padding: 8px 6px; text-align: center; font-size: 16px; color: var(--muted); }
+.prog-tiles b { display: block; font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.prog-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.prog-tabs button { min-height: 50px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+.prog-tabs button[aria-selected="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.prog-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 42dvh; -webkit-overflow-scrolling: touch; }
+.prog-list button { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; min-height: 56px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); font: inherit; cursor: pointer; }
+.prog-list .pn { font-size: 22px; font-weight: 800; min-width: 3.2em; }
+.prog-list .pi { flex: 1; min-width: 0; font-size: 17px; line-height: 1.3; }
+.prog-list .pi small { display: block; color: var(--muted); font-size: 15px; }
+.prog-list .pe { color: var(--muted); padding: 14px 4px; font-size: 19px; }
 </style>
 <style id="theme3d">
 /* ธีม Industrial 3D (เทาอ่อนนูน + ดำ + ส้ม) — ทับตัวแปรสีเดิม คงขนาดตัวอักษร/ปุ่มใหญ่สำหรับผู้สูงอายุ */
@@ -339,10 +355,11 @@ body { background: radial-gradient(900px 500px at 30% -80px, #f7f8fa, transparen
     </div>
     <div><div class="h-title" id="villageTitle"></div><div class="h-sub" data-period></div></div>
     <div data-banner hidden></div>
-    <div class="progress" aria-live="polite">
+    <button type="button" class="progress" id="progressBtn" aria-live="polite" aria-label="ดูรายละเอียดความคืบหน้าของหมู่นี้">
       <div class="t"><span id="progressText"></span><span class="pct" id="progressPct"></span></div>
       <div class="bar"><i id="progressBar"></i></div>
-    </div>
+      <div class="p-more">แตะดูรายละเอียด ›</div>
+    </button>
     <label class="search" for="searchInput">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4B5560" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
       <input id="searchInput" type="search" inputmode="search" autocomplete="off" placeholder="ค้นหา บ้านเลขที่ / ชื่อ">

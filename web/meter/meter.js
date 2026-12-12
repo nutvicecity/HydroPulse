@@ -695,7 +695,7 @@
 
   // ---------- bottom sheets ----------
   function sheetBase(kind, iconPath, color, title) {
-    var s = $('sheet'); s.textContent = '';
+    var s = $('sheet'); s.textContent = ''; s.className = 'sheet';
     var ico = el('div', 'sheet-ico ' + kind); ico.appendChild(icon(iconPath, color, 40)); s.appendChild(ico);
     var h2 = el('h2', '', title); h2.id = 'sheetTitle'; s.appendChild(h2);
     return s;
@@ -764,6 +764,53 @@
   }
   all('[data-gps]').forEach(function (b) { b.addEventListener('click', openGpsSheet); });
   var lastFocus = null;
+  // ---------- รายละเอียดความคืบหน้าของหมู่ (แตะการ์ดสรุป) ----------
+  function openProgressSheet(tab) {
+    if (!curVillage) return;
+    var hs = curVillage.items;
+    var groups = {
+      todo: hs.filter(function (m) { return !handled(m); }),
+      done: hs.filter(function (m) { return rec(m); }),
+      bad: hs.filter(issue)
+    };
+    var s = $('sheet'); s.textContent = ''; s.className = 'sheet prog-sheet';
+    var h2 = el('h2', '', curVillage.label); h2.id = 'sheetTitle'; s.appendChild(h2);
+    var tiles = el('div', 'prog-tiles');
+    [['จดแล้ว', groups.done.length], ['ยังไม่จด', groups.todo.length], ['แจ้งเสีย', groups.bad.length]].forEach(function (t) {
+      var d = el('div', '', t[0]); d.insertBefore(el('b', '', String(t[1])), d.firstChild); tiles.appendChild(d);
+    });
+    s.appendChild(tiles);
+    var tabs = el('div', 'prog-tabs'); tabs.setAttribute('role', 'tablist');
+    var list = el('div', 'prog-list');
+    var NAMES = { todo: 'ยังไม่จด', done: 'จดแล้ว', bad: 'แจ้งเสีย' };
+    function paint(k) {
+      Array.prototype.slice.call(tabs.querySelectorAll('button')).forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-k') === k)); });
+      list.textContent = '';
+      groups[k].forEach(function (m) {
+        var r = rec(m), bad = issue(m);
+        var b = el('button'); b.type = 'button';
+        b.appendChild(el('span', 'pn', m.houseNo ? m.houseNo : m.memberCode));
+        var info = el('span', 'pi', m.fullName || '-');
+        var more = r ? (r.baseline ? 'เลขตั้งต้น ' + int(r.reading) : 'จดแล้ว ' + int(r.reading) + ' · ใช้ ' + int(r.usage) + ' หน่วย')
+          : bad ? 'แจ้งเสีย: ' + reasonText(bad.reason) : '';
+        if (more) info.appendChild(el('small', '', more));
+        b.appendChild(info);
+        b.addEventListener('click', function () { closeSheet(); openReading(m, 'push'); });
+        list.appendChild(b);
+      });
+      if (!groups[k].length) list.appendChild(el('div', 'pe', k === 'todo' ? 'จดครบทุกบ้านแล้ว' : k === 'done' ? 'ยังไม่มีบ้านที่จดแล้ว' : 'ไม่มีบ้านที่แจ้งเสีย'));
+    }
+    ['todo', 'done', 'bad'].forEach(function (k) {
+      var b = el('button', '', NAMES[k] + ' ' + groups[k].length); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-k', k);
+      b.addEventListener('click', function () { paint(k); });
+      tabs.appendChild(b);
+    });
+    s.appendChild(tabs); s.appendChild(list);
+    var close = sheetButton('primary', 'ปิด', closeSheet); s.appendChild(close);
+    paint(tab || (groups.todo.length ? 'todo' : 'done'));
+    openSheet(close);
+  }
+  $('progressBtn').addEventListener('click', function () { openProgressSheet(); });
   function openSheet(f) { lastFocus = document.activeElement; $('dim').hidden = false; $('sheet').hidden = false; if (f) f.focus(); }
   function closeSheet() { $('dim').hidden = true; $('sheet').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   $('dim').addEventListener('click', closeSheet);

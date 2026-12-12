@@ -220,6 +220,17 @@ const MIME = {
 const EMBEDDED_APP = /^\/(smartwork|toenews)\//;
 const SECURITY_HEADERS = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin" };
 
+// หน้าเว็บที่บัญชีนี้ยังไม่ได้รับสิทธิ์ (ไม่มีหน้าอื่นให้พาไป) — แสดงคำอธิบายแทนข้อความดิบ
+function noAccessPage(res, user) {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const body = `<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ยังไม่ได้รับสิทธิ์</title>
+<body style="font-family:system-ui,sans-serif;background:#f3f5f8;display:grid;place-items:center;min-height:100vh;margin:0"><main style="background:#fff;border-radius:18px;padding:28px 26px;max-width:420px;box-shadow:0 8px 30px rgba(0,0,0,.12)">
+<h1 style="font-size:1.3rem;margin:0 0 .6rem">บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้หน้านี้</h1>
+<p style="line-height:1.6;margin:0 0 1rem">บัญชี <b>${esc(user.displayName || user.username)}</b> ยังไม่ได้เปิดสิทธิ์แอปที่ต้องใช้ ให้ผู้ดูแลระบบเปิดที่หน้าแอดมิน → ผู้ใช้งานระบบ → ติ๊กช่อง "แอปที่ใช้ได้" ของบัญชีนี้ แล้วลองเข้าใหม่</p>
+<button onclick="fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'}).finally(()=>location.replace('/login.html'))" style="padding:.6rem 1.1rem;border:0;border-radius:10px;background:#ea580c;color:#fff;font:inherit;font-weight:600;cursor:pointer">ออกจากระบบ</button></main></body></html>`;
+  res.writeHead(403, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...SECURITY_HEADERS });
+  res.end(body);
+}
 function send(res, status, body, headers = {}) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...SECURITY_HEADERS, ...headers });
   res.end(typeof body === "string" ? body : JSON.stringify(body));
@@ -821,7 +832,7 @@ async function handleStatic(req, res, url) {
       const key = safe === "/index.html" && url.searchParams.get("app") === "staff" ? "/index.html?staff" : safe;
       if (!(PAGE_ROLES[key] || []).includes(user.role) || (PAGE_APP[key] && !hasApp(user, PAGE_APP[key]))) {
         const home = homeFor(user) || HOME[user.role] || "/login.html";
-        return home === url.pathname + url.search ? send(res, 403, { ok: false, error: "forbidden" }) : redirect(res, home);
+        return home === url.pathname + url.search ? noAccessPage(res, user) : redirect(res, home);
       }
     }
   }
