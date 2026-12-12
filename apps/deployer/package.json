@@ -1,0 +1,21 @@
+{
+  "name": "tkt-deployer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TKT Deploy - แอป Android ปุ่มเดียวสำหรับ deploy เซิร์ฟเวอร์ระบบประปา (เซ็นป้าย deploy/* แล้วย้าย production ผ่าน GitHub API)",
+  "scripts": {
+    "bundle": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=www/app.js",
+    "test": "node test/sign.test.mjs",
+    "apk": "npm run bundle && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "bcrypt-pbkdf": "^1.0.2",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ปล่อยแอปรุ่นใหม่ | TKT Water Smart System</title>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="icon" type="image/png" href="images/hydropulse_logo.png">
+  <script src="js/base.js"></script>
+  <style>
+    body { margin: 0; font-family: "Noto Sans Thai", "Sarabun", system-ui, sans-serif; background: #eef1f5; color: #1b1f24; }
+    main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+    h1 { font-size: 22px; margin: 8px 0 4px; } p.sub { margin: 0 0 16px; color: #5b6570; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    label { display: block; font-weight: 700; margin: 12px 0 4px; } input, select, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #c4cad2; border-radius: 8px; }
+    button { font: inherit; font-weight: 800; background: #c94a0a; color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; margin-top: 16px; cursor: pointer; } button:disabled { opacity: .5; }
+    .row { display: flex; gap: 10px; } .row > div { flex: 1; } .hint { color: #5b6570; font-size: 14px; margin-top: 4px; }
+    .msg { margin-top: 12px; padding: 10px; border-radius: 8px; display: none; } .msg.ok { display: block; background: #e3f4e8; color: #17613a; } .msg.err { display: block; background: #fde7e7; color: #9b1c1c; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; } td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid #e3e6ea; }
+    a.back { color: #0b5cad; text-decoration: none; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← กลับแอปหลัก</a>
+  <h1>ปล่อยแอปรุ่นใหม่ (ระบบอัปเดต)</h1>
+  <p class="sub">อัปโหลดไฟล์ APK แล้วแอปที่ติดตั้งไว้จะแจ้ง "มีเวอร์ชันใหม่" เอง · เฉพาะผู้ดูแลระบบ</p>
+  <div class="card">
+    <label for="app">แอป</label>
+    <select id="app">
+      <option value="meter|จดมิเตอร์">จดมิเตอร์ (meter)</option>
+      <option value="prapasmart-staff|ประปาสมาร์ท">ประปาสมาร์ท — เจ้าหน้าที่ (prapasmart-staff)</option>
+      <option value="tkt-water-user|TKT น้ำประปา (ผู้ใช้น้ำ)">TKT น้ำประปา — ผู้ใช้น้ำ (tkt-water-user)</option>
+    </select>
+    <div class="hint" id="current">กำลังโหลด…</div>
+    <div class="row">
+      <div><label for="vname">ชื่อรุ่น (versionName)</label><input id="vname" placeholder="เช่น 1.6.1"></div>
+      <div><label for="vcode">รหัสรุ่น (versionCode)</label><input id="vcode" inputmode="numeric" placeholder="เช่น 8"></div>
+    </div>
+    <div class="hint">ต้องตรงกับที่ build ไว้ใน APK (ดูที่ app-release.json) และรหัสรุ่นต้องมากกว่ารุ่นที่ปล่อยไว้</div>
+    <label for="notes">มีอะไรใหม่ (สั้น ๆ)</label><textarea id="notes" rows="2" maxlength="500"></textarea>
+    <label for="min">รุ่นต่ำสุดที่ยังใช้ได้ (ไม่บังคับ — ใส่เฉพาะเมื่อรุ่นเก่าใช้ไม่ได้แล้ว จะบังคับอัปเดต)</label><input id="min" inputmode="numeric" placeholder="เว้นว่าง = ไม่บังคับ">
+    <label for="file">ไฟล์ APK</label><input id="file" type="file" accept=".apk,application/vnd.android.package-archive">
+    <button id="go" type="button">ปล่อยรุ่นนี้</button>
+    <div id="msg" class="msg"></div>
+  </div>
+  <div class="card"><b>รุ่นที่ปล่อยแล้ว</b><table id="list"><tr><td>กำลังโหลด…</td></tr></table></div>
+</main>
+<script src="js/publish-app.js"></script>
+</body>
+</html>

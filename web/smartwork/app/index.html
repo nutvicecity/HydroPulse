@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'">
+    <title>SmartWork</title>
+    <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="drag-bar"></div>
+            <div class="brand">
+                <img src="assets/logo.png" alt="ตราเทศบาลตำบลท่าคันโท" class="brand-logo">
+                <div class="brand-text">
+                    <strong>SmartWork</strong>
+                    <span id="orgName">เทศบาลตำบลท่าคันโท</span>
+                </div>
+            </div>
+            <nav class="nav" id="nav"></nav>
+            <div class="sidebar-foot">
+                <div class="save-state" id="saveState"></div>
+            </div>
+        </aside>
+        <main class="main">
+            <div class="drag-bar main-drag"></div>
+            <div class="page" id="page"></div>
+        </main>
+    </div>
+
+    <script src="vendor/xlsx.bundle.js"></script>
+    <script src="vendor/jspdf.umd.min.js"></script>
+    <script src="vendor/jspdf.plugin.autotable.min.js"></script>
+    <script src="web-api.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

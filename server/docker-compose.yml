@@ -1,0 +1,125 @@
+# TKT Water Smart System — server stack (เฟส 1: PC โรงผลิตน้ำประปาบ้านนาตาล)
+#
+# เส้นทางข้อมูล:
+#   Gateway (UDP 1700) → chirpstack-gateway-bridge → mosquitto → chirpstack
+#   chirpstack (application events) → mosquitto → node-red → postgres (tkt_water)
+#
+# พอร์ตหน้าเว็บทั้งหมดผูกกับ 127.0.0.1 — เข้าได้จากเครื่อง PC เท่านั้น
+# มีแค่ UDP 1700 ที่เปิดให้ LAN เพราะ Gateway ต้องส่งข้อมูลเข้ามา
+
+name: tkt-water
+
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ตั้งค่าใน .env}
+      POSTGRES_DB: tkt_water
+      CHIRPSTACK_DB_PASSWORD: ${CHIRPSTACK_DB_PASSWORD:?ตั้งค่าใน .env}
+      NODERED_DB_PASSWORD: ${NODERED_DB_PASSWORD:?ตั้งค่าใน .env}
+      TZ: Asia/Bangkok
+    volumes:
+      - postgres-data:/home/postgres/pgdata
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tkt_water"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 300 1 --save 60 100 --appendonly no
+    volumes:
+      - redis-data:/data
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports:
+      - "127.0.0.1:1883:1883"
+
+  chirpstack:
+    image: chirpstack/chirpstack:4
+    restart: unless-stopped
+    command: -c /etc/chirpstack
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mosquitto:
+        condition: service_started
+    environment:
+      MQTT_BROKER_HOST: mosquitto
+      REDIS_HOST: redis
+      POSTGRESQL_HOST: postgres
+      CHIRPSTACK_DB_PASSWORD: ${CHIRPSTACK_DB_PASSWORD}
+      CHIRPSTACK_API_SECRET: ${CHIRPSTACK_API_SECRET:?ตั้งค่าใน .env}
+    volumes:
+      - ./chirpstack:/etc/chirpstack:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  chirpstack-gateway-bridge:
+    image: chirpstack/chirpstack-gateway-bridge:4
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge:ro
+    ports:
+      - "1700:1700/udp"
+
+  node-red:
+    build: ./node-red
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    environment:
+      TZ: Asia/Bangkok
+      NODERED_DB_PASSWORD: ${NODERED_DB_PASSWORD}
+    volumes:
+      - node-red-data:/data
+    ports:
+      - "127.0.0.1:1880:1880"
+
+  # สำรองฐานข้อมูลทุกวัน → server/backups (คัดลอกออกนอกเครื่องต่อด้วย Task Scheduler — ดู README)
+  # ใช้ image เดียวกับ postgres เพื่อให้ pg_dump เวอร์ชันตรงกับฐานข้อมูล
+  backup:
+    image: timescale/timescaledb-ha:pg16
+    restart: unless-stopped
+    user: "0"
+    entrypoint: ["/bin/bash", "/scripts/pg-backup.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Asia/Bangkok
+      BACKUP_AT: "02:30"
+      BACKUP_KEEP_DAYS: "30"
+    volumes:
+      - ./backup:/scripts:ro
+      - ./backups:/backups
+    healthcheck:
+      # unhealthy ถ้าไม่มีการสำรองสำเร็จภายใน 26 ชม.
+      test: ["CMD-SHELL", "test -n \"$$(find /backups/last-success -mmin -1560 2>/dev/null)\""]
+      interval: 30m
+      timeout: 10s
+      start_period: 10m
+
+volumes:
+  postgres-data:
+  redis-data:
+  node-red-data:

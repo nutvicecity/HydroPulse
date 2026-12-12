@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e3e6ea">
+<title>จดมิเตอร์น้ำ ท่าคันโท</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap">
+<style>
+/* แอปจดมิเตอร์สำหรับเจ้าหน้าที่ (ออกแบบให้ผู้สูงอายุใช้ง่าย): หน้าเดียว ตัวใหญ่ ปุ่มใหญ่ คอนทราสต์สูง ธีมสว่างธีมเดียว */
+:root {
+  --bg: #F6F4EF; --card: #FFFFFF; --ink: #1B1F24; --muted: #4B5560; --line: #D9D5CC; --soft: #ECE8DF; --key-fn: #EFECE5;
+  --blue: #0B5CAD; --blue-dk: #08427D; --blue-tint: #E3EEF9;
+  --green: #17763A; --green-dk: #0E5428; --green-tint: #E2F3E7;
+  --amber: #9A4A00; --amber-tint: #FFF1DC;
+  --red: #B42318; --red-tint: #FDE8E6;
+  --font: 'Sarabun', 'Leelawadee UI', Tahoma, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--ink);
+  font-size: 20px; line-height: 1.45;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 4px solid #F2B84B; outline-offset: 2px; }
+.app { max-width: 520px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column;
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.screen { display: flex; flex-direction: column; gap: 12px; padding-block: 10px 20px; flex: 1; }
+[hidden] { display: none !important; }
+
+/* ---------- top bar ---------- */
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; }
+.h-title { font-size: 30px; font-weight: 800; line-height: 1.2; }
+.h-sub { font-size: 20px; color: var(--muted); }
+.gps { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 14px; font-size: 18px; font-weight: 700; white-space: nowrap; min-height: 44px; }
+.gps .dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.gps.ok { background: var(--green-tint); color: var(--green); }
+.gps.wait { background: var(--amber-tint); color: var(--amber); }
+.gps.wait .dot { animation: blink 1.2s ease-in-out infinite; }
+.gps.off { background: var(--red-tint); color: var(--red); }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* ---------- list screen ---------- */
+.progress { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.progress .t { font-size: 22px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+.progress .pct { color: var(--blue); }
+.bar { height: 16px; background: var(--soft); border-radius: 999px; margin-top: 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 999px; transition: width .4s; }
+.search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px solid var(--line); border-radius: 16px; min-height: 64px; padding: 0 14px; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 22px; color: var(--ink); height: 60px; user-select: text; -webkit-user-select: text; }
+.search input::placeholder { color: #6B737C; }
+.search .clear { font-size: 18px; font-weight: 700; color: var(--blue); padding: 8px; min-height: 44px; }
+.list { display: flex; flex-direction: column; gap: 12px; }
+.house { width: 100%; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+.house:active { transform: scale(.99); }
+.house .info { flex: 1; min-width: 0; }
+.house .no { font-size: 30px; font-weight: 800; line-height: 1.15; }
+.house .name { font-size: 21px; }
+.house .meta { font-size: 18px; color: var(--muted); }
+.house.next { border: 3px solid var(--blue); box-shadow: 0 4px 0 var(--blue-tint); }
+.house.done { background: #FBFAF7; }
+.house.done .no { color: #3E464F; }
+.tag { font-size: 18px; font-weight: 800; border-radius: 10px; padding: 2px 10px; display: inline-block; margin-bottom: 6px; background: var(--blue); color: #fff; }
+.chev { width: 44px; height: 44px; border-radius: 50%; background: #E9E5DC; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.house.next .chev { background: var(--blue); }
+.house.next .chev svg { stroke: #fff; }
+.done-badge { display: flex; align-items: center; gap: 6px; color: var(--green); font-weight: 800; font-size: 20px; white-space: nowrap; }
+.flag-badge { color: var(--amber); }
+.section-label { font-size: 20px; font-weight: 700; color: var(--muted); margin-top: 6px; }
+.empty { text-align: center; color: var(--muted); padding: 24px 8px; font-size: 22px; }
+.foot { margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 18px; color: var(--muted); text-align: center; }
+.foot .store { display: flex; gap: 8px; align-items: center; }
+.link { color: var(--blue); font-weight: 700; text-decoration: underline; font-size: 20px; padding: 10px; min-height: 44px; }
+
+/* ---------- reading screen ---------- */
+.back { display: flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 700; color: var(--blue); min-height: 56px; padding-right: 12px; }
+.read { gap: 8px; }
+.read .top-row { min-height: 48px; }
+.hcard { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 8px 16px; }
+.hcard .no { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.hcard .meta { font-size: 19px; color: var(--muted); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcard .no { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcard .meta b { color: var(--ink); font-weight: 600; }
+.display { background: #fff; border: 3px solid var(--blue); border-radius: 20px; height: 96px; box-sizing: border-box; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 10px; }
+.display .lbl { font-size: 20px; color: var(--muted); line-height: 1.2; }
+.display .num { line-height: 1; font-size: 60px; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.display .num.d5 { font-size: 46px; } .display .num.d6 { font-size: 40px; } .display .num.d7 { font-size: 34px; }
+.display .num.placeholder { color: #A3A9AF; font-size: 30px; font-weight: 700; letter-spacing: 0; }
+.display .cur { display: inline-block; width: 4px; height: 48px; background: var(--blue); vertical-align: -6px; margin-left: 4px; animation: blink 1s steps(1) infinite; }
+.usage { border-radius: 14px; padding: 6px 16px; font-size: 21px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; height: 46px; box-sizing: border-box; overflow: hidden; flex-shrink: 0; align-items: center; }
+.usage span { white-space: nowrap; }
+.usage .pv { font-weight: 600; }
+@media (max-width: 360px) { .usage { font-size: 19px; padding: 6px 12px; } }
+.usage.err { background: var(--red-tint); color: var(--red); justify-content: center; }
+.usage.good { background: var(--green-tint); color: var(--green); }
+.usage.warn { background: var(--amber-tint); color: var(--amber); }
+.usage.none { background: var(--soft); color: var(--muted); font-weight: 600; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.key { height: clamp(54px, 8.6vh, 72px); background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 16px; font-size: 36px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.key:active { background: var(--blue-tint); border-bottom-width: 2px; transform: translateY(2px); }
+.key.fn { font-size: 22px; color: var(--muted); background: var(--key-fn); }
+.save { height: clamp(62px, 9vh, 76px); border-radius: 20px; background: var(--green); color: #fff; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 5px 0 var(--green-dk); margin-top: 4px; }
+.save:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-dk); }
+.save[aria-disabled="true"] { background: #9AA3AC; box-shadow: 0 5px 0 #7C858E; }
+
+/* ---------- bottom sheet ---------- */
+.dim { position: fixed; inset: 0; background: rgba(20, 25, 30, .55); z-index: 20; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-width: 520px; margin: 0 auto; background: var(--card); border-radius: 28px 28px 0 0;
+  padding: 26px max(22px, env(safe-area-inset-right, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 14px; animation: up .22s ease-out; }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet-ico { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.sheet-ico.amber { background: var(--amber-tint); }
+.sheet-ico.red { background: var(--red-tint); }
+.sheet h2 { font-size: 30px; font-weight: 800; line-height: 1.25; }
+.sheet p { font-size: 22px; line-height: 1.5; }
+.sheet ol { font-size: 22px; line-height: 1.5; padding-left: 28px; display: flex; flex-direction: column; gap: 6px; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cmp div { background: #F4F2EC; border-radius: 14px; padding: 10px 14px; font-size: 19px; color: var(--muted); }
+.cmp b { display: block; font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.cmp .hi { background: var(--amber-tint); color: var(--amber); }
+.cmp .hi b { color: var(--amber); }
+.btn { min-height: 68px; border-radius: 18px; font-size: 26px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 16px; text-align: center; }
+.btn.primary { background: var(--blue); color: #fff; box-shadow: 0 5px 0 var(--blue-dk); }
+.btn.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--blue-dk); }
+.btn.ghost { background: #fff; border: 3px solid var(--ink); }
+.btn small { font-size: 20px; font-weight: 600; opacity: .92; }
+
+/* ---------- success ---------- */
+.success { align-items: center; text-align: center; gap: 16px; }
+.big-check { width: 120px; height: 120px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; margin-top: 18px; box-shadow: 0 0 0 16px var(--green-tint); animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.success { gap: 12px; }
+.success h2 { font-size: 36px; font-weight: 800; color: var(--green); margin-top: 10px; }
+.sumcard { width: 100%; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 16px 18px; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.sumcard .r { display: flex; justify-content: space-between; gap: 10px; font-size: 22px; }
+.sumcard .r span { color: var(--muted); }
+.sumcard .r b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.loc { display: flex; gap: 8px; align-items: center; font-size: 19px; font-weight: 700; }
+.loc.ok { color: var(--green); }
+.loc.miss { color: var(--amber); }
+.success .btn { width: 100%; margin-top: auto; }
+
+/* จอเตี้ย (มือถือจอเล็ก): ย่อหน้าจดเลขให้ปุ่มบันทึกอยู่ในจอเดียวโดยไม่ต้องเลื่อน */
+@media (max-height: 620px) {
+  .read { gap: 6px; padding-block: 6px 10px; }
+  .read .top-row { min-height: 44px; }
+  .read .back { min-height: 44px; }
+  .hcard .no { font-size: 24px; }
+  .hcard { padding: 6px 14px; }
+  .issue-btn, .geo-btn { min-height: 36px; font-size: 18px; padding: 2px 10px; }
+  .display { height: 68px; }
+  .display .num { font-size: 50px; }
+  .display .num.d5 { font-size: 42px; } .display .num.d6 { font-size: 36px; } .display .num.d7 { font-size: 31px; }
+  .display .num.placeholder { font-size: 28px; }
+  .display .cur { height: 40px; }
+  .key { height: 50px; font-size: 32px; }
+  .save { height: 58px; font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* ---------- village screen / banners ---------- */
+.vlist { display: flex; flex-direction: column; gap: 12px; }
+.village { width: 100%; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.village:active { transform: scale(.99); }
+.village .vrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.village .vname { font-size: 28px; font-weight: 800; line-height: 1.2; }
+.village .vcount { font-size: 20px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.village.last { border: 3px solid var(--blue); }
+.village.full .vcount { color: var(--green); font-weight: 700; }
+.village .bar { margin-top: 0; height: 12px; }
+.lead { font-size: 22px; font-weight: 700; }
+.banner { border-radius: 16px; padding: 12px 16px; font-size: 20px; font-weight: 700; display: flex; flex-direction: column; gap: 8px; }
+.banner.warn { background: var(--amber-tint); color: var(--amber); }
+.banner.err { background: var(--red-tint); color: var(--red); }
+.banner .btn { min-height: 56px; font-size: 22px; }
+.house .vtag { font-size: 18px; color: var(--blue); font-weight: 700; }
+.foot .sync { display: flex; gap: 8px; align-items: center; }
+.foot .sync.pending { color: var(--amber); font-weight: 700; }
+.foot .who { font-size: 17px; }
+/* ---------- ปุ่มค้นหาใกล้ฉัน (แบบแอปเจ้าหน้าที่) / บ้านใกล้ / แจ้งเสีย ---------- */
+.near-head { font-size: 20px; font-weight: 800; color: var(--green); padding: 2px 4px; }
+.near-head.muted { color: var(--muted); font-weight: 600; }
+.house.near { border-color: var(--green); background: #F3FBF5; }
+.house .dist { font-size: 20px; font-weight: 800; color: var(--green); white-space: nowrap; }
+.hcard .hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hcard .hbtns { display: flex; gap: 8px; flex-shrink: 0; }
+/* ---------- แผนที่หน้าแรก ---------- */
+.mapbox { position: relative; border: 2px solid var(--line); border-radius: 18px; overflow: hidden; background: #DDE3EA; }
+#map { height: clamp(240px, 42vh, 420px); width: 100%; }
+.mapbox.big #map { height: calc(100dvh - 150px); }
+.map-btn { position: absolute; z-index: 500; min-height: 44px; padding: 4px 14px; border-radius: 12px; border: 2px solid var(--blue); background: #fff; color: var(--blue); font: inherit; font-size: 18px; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.map-btn.me { left: 10px; bottom: 10px; }
+.map-btn.big { right: 10px; top: 10px; }
+.map-btn.base { right: 10px; bottom: 10px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 17px; color: var(--muted); padding: 0 4px; align-items: center; }
+.map-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #9aa4ad; margin-right: 5px; vertical-align: -1px; }
+.map-legend i.me { background: #1A73E8; }
+.map-legend .cnt { margin-left: auto; }
+.leaflet-container { font: inherit; }
+.leaflet-control-attribution { font-size: 10px !important; line-height: 1.3; max-width: 55%; }
+.hcard .no .pre { font-size: 19px; font-weight: 700; color: var(--muted); }
+@media (max-width: 374px) { .geo-btn svg, .issue-btn svg { display: none; } .geo-btn, .issue-btn { font-size: 17px; padding: 2px 8px; } .hcard .no { font-size: 22px; } .hcard .no .pre { font-size: 15px; } .hcard .hbtns { gap: 4px; } .hcard .hrow { gap: 4px; } }
+.leaflet-popup-content { margin: 12px 14px; }
+.mp { font-size: 18px; line-height: 1.35; min-width: 190px; }
+.mp-h { font-size: 22px; font-weight: 800; }
+.mp-d { font-size: 17px; color: var(--green); font-weight: 800; }
+.mp-n { font-weight: 700; }
+.mp-m { color: var(--muted); font-size: 16px; }
+.mp-s { margin-top: 4px; font-size: 17px; font-weight: 700; color: var(--blue); }
+.mp-s.ok { color: var(--green); } .mp-s.bad { color: var(--amber); }
+.mp-go { display: block; width: 100%; margin-top: 8px; min-height: 48px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font: inherit; font-size: 19px; font-weight: 800; }
+.geo-btn { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 40px; padding: 4px 10px; border-radius: 12px; border: 2px solid var(--line); color: var(--muted); background: var(--card); font-size: 19px; font-weight: 800; }
+.geo-btn[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+.issue-btn { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 40px; padding: 4px 12px; border-radius: 12px; border: 2px solid var(--amber); color: var(--amber); background: var(--amber-tint); font-size: 19px; font-weight: 800; }
+.sheet { max-height: 100dvh; overflow-y: auto; }
+.btn.opt { min-height: 56px; font-size: 22px; border-width: 2px; }
+.btn.link-btn { min-height: 52px; font-size: 22px; color: var(--blue); text-decoration: underline; }
+.success h2.warn { color: var(--amber); }
+.big-check.warn { background: var(--amber); box-shadow: 0 0 0 16px var(--amber-tint); }
+.state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; padding: 30px 8px; }
+.state h2 { font-size: 30px; font-weight: 800; line-height: 1.3; }
+.state p { font-size: 22px; color: var(--muted); }
+.state .btn { width: 100%; }
+</style>
+<style id="theme3d">
+/* ธีม Industrial 3D (เทาอ่อนนูน + ดำ + ส้ม) — ทับตัวแปรสีเดิม คงขนาดตัวอักษร/ปุ่มใหญ่สำหรับผู้สูงอายุ */
+:root {
+  --bg: #e3e6ea; --card: #eef0f3; --ink: #15181c; --muted: #4a525c; --line: #cdd2d9; --soft: #d6dae0; --key-fn: #dfe2e7;
+  --blue: #c94a08; --blue-dk: #a53b05; --blue-tint: #fde9dc;
+  --t3-raise: 5px 5px 12px rgba(110,120,140,.33), -5px -5px 12px rgba(255,255,255,.95);
+  --t3-raise-sm: 3px 3px 8px rgba(110,120,140,.3), -3px -3px 8px rgba(255,255,255,.9);
+  --t3-dark: linear-gradient(180deg, #2c3037, #17191c);
+  --t3-orange: linear-gradient(180deg, #ff8a3d, #e5590f);
+}
+body { background: radial-gradient(900px 500px at 30% -80px, #f7f8fa, transparent 70%), #e3e6ea; }
+.h-title { letter-spacing: -.01em; }
+.progress, .search, .house, .hcard, .sheet, .cmp {
+  background: var(--card); border: 1px solid rgba(255,255,255,.85); box-shadow: var(--t3-raise); }
+.search { box-shadow: inset 3px 3px 8px rgba(110,120,140,.3), inset -3px -3px 8px rgba(255,255,255,.9); background: #e8ebef; }
+.bar { background: #d3d7dd; box-shadow: inset 2px 2px 4px rgba(110,120,140,.35); }
+.bar i { background: var(--t3-orange); }
+.house.next { background: var(--t3-dark); border-color: #000; color: #fff; box-shadow: 0 8px 18px rgba(24,28,34,.35), inset 0 1px 0 rgba(255,255,255,.14); }
+.house.next .no, .house.next .name, .house.next .meta { color: #fff; }
+.house.next .no { color: #ffb27a; }
+.house.done { opacity: .85; }
+.gps.ok, .gps.wait, .gps.off { box-shadow: var(--t3-raise-sm); }
+.tag, .done-badge, .flag-badge { box-shadow: var(--t3-raise-sm); }
+.link, .back { background: var(--card); box-shadow: var(--t3-raise-sm); border-radius: 999px; }
+/* หน้าจดเลข: จอตัวเลขดำ + ตัวเลขส้มเรืองแสง */
+.display { background: var(--t3-dark); border: 2px solid #000; box-shadow: inset 0 4px 14px rgba(0,0,0,.6), 0 8px 18px rgba(24,28,34,.3); }
+.display .lbl { color: #b9bec4; }
+.display .num { color: #ffb27a; text-shadow: 0 0 14px rgba(242,107,29,.6); }
+.display .num.placeholder { color: #5b6068; text-shadow: none; }
+.display .cur { background: #ff8a3d; }
+.usage { box-shadow: var(--t3-raise-sm); }
+.key { background: linear-gradient(180deg, #fbfcfd, #d9dde3); border: 1px solid #fff; box-shadow: var(--t3-raise-sm), inset 0 -3px 0 rgba(120,130,150,.35); color: #15181c; }
+.key:active { box-shadow: inset 3px 3px 7px rgba(110,120,140,.45); transform: translateY(1px); }
+.key.fn { background: linear-gradient(180deg, #eceff2, #cfd4db); }
+.save { background: var(--t3-orange); border: 1px solid #b94608; color: #fff; box-shadow: 0 8px 16px rgba(229,89,15,.4), inset 0 1px 0 rgba(255,255,255,.4); text-shadow: 0 1px 0 rgba(0,0,0,.2); }
+.save:disabled { background: linear-gradient(180deg, #cfd3d9, #b9bec6); color: #6b737c; box-shadow: none; border-color: #b0b5bd; text-shadow: none; }
+.save:active { box-shadow: inset 0 3px 8px rgba(0,0,0,.35); }
+.sheet { box-shadow: 0 -10px 30px rgba(24,28,34,.3); }
+.chev { background: linear-gradient(180deg, #f3f5f7, #d5d9df); box-shadow: var(--t3-raise-sm); }
+/* ---------- ขนาดการ์ดรายชื่อ: ใกล้ฉันที่สุด (ใหญ่ขึ้น 20% จากชุดย่อ) · รายชื่อในหมู่นี้ (เล็กลง 20%) · บ้านถัดไป (เล็กลง 30%) ---------- */
+.house.near { padding: 7px 12px; gap: 7px; border-width: 1.5px; border-radius: 12px; box-shadow: none; }
+.house.near .no { font-size: 17px; line-height: 1.2; }
+.house.near .name { font-size: 14.5px; line-height: 1.25; }
+.house.near .meta, .house.near .vtag { font-size: 13px; line-height: 1.25; }
+.house.near .dist { font-size: 14.5px; }
+.house.near .done-badge { font-size: 13px; gap: 4px; padding: 2px 7px; box-shadow: none; }
+.house.near .done-badge svg { width: 14px; height: 14px; }
+.house.near .chev { width: 24px; height: 24px; box-shadow: none; }
+.house.near .chev svg { width: 12px; height: 12px; }
+.house:not(.near):not(.next) { padding: 13px 14px; gap: 11px; border-radius: 16px; }
+.house:not(.near):not(.next) .no { font-size: 24px; }
+.house:not(.near):not(.next) .name { font-size: 17px; }
+.house:not(.near):not(.next) .meta, .house:not(.near):not(.next) .vtag { font-size: 14.5px; }
+.house:not(.near):not(.next) .done-badge { font-size: 16px; }
+.house:not(.near):not(.next) .done-badge svg { width: 20px; height: 20px; }
+.house:not(.near):not(.next) .chev { width: 35px; height: 35px; }
+.house:not(.near):not(.next) .chev svg { width: 18px; height: 18px; }
+.house.next { padding: 11px 13px; gap: 10px; border-radius: 16px; }
+.house.next .tag { font-size: 12.6px; padding: 1px 7px; margin-bottom: 4px; }
+.house.next .no { font-size: 21px; }
+.house.next .name { font-size: 15px; }
+.house.next .meta { font-size: 12.6px; }
+.house.next .chev { width: 31px; height: 31px; }
+.house.next .chev svg { width: 15px; height: 15px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== กำลังโหลด / ต้องเข้าสู่ระบบ / ไม่มีรายชื่อ ===== -->
+  <section class="screen" id="screenState">
+    <div class="state" id="stateBox"><h2>กำลังโหลดรายชื่อผู้ใช้น้ำ…</h2></div>
+  </section>
+
+  <!-- ===== 0. เลือกหมู่บ้าน ===== -->
+  <section class="screen" id="screenVillage" hidden>
+    <div class="top-row">
+      <div><div class="h-title">จดมิเตอร์</div><div class="h-sub" data-period></div></div>
+      <button class="gps wait" data-gps type="button"><span class="dot"></span><span data-gps-text>กำลังหาตำแหน่ง</span></button>
+    </div>
+    <div data-banner hidden></div>
+    <div class="mapbox" id="mapBox">
+      <div id="map" role="region" aria-label="แผนที่ตำแหน่งฉันและมิเตอร์"></div>
+      <button class="map-btn me" id="mapMe" type="button">ตำแหน่งฉัน</button>
+      <button class="map-btn base" id="mapBase" type="button">ดาวเทียม</button>
+      <button class="map-btn big" id="mapBig" type="button">ขยายแผนที่</button>
+    </div>
+    <div class="map-legend"><span><i style="background:#0B5CAD"></i>ยังไม่จด</span><span><i style="background:#17763A"></i>จดแล้ว</span><span><i style="background:#C96A00"></i>แจ้งเสีย</span><span><i class="me"></i>ฉัน</span><span class="cnt" id="mapCount"></span></div>
+    <label class="search" for="vSearch">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4B5560" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="vSearch" type="search" inputmode="search" autocomplete="off" placeholder="ค้นหา บ้านเลขที่ / ชื่อ / เลขมาตร">
+      <button class="clear" data-clear="vSearch" type="button" hidden>ล้าง</button>
+    </label>
+    <div class="list" id="vNear" hidden></div>
+    <div class="lead" id="vLead">เลือกหมู่บ้านที่จะจดวันนี้</div>
+    <div class="vlist" id="villageList"></div>
+    <div class="list" id="vResults" hidden></div>
+    <div class="foot" data-foot></div>
+  </section>
+
+  <!-- ===== 1. รายชื่อบ้านในหมู่บ้าน ===== -->
+  <section class="screen" id="screenList" hidden>
+    <div class="top-row">
+      <button class="back" id="listBack" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B5CAD" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>หมู่บ้าน</button>
+      <button class="gps wait" data-gps type="button"><span class="dot"></span><span data-gps-text>กำลังหาตำแหน่ง</span></button>
+    </div>
+    <div><div class="h-title" id="villageTitle"></div><div class="h-sub" data-period></div></div>
+    <div data-banner hidden></div>
+    <div class="progress" aria-live="polite">
+      <div class="t"><span id="progressText"></span><span class="pct" id="progressPct"></span></div>
+      <div class="bar"><i id="progressBar"></i></div>
+    </div>
+    <label class="search" for="searchInput">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4B5560" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="searchInput" type="search" inputmode="search" autocomplete="off" placeholder="ค้นหา บ้านเลขที่ / ชื่อ">
+      <button class="clear" data-clear="searchInput" type="button" hidden>ล้าง</button>
+    </label>
+    <div class="list" id="lNear" hidden></div>
+    <div class="list" id="houseList"></div>
+    <div class="foot" data-foot></div>
+  </section>
+
+  <!-- ===== 2. จดเลข ===== -->
+  <section class="screen read" id="screenRead" hidden>
+    <div class="top-row">
+      <button class="back" id="backBtn" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B5CAD" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>กลับ</button>
+      <button class="gps wait" data-gps type="button"><span class="dot"></span><span data-gps-text>กำลังหาตำแหน่ง</span></button>
+    </div>
+    <div class="hcard">
+      <div class="hrow"><div class="no" id="rHouseNo"></div><div class="hbtns"><button class="geo-btn" id="geoBtn" type="button" aria-pressed="false" title="กดเพื่อบันทึกพิกัดมิเตอร์ใหม่ตอนกดบันทึก"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><span id="geoBtnText">พิกัด</span></button><button class="issue-btn" id="issueBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></svg>แจ้งเสีย</button></div></div>
+      <div class="meta"><b id="rName"></b> · <span id="rMeter"></span></div>
+    </div>
+    <div class="display" aria-live="polite"><div class="lbl">เลขที่<br>อ่านได้</div><div class="num" id="rValue"></div></div>
+    <div class="usage none" id="rUsage"></div>
+    <div class="pad" id="pad">
+      <button class="key" type="button" data-k="1">1</button><button class="key" type="button" data-k="2">2</button><button class="key" type="button" data-k="3">3</button>
+      <button class="key" type="button" data-k="4">4</button><button class="key" type="button" data-k="5">5</button><button class="key" type="button" data-k="6">6</button>
+      <button class="key" type="button" data-k="7">7</button><button class="key" type="button" data-k="8">8</button><button class="key" type="button" data-k="9">9</button>
+      <button class="key fn" type="button" data-k="clear">ล้าง</button><button class="key" type="button" data-k="0">0</button><button class="key fn" type="button" data-k="back" aria-label="ลบตัวเลขตัวท้าย">⌫ ลบ</button>
+    </div>
+    <button class="save" id="saveBtn" type="button"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span id="saveLabel">บันทึก</span></button>
+  </section>
+
+  <!-- ===== 3. บันทึกสำเร็จ ===== -->
+  <section class="screen success" id="screenDone" hidden>
+    <div class="big-check" id="dCheck"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></div>
+    <h2 id="dTitle">บันทึกแล้ว</h2>
+    <div class="sumcard">
+      <div class="r"><span>บ้านเลขที่</span><b id="dHouseNo"></b></div>
+      <div class="r"><span id="dReadingL">เลขมิเตอร์</span><b id="dReading"></b></div>
+      <div class="r"><span id="dUsageL">ใช้น้ำ</span><b id="dUsage"></b></div>
+      <div class="r"><span id="dTotalL">ค่าน้ำ</span><b id="dTotal"></b></div>
+      <div class="loc" id="dLoc"></div>
+    </div>
+    <button class="btn primary" id="nextBtn" type="button"></button>
+    <button class="link" id="editBtn" type="button">แก้ไขเลขบ้านนี้</button>
+  </section>
+</div>
+
+<!-- bottom sheet (เตือนค่าผิดปกติ / วิธีเปิด GPS) -->
+<div class="dim" id="dim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden></div>
+
+<!-- ไฟล์กลางของระบบประปา (ใช้ร่วมกับหน้าจัดเก็บ/แอปเจ้าหน้าที่ — ข้อมูลเลขมิเตอร์/พิกัดชุดเดียวกัน) -->
+<script src="../js/base.js"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../js/villages.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/billing.js"></script>
+<script src="../js/readings.js"></script>
+<script src="../js/meter-geo.js"></script>
+<!-- ทะเบียนผู้ใช้น้ำจริง: เซิร์ฟเวอร์ส่งให้เฉพาะเจ้าหน้าที่ที่ล็อกอินแล้ว (ไม่อยู่ใน git) — โหลดไม่ได้ (ออฟไลน์) = ใช้สำเนาในเครื่อง -->
+<script src="../js/customers.js" onerror="window.TKT_METER_NO_REGISTER = true"></script>
+<script src="meter.js"></script>
+</body>
+</html>

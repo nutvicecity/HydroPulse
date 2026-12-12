@@ -1,0 +1,31 @@
+# ChirpStack v4 — ตัวแปร $NAME ถูกแทนค่าจาก environment ใน docker-compose.yml
+
+[logging]
+  level="info"
+
+[postgresql]
+  dsn="postgres://chirpstack:$CHIRPSTACK_DB_PASSWORD@$POSTGRESQL_HOST/chirpstack?sslmode=disable"
+  max_open_connections=10
+  min_idle_connections=0
+
+[redis]
+  servers=["redis://$REDIS_HOST/"]
+  tls_enabled=false
+  cluster=false
+
+[network]
+  net_id="000000"
+  # ประเทศไทย: AS923 (920–925 MHz) ตาม กสทช.
+  enabled_regions=["as923"]
+
+[api]
+  bind="0.0.0.0:8080"
+  secret="$CHIRPSTACK_API_SECRET"
+
+[integration]
+  enabled=["mqtt"]
+
+  # event ของ application ออกที่ topic: application/{application_id}/device/{dev_eui}/event/{event}
+  [integration.mqtt]
+    server="tcp://$MQTT_BROKER_HOST:1883/"
+    json=true

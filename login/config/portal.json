@@ -1,0 +1,30 @@
+{
+  "tkt-water": {
+    "url": "https://water.thakhantho.com/",
+    "desc": "แดชบอร์ด แผนที่ท่อ มอนิเตอร์เซนเซอร์ — กองการประปา"
+  },
+  "tkt-collect": {
+    "url": "https://water.thakhantho.com/collect.html",
+    "desc": "จดมิเตอร์ ออกใบเสร็จ จัดเก็บและนำส่งค่าน้ำ"
+  },
+  "smartwork": {
+    "url": "https://water.thakhantho.com/smartwork/",
+    "desc": "บันทึกเวลาเข้างาน เทศบาลตำบลท่าคันโท"
+  },
+  "khanthonews": {
+    "url": "https://water.thakhantho.com/toenews/",
+    "desc": "ไลน์กลุ่มแต่ละกอง สถิติความเคลื่อนไหว และแชทของทีมประชาสัมพันธ์"
+  },
+  "ecopaw": {
+    "url": "https://water.thakhantho.com/ecopaw/",
+    "desc": "ทะเบียนสัตว์/วัคซีน งานควบคุมโรค — กองสาธารณสุขฯ"
+  },
+  "outsource": {
+    "url": "https://www.thakhantho.com/water/outsource/",
+    "desc": "พิมพ์เอกสารจ้างเหมาบริการรายเดือน — by เทศบาลตำบลท่าคันโท"
+  },
+  "infra": {
+    "url": "https://www.thakhantho.com/water/infra/",
+    "desc": "แผนที่ถนนแยกชนิดผิว ไฟส่องสว่างอัจฉริยะ งานซ่อม — กองช่าง"
+  }
+}

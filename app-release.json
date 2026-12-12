@@ -1,0 +1,5 @@
+{
+  "staff": { "releaseId": "prapasmart-staff", "name": "ประปาสมาร์ท", "versionName": "1.5.0", "versionCode": 6, "minVersionCode": 1 },
+  "user": { "releaseId": "tkt-water-user", "name": "TKT น้ำประปา (ผู้ใช้น้ำ)", "versionName": "1.3.0", "versionCode": 4, "minVersionCode": 1 },
+  "meter": { "releaseId": "meter", "name": "จดมิเตอร์", "versionName": "1.6.2", "versionCode": 9, "minVersionCode": 1 }
+}

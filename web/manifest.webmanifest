@@ -1,0 +1,19 @@
+{
+  "name": "ประปาสมาร์ท — เจ้าหน้าที่ (เทศบาลตำบลท่าคันโท)",
+  "short_name": "ประปาสมาร์ท",
+  "description": "แอปเจ้าหน้าที่กองการประปา: จดมิเตอร์ คำนวณบิล สำรวจท่อ ใช้งานได้แม้ไม่มีสัญญาณ",
+  "lang": "th",
+  "start_url": "./?app=staff",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d3b66",
+  "theme_color": "#0d3b66",
+  "icons": [
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "จดมิเตอร์", "url": "./?app=staff", "icons": [{ "src": "images/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

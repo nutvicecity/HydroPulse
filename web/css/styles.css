@@ -1,0 +1,2060 @@
+/* ==========================================================================
+   TKT Water Smart System - Main Stylesheet
+   เทศบาลตำบลท่าคันโท จ.กาฬสินธุ์
+   ========================================================================== */
+
+:root {
+  --primary-navy: #0d3b66;
+  --primary-blue: #0077b6;
+  --primary-cyan: #00b4d8;
+  --accent-teal: #06b6d4;
+  --success-emerald: #10b981;
+  --warning-amber: #f59e0b;
+  --danger-crimson: #ef4444;
+  --bg-slate: #f8fafc;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-light: #e2e8f0;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(13,59,102,0.08);
+  --shadow-lg: 0 12px 28px rgba(13,59,102,0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  --font-heading: 'Prompt', 'Kanit', sans-serif;
+  --font-body: 'Prompt', 'Kanit', -apple-system, sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #0b132b;
+  color: var(--text-main);
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Header & Top Navigation Bar */
+.top-navbar {
+  background: linear-gradient(135deg, #0d3b66 0%, #004b76 100%);
+  color: #ffffff;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-logo-badge {
+  width: 46px;
+  height: 46px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  box-shadow: 0 0 14px rgba(0, 180, 216, 0.5);
+  overflow: hidden;
+  border: 2px solid #00b4d8;
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-titles h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+.brand-titles p {
+  font-size: 0.75rem;
+  color: #90e0ef;
+}
+
+/* Platform View Switcher (Citizen / Staff / Admin / LINE) */
+.view-switcher-container {
+  display: flex;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.view-btn {
+  background: transparent;
+  border: none;
+  color: #e0f2fe;
+  padding: 0.5rem 1.1rem;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.25s ease;
+}
+
+.view-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.view-btn.active {
+  background: #00b4d8;
+  color: #0b132b;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 180, 216, 0.5);
+}
+
+/* System Status Bar */
+.system-status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #10b981;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+/* Main Container Layout */
+.main-wrapper {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.app-view-section {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.app-view-section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile Frame Wrapper for Mobile Views (Citizen & Staff) */
+.mobile-view-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+  margin: 0 auto;
+}
+
+.mobile-device-frame {
+  width: 410px;
+  min-height: 840px;
+  background: #ffffff;
+  border-radius: 40px;
+  border: 10px solid #1e293b;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 180, 216, 0.2);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-notch {
+  width: 140px;
+  height: 24px;
+  background: #1e293b;
+  margin: 0 auto;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-speaker {
+  width: 40px;
+  height: 4px;
+  background: #334155;
+  border-radius: 2px;
+}
+
+.mobile-content-area {
+  margin-top: 24px;
+  flex: 1;
+  overflow-y: auto;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 70px;
+}
+
+/* Mobile Bottom Navigation Bar */
+.mobile-bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 65px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 90;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  width: 25%;
+  transition: all 0.2s;
+}
+
+.nav-item i {
+  font-size: 1.2rem;
+}
+
+.nav-item.active {
+  color: var(--primary-blue);
+  font-weight: 700;
+}
+
+/* Feature Showcase Sidebar Info Panel */
+.feature-info-sidepanel {
+  flex: 1;
+  max-width: 450px;
+  background: #1e293b;
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  color: #f8fafc;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: var(--shadow-lg);
+}
+
+.feature-info-sidepanel h2 {
+  font-size: 1.25rem;
+  color: #38bdf8;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.feature-info-sidepanel p {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  margin-bottom: 1.25rem;
+}
+
+.feature-highlight-card {
+  background: rgba(255,255,255,0.05);
+  border-left: 4px solid #00b4d8;
+  padding: 1rem;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  margin-bottom: 1rem;
+}
+
+.feature-highlight-card h4 {
+  color: #e0f2fe;
+  font-size: 0.95rem;
+  margin-bottom: 0.3rem;
+}
+
+.feature-highlight-card p {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin-bottom: 0;
+}
+
+/* Citizen App Elements */
+.citizen-header-card {
+  background: linear-gradient(135deg, #0d3b66 0%, #0077b6 100%);
+  color: white;
+  padding: 1.25rem;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  box-shadow: 0 4px 15px rgba(0,119,182,0.25);
+}
+
+.user-profile-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.user-avatar-circle {
+  width: 48px;
+  height: 48px;
+  background: #ffffff;
+  color: #0d3b66;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.user-welcome-text h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.user-welcome-text p {
+  font-size: 0.75rem;
+  color: #90e0ef;
+}
+
+.household-id-badge {
+  background: rgba(255,255,255,0.15);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  color: #e0f2fe;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* แถวหัวการ์ด: จอแคบให้ badge ตกลงบรรทัดใหม่แทนการบีบข้อความ */
+.user-profile-summary { flex-wrap: wrap; row-gap: 0.4rem; }
+.user-welcome-text { min-width: 0; }
+
+/* หัวการ์ดบิล: ข้อความซ้าย + ตราสถานะขวา — จอแคบให้ตัดบรรทัดแทนบีบข้อความ */
+.current-bill-card > div:first-child { flex-wrap: wrap; gap: 0.35rem 0.5rem; }
+.current-bill-card .badge { flex: 0 0 auto; white-space: nowrap; }
+
+.current-bill-card {
+  background: #ffffff;
+  color: var(--text-main);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+  margin: -1.5rem 1rem 1rem 1rem;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  z-index: 10;
+}
+
+.bill-amount-display {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--primary-navy);
+  margin: 0.2rem 0;
+}
+
+.bill-amount-display span {
+  font-size: 0.9rem;
+  font-weight: normal;
+  color: var(--text-muted);
+}
+
+/* Anomaly Alert Banner */
+.anomaly-alert-banner {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin: 0 1rem 1rem 1rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  animation: shake 0.5s ease;
+}
+
+.anomaly-alert-banner i {
+  color: var(--danger-crimson);
+  font-size: 1.5rem;
+  margin-top: 2px;
+}
+
+.anomaly-alert-content h4 {
+  color: #991b1b;
+  font-size: 0.9rem;
+  font-weight: 700;
+
+}
+
+.anomaly-alert-content p {
+  color: #7f1d1d;
+  font-size: 0.78rem;
+  margin-top: 2px;
+}
+
+/* Water Saving Badge Score Component */
+.water-score-card {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1px solid #6ee7b7;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin: 0 1rem 1rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.score-badge {
+  width: 54px;
+  height: 54px;
+  background: #10b981;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(16,185,129,0.3);
+}
+
+.score-badge small {
+  font-size: 0.55rem;
+  font-weight: normal;
+}
+
+/* Quick Action Buttons Grid */
+.quick-action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  padding: 0 1rem;
+  margin-bottom: 1rem;
+}
+
+.action-btn-item {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.action-btn-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.action-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.action-icon.pay { background: #e0f2fe; color: #0284c7; }
+.action-icon.leak { background: #fee2e2; color: #dc2626; }
+.action-icon.history { background: #fef3c7; color: #d97706; }
+.action-icon.track { background: #e0e7ff; color: #4f46e5; }
+
+.action-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Staff App Specific Elements (Camera OCR simulation) */
+.ocr-camera-box {
+  width: 100%;
+  height: 240px;
+  background: #0f172a;
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.camera-preview-sim {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+}
+
+.ocr-scanner-frame {
+  position: absolute;
+  width: 210px;
+  height: 110px;
+  border: 3px dashed #00b4d8;
+  border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px;
+}
+
+.scan-line-anim {
+  width: 100%;
+  height: 2px;
+  background: #00b4d8;
+  box-shadow: 0 0 8px #00b4d8;
+  animation: scan-move 2s infinite ease-in-out;
+}
+
+@keyframes scan-move {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(100px); }
+  100% { transform: translateY(0); }
+}
+
+.ocr-result-pill {
+  position: absolute;
+  bottom: 10px;
+  background: rgba(16, 185, 129, 0.9);
+  color: white;
+  padding: 4px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  backdrop-filter: blur(4px);
+}
+
+.offline-badge-pill {
+  background: #f59e0b;
+  color: #78350f;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Web Admin Dashboard Section */
+.admin-dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+.kpi-grid-4:has(> [hidden]) { grid-template-columns: repeat(3, 1fr); }   /* การ์ดถูกปิดด้วย data-feature */
+[data-feature][hidden] { display: none !important; }
+
+.kpi-card {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.kpi-title {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.kpi-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0.5rem 0 0.2rem 0;
+}
+
+.kpi-footer {
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.trend-up { color: var(--success-emerald); }
+.trend-down { color: var(--danger-crimson); }
+
+/* GIS Map Section Layout */
+.gis-dashboard-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.25rem;
+}
+
+.map-card-wrapper {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  height: 580px;
+}
+
+.map-header-toolbar {
+  padding: 0.75rem 1rem;
+  background: #f1f5f9;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.map-header-toolbar h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary-navy);
+}
+
+.map-layer-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.layer-btn {
+  background: #ffffff;
+  color: #1f2937;   /* ต้องกำหนดเอง: ธีมมืด (color-scheme: dark) ทำให้สีตัวอักษรปุ่มเริ่มต้นเป็นขาว บนพื้นขาว = ชื่อปุ่มหาย */
+  border: 1px solid var(--border-light);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.layer-btn.active {
+  background: var(--primary-navy);
+  color: white;
+  border-color: var(--primary-navy);
+}
+
+#gisMap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  z-index: 1;
+}
+
+.map-layer-controls { flex-wrap: wrap; justify-content: flex-end; }
+
+/* วาดเส้นท่อบนแผนที่ GIS (js/pipe-draw.js) */
+.draw-toggle, .draw-actions .layer-btn, .popup-edit { font-family: inherit; }
+.draw-toggle { border-color: var(--primary-blue); color: var(--primary-blue); font-weight: 600; }
+.popup-edit { margin-top: 6px; }
+.map-card-wrapper.is-drawing { height: 720px; }
+.draw-bar {
+  display: flex; flex-direction: column; gap: 0.5rem; padding: 0.6rem 1rem;
+  background: #fff; border-bottom: 1px solid var(--border-light);
+}
+.draw-bar[hidden] { display: none; }
+.draw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.draw-title { font-size: 0.85rem; color: var(--primary-navy); }
+.draw-field { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--text-muted); }
+.draw-field input {
+  width: 180px; padding: 4px 8px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+  font: inherit; font-size: 0.78rem; color: var(--text-main);
+}
+.draw-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-left: auto; }
+.draw-types { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.draw-hint { margin: 0; font-size: 0.72rem; color: var(--text-muted); }
+#gisMap.is-drawing { cursor: crosshair; }
+.draw-vertex span {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--primary-navy); color: #fff; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  font-size: 0.7rem; font-weight: 700; cursor: move;
+}
+.draw-mid {
+  border-radius: 50%; background: rgba(255,255,255,0.85); border: 2px solid var(--primary-navy); cursor: copy;
+}
+
+/* สถานะการบันทึกเส้นท่อ (pipe-survey.js → เซิร์ฟเวอร์ชั่วคราว) */
+.map-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pipe-sync { font-size: 0.72rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.35rem; }
+.pipe-sync[data-state="saved"] { color: #0e8a4f; }
+.pipe-sync[data-state="offline"] { color: #b45309; }
+
+/* แผนที่เต็มจอ (app.js → initMapFullscreen) — อยู่หลัง .is-drawing เพื่อให้ความสูงเต็มจอชนะ */
+.map-fs-btn { font-family: inherit; }
+.map-card-wrapper.is-fullscreen {
+  position: fixed; inset: 0; z-index: 5000; height: auto; border-radius: 0; border: none;
+}
+body.map-fullscreen { overflow: hidden; }
+.leaflet-control-layers { font-family: var(--font-body); font-size: 0.78rem; }
+
+.admin-sidebar-list {
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  max-height: 580px;
+}
+
+/* Modals & Dialogs */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+.modal-card {
+  background: #ffffff;
+  width: 90%;
+  max-width: 480px;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalPop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  background: var(--primary-navy);
+  color: white;
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-body {
+  padding: 1.25rem;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.close-modal-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+/* PromptPay QR Section */
+.promptpay-card {
+  background: #f8fafc;
+  border: 2px dashed #0284c7;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.qr-code-box {
+  width: 190px;
+  height: 190px;
+  margin: 0.75rem auto;
+  background: white;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Buttons & Inputs */
+.btn-primary {
+  background: linear-gradient(135deg, #0077b6 0%, #00b4d8 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 4px 12px rgba(0, 180, 216, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.35rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.15);
+}
+
+/* Utilities */
+.text-center { text-align: center; }
+.badge { padding: 3px 8px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 600; }
+.badge-success { background: #d1fae5; color: #065f46; }
+.badge-warning { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .mobile-view-wrapper { flex-direction: column; align-items: center; }
+  .gis-dashboard-layout { grid-template-columns: 1fr; }
+  .kpi-grid-4, .kpi-grid-4:has(> [hidden]) { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ==========================================================================
+   แอปเจ้าหน้าที่ → สำรวจแนวท่อ (js/pipe-survey.js)
+   ========================================================================== */
+.survey-page { display: flex; flex-direction: column; gap: 0.75rem; padding-bottom: 1rem; }
+.survey-header {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #fff;
+  padding: 1rem 1.2rem;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.survey-header h3 { font-size: 1rem; }
+.survey-header p { font-size: 0.72rem; color: #94a3b8; }
+.gps-pill {
+  font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: var(--radius-full);
+  background: #334155; color: #cbd5e1; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.gps-pill[data-state="good"] { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+.gps-pill[data-state="fair"] { background: rgba(245,158,11,0.2); color: #fcd34d; }
+.gps-pill[data-state="poor"], .gps-pill[data-state="error"] { background: rgba(239,68,68,0.2); color: #fca5a5; }
+.gps-pill[data-state="wait"] i { animation: pulse-dot 1.2s infinite; }
+
+.survey-map-wrap { position: relative; margin: 0 1rem; border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+#surveyMap { height: 290px; z-index: 1; }
+.survey-locate {
+  position: absolute; right: 10px; bottom: 10px; z-index: 500;
+  width: 38px; height: 38px; border-radius: 50%; border: none;
+  background: #fff; color: var(--primary-blue); font-size: 1rem; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.survey-card {
+  background: #fff; margin: 0 1rem; padding: 0.9rem; border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.6rem;
+}
+.survey-card-title {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  font-size: 0.85rem; font-weight: 700; color: var(--primary-navy);
+}
+.survey-stat { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.survey-sub { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+.survey-hint { font-weight: 400; }
+.survey-fromto { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 0.6rem; align-items: center; font-size: 0.8rem; }
+.survey-fromto input, .survey-points input, .survey-points select {
+  width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+  font: inherit; font-size: 0.8rem; background: #f8fafc;
+}
+.pipe-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.pipe-type-chip {
+  display: flex; align-items: center; gap: 0.4rem; padding: 6px 8px;
+  border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: #fff;
+  font: inherit; font-size: 0.74rem; color: var(--text-main); cursor: pointer; text-align: left;
+}
+.pipe-type-chip[aria-checked="true"] { border-color: var(--primary-navy); background: #e0f2fe; font-weight: 700; box-shadow: inset 0 0 0 1px var(--primary-navy); }
+.pipe-type-swatch { width: 18px; height: 6px; border-radius: 3px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.survey-mark {
+  width: 100%; padding: 14px; border: none; border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary-blue), var(--primary-cyan)); color: #fff;
+  font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,119,182,0.3);
+}
+.survey-mark:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
+.survey-mark.is-poor { background: linear-gradient(135deg, #d97706, var(--warning-amber)); }
+.survey-check { font-size: 0.74rem; color: var(--text-muted); display: flex; gap: 0.4rem; align-items: center; }
+.survey-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.survey-actions .layer-btn, .survey-card .layer-btn { font-family: inherit; }
+.survey-points, .survey-lines { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+.survey-points li { display: grid; grid-template-columns: 26px 1fr auto; gap: 0.4rem; align-items: center; font-size: 0.74rem; }
+.survey-points .sv-seg { padding-left: 12px; border-left: 2px dashed var(--border-light); margin-left: 12px; grid-template-columns: 18px 1fr auto; }
+.sv-num {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--primary-navy); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.72rem;
+}
+.sv-acc { color: var(--text-muted); font-size: 0.7rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.survey-lines li { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0; border-top: 1px solid var(--border-light); }
+.survey-lines li:first-child { border-top: none; }
+.sv-line-main { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.78rem; }
+.sv-line-main span { color: var(--text-muted); font-size: 0.72rem; display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
+.survey-points .sv-empty, .survey-lines .sv-empty { display: block; color: var(--text-muted); font-size: 0.75rem; border: none; }
+.survey-tip { font-family: var(--font-body); font-size: 0.7rem; padding: 1px 6px; }
+.mobile-bottom-nav .nav-item { width: 20%; font-size: 0.66rem; }
+
+/* ========================================================================== */
+/* คำอธิบายสัญลักษณ์บนแผนที่ GIS (app.js → initMapLegend) และในกระดาษ A4 (map-print.js) */
+/* ========================================================================== */
+.map-legend {
+  background: rgba(255,255,255,0.95); border-radius: var(--radius-sm); box-shadow: 0 1px 6px rgba(0,0,0,0.3);
+  font-family: var(--font-body); font-size: 0.74rem; color: var(--text-main); max-width: 250px;
+}
+.map-legend-head {
+  display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 6px 10px; border: none; background: none;
+  font: inherit; font-weight: 700; color: var(--primary-navy); cursor: pointer;
+}
+.map-legend-chev { margin-left: auto; transition: transform 0.2s; }
+.map-legend.is-collapsed .map-legend-chev { transform: rotate(-90deg); }
+.map-legend.is-collapsed .map-legend-body { display: none; }
+.map-legend-body { padding: 0 10px 8px; max-height: 50vh; overflow-y: auto; }
+.map-legend-group { margin: 4px 0 2px; font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
+.map-legend ul { list-style: none; margin: 0; padding: 0; }
+.map-legend li { display: flex; align-items: center; gap: 0.5rem; padding: 1px 0; }
+.lg-list { list-style: none; margin: 0; padding: 0; }
+.lg-list li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 0.5rem; }
+.lg-list li b { font-weight: 600; white-space: nowrap; }
+.lg-list li.is-unused { opacity: 0.45; }
+.lg-list li.lg-total { border-top: 1px solid var(--border-light); margin-top: 3px; padding-top: 3px; font-weight: 700; }
+.lg-line { display: inline-block; width: 28px; height: 5px; border-radius: 3px; vertical-align: middle; }
+.lg-node { width: 10px; height: 10px; border-radius: 50%; background: #0d3b66; border: 2px solid #fff; box-shadow: 0 0 0 1px #0d3b66; justify-self: center; }
+.lg-dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.25); flex: none; }
+.lg-empty { margin: 2px 0; color: var(--text-muted); }
+.map-pdf-btn { font-family: inherit; }
+
+/* ========================================================================== */
+/* หน้าตัวอย่างก่อนพิมพ์ A4 (map-print.js) — ขนาดกระดาษจริงบนจอ */
+/* ========================================================================== */
+.print-overlay {
+  position: fixed; inset: 0; z-index: 10000; overflow: auto; background: #525659;   /* เหนือ .modal-backdrop (9999) — เปิดบิลจากหน้าต่างรับชำระได้ */
+  display: flex; flex-direction: column;
+}
+body.print-open { overflow: hidden; }
+.print-bar {
+  position: sticky; top: 0; left: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  padding: 0.6rem 1rem; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.25); font-size: 0.8rem;
+}
+.print-bar .layer-btn { font-family: inherit; }
+.print-bar-title { color: var(--primary-navy); font-size: 0.9rem; }
+.print-seg { display: inline-flex; border: 1px solid var(--border-light); border-radius: var(--radius-sm); overflow: hidden; }
+.print-seg button { border: none; background: #fff; padding: 4px 10px; font: inherit; font-size: 0.78rem; cursor: pointer; }
+.print-seg button + button { border-left: 1px solid var(--border-light); }
+.print-seg button[aria-checked="true"] { background: var(--primary-navy); color: #fff; }
+.print-opt-label { font-size: 0.74rem; color: var(--text-muted); margin-right: -0.4rem; }
+.print-check { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+.print-spacer { flex: 1; }
+.print-hint { flex-basis: 100%; margin: 0; font-size: 0.72rem; color: var(--text-muted); }
+/* isolation: z-index ของ Leaflet (pane 400+, ปุ่มซูม 1000) อยู่แค่ในกระดาษ ไม่ทับแถบเครื่องมือตอนเลื่อน */
+.print-stage { padding: 24px; display: flex; justify-content: center; align-items: flex-start; position: relative; z-index: 0; isolation: isolate; }
+
+/* กระดาษ — ฟอนต์ Sarabun ตามแบบหนังสือราชการ */
+.print-sheet, .print-doc {
+  background: #fff; color: #111; font-family: "Sarabun", var(--font-body); box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; flex: none;
+}
+/* แผนผัง: ขนาดตามตัวแปร --pw/--ph (มม.) และ --k (ตัวคูณขยายตัวอักษร = ด้านยาว ÷ 297) ที่ map-print.js ตั้งตามกระดาษที่เลือก (A0–A5/กำหนดเอง) */
+.print-fit { flex: none; }
+.print-sheet {
+  --pw: 297; --ph: 210; --k: 1;
+  width: calc(var(--pw) * 1mm); height: calc(var(--ph) * 1mm); padding: calc(9mm * var(--k)) calc(10mm * var(--k)); overflow: hidden;
+  display: flex; flex-direction: column; gap: calc(3mm * var(--k));
+}
+.print-sheet > .print-head, .print-sheet > .print-foot, .print-sheet > .print-source { zoom: var(--k); }
+.print-sheet .print-north { zoom: var(--k); }
+.print-sheet .print-map .leaflet-control-scale-line { font-size: calc(8pt * var(--k)); border-width: calc(2px * var(--k)); }
+.print-sheet .print-map .leaflet-control-attribution { font-size: calc(7pt * var(--k)); }
+.print-sheet .print-label { font-size: calc(8pt * var(--k)); padding: calc(1px * var(--k)) calc(5px * var(--k)); border-width: calc(1px * var(--k)); }
+.print-select, .print-num { font: inherit; font-size: 0.78rem; padding: 3px 6px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: #fff; }
+.print-num { width: 4.5em; }
+.print-custom { display: inline-flex; align-items: center; gap: 0.3rem; }
+.print-zoom { color: #b45309; font-weight: 600; }
+.print-doc { width: 210mm; min-height: 297mm; padding: 12mm 14mm; font-size: 10.5pt; line-height: 1.45; }
+
+.print-head { display: flex; align-items: center; gap: 4mm; border-bottom: 2px solid #0d3b66; padding-bottom: 2.5mm; }
+.print-head img { width: 15mm; height: 15mm; object-fit: contain; }
+.print-head-text { flex: 1; min-width: 0; }
+.print-head h1 { margin: 0; font-size: 17pt; line-height: 1.2; color: #0d3b66; font-weight: 700; }
+.print-head p { margin: 0; font-size: 10pt; color: #333; }
+.print-date { text-align: right; font-size: 9pt; color: #333; white-space: nowrap; }
+.print-date b { font-size: 10.5pt; color: #111; }
+[contenteditable="true"] { outline: 1px dashed transparent; border-radius: 2px; }
+.print-overlay [contenteditable="true"]:hover, .print-overlay [contenteditable="true"]:focus { outline-color: #2f80ed; }
+
+.print-map-wrap { position: relative; flex: 1; min-height: 0; border: 1px solid #555; }
+.print-map { position: absolute; inset: 0; background: #fff; }
+.print-map[data-base="street"] .leaflet-tile-pane { opacity: 0.7; }   /* ให้สีเส้นท่อเด่นกว่าแผนที่ฐาน */
+.print-map .leaflet-control-attribution { font-size: 7pt; }
+.print-map .leaflet-control-scale-line { font-size: 8pt; border-color: #111; background: rgba(255,255,255,0.85); }
+.print-north {
+  position: absolute; top: 8px; right: 8px; z-index: 500; display: flex; flex-direction: column; align-items: center;
+  background: rgba(255,255,255,0.85); border-radius: 4px; padding: 3px 5px 1px; line-height: 1; font-size: 9pt;
+}
+.print-label {
+  font-family: "Sarabun", var(--font-body); font-size: 8pt; font-weight: 600; padding: 1px 5px;
+  background: rgba(255,255,255,0.92); border: 1px solid #0d3b66; color: #0d3b66; box-shadow: none;
+}
+.print-label::before { border-top-color: #0d3b66; }
+
+.print-foot { display: flex; gap: 6mm; align-items: flex-end; }
+.print-legend { flex: 1; font-size: 9pt; }
+.print-legend-title { font-weight: 700; color: #0d3b66; margin-bottom: 1mm; }
+.print-legend .lg-list { columns: 2; column-gap: 8mm; }
+.print-sheet.is-portrait .print-legend .lg-list { columns: 1; }
+.print-legend .lg-list li { break-inside: avoid; }
+.print-sign { display: flex; gap: 8mm; font-size: 9.5pt; text-align: center; }
+.print-sign > div { min-width: 52mm; }
+.print-sign-line { display: block; border-bottom: 1px dotted #333; height: 9mm; margin-bottom: 1mm; }
+.print-source { margin: 0; font-size: 7.5pt; color: #555; }
+
+/* รายงาน */
+.print-doc section { margin-top: 5mm; }
+.print-doc h2 { font-size: 12.5pt; color: #0d3b66; margin: 0 0 2mm; display: flex; align-items: center; gap: 2mm; break-after: avoid; }
+.print-doc p { margin: 0 0 2mm; }
+.print-tag { font-size: 7.5pt; font-weight: 600; padding: 0 2mm; border-radius: 3px; border: 1px solid; }
+.print-tag.is-sample { color: #b45309; border-color: #f59e0b; background: #fffbeb; }
+.print-tag.is-real { color: #0e7a46; border-color: #34d399; background: #ecfdf5; }
+.print-table, .print-kv { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 3mm; }
+.print-table th, .print-table td, .print-kv th, .print-kv td { border: 1px solid #999; padding: 1mm 2mm; text-align: left; vertical-align: top; }
+.print-table thead th, .print-table tfoot th, .print-kv th { background: #eef3f8; font-weight: 600; }
+.print-table tr { break-inside: avoid; }
+.print-table .r { text-align: right; white-space: nowrap; }
+.print-table .lg-line { width: 20px; height: 4px; }
+.print-kv .is-bad { color: #b91c1c; font-weight: 600; }
+.print-notes { margin: 0 0 3mm; padding-left: 6mm; }
+.print-notes li { margin-bottom: 1mm; }
+.print-memo-label { font-weight: 600; }
+.print-memo {
+  min-height: 24mm; padding: 1mm 2mm; line-height: 8mm;
+  background-image: repeating-linear-gradient(transparent 0 calc(8mm - 1px), #bbb calc(8mm - 1px) 8mm);
+}
+.print-doc > .print-sign { justify-content: space-around; margin-top: 8mm; break-inside: avoid; }
+.print-map-page { break-before: page; }
+.print-map-page .print-map-wrap { flex: none; height: 190mm; margin-bottom: 3mm; }
+
+@media print {
+  body.print-open > *:not(.print-overlay) { display: none !important; }
+  body.print-open { background: #fff !important; overflow: visible; }
+  .print-overlay { position: static; display: block; overflow: visible; background: none; }
+  .print-bar, .print-map .leaflet-control-zoom { display: none !important; }
+  .print-stage { display: block; padding: 0; }
+  .print-sheet, .print-doc { box-shadow: none; margin: 0; }
+  .print-sheet { height: calc(var(--ph) * 1mm - 0.4mm); transform: none !important; }   /* กันปัดเศษแล้วล้นเป็นหน้าว่างหน้า 2 · ยกเลิกการย่อภาพตัวอย่าง */
+  .print-fit { width: auto !important; height: auto !important; }
+  .print-doc { width: auto; min-height: 0; padding: 0; }
+}
+
+/* ========================================================================== */
+/* รับชำระค่าน้ำด้วย Thai QR (js/payment.js) */
+/* ========================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.badge-info { background: #dbeafe; color: #1e40af; }
+.admin-actions { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+.modal-card.modal-wide { max-width: 760px; }
+
+.pay-test-banner {
+  background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.75rem;
+}
+.pay-lead { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 0.75rem; }
+.thai-qr-head {
+  background: #0d3b66; color: #fff; font-weight: 700; letter-spacing: 0.08em; font-size: 0.8rem;
+  padding: 6px; margin: -0.25rem -0.25rem 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.pay-amount { font-size: 1.15rem; font-weight: 700; color: var(--primary-navy); }
+.pay-payee { font-size: 0.8rem; margin-top: 4px; }
+.pay-payee span { color: var(--text-muted); font-size: 0.75rem; }
+.pay-refs { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 2px 0.75rem; margin: 0.5rem 0 0; font-size: 0.78rem; }
+.pay-refs dt { color: var(--text-muted); text-align: right; }
+.pay-refs dd { margin: 0; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums; }
+.pay-save-qr { font-family: inherit; margin: 0.75rem 0 0.5rem; }
+#btnConfirmPay:disabled { opacity: 0.7; cursor: default; filter: saturate(0.6); }
+.pay-note { font-size: 0.72rem; color: var(--text-muted); margin: 0.5rem 0 0; }
+.pay-not-ready { padding: 1.5rem 0.5rem; color: var(--text-muted); }
+.pay-not-ready i { font-size: 2rem; color: #94a3b8; }
+
+.pay-sec + .pay-sec { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-light); }
+.pay-sec h4 { font-size: 0.95rem; color: var(--primary-navy); margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.pay-sync { font-size: 0.7rem; font-weight: 500; }
+.pay-sync[data-state="saved"] { color: #0e8a4f; }
+.pay-sync[data-state="offline"] { color: #b45309; }
+.pay-modes { border: none; padding: 0; margin: 0 0 0.6rem; display: grid; gap: 0.4rem; }
+.pay-modes label {
+  display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.55rem 0.7rem; border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--text-muted); cursor: pointer;
+}
+.pay-modes label b { color: var(--text-main); }
+.pay-modes label:has(input:checked) { border-color: var(--primary-navy); background: #f0f7ff; }
+.pay-modes input { margin-top: 3px; }
+.pay-field { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+.pay-field[hidden] { display: none; }
+.pay-field input {
+  padding: 6px 9px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+  font: inherit; font-size: 0.85rem; color: var(--text-main);
+}
+.pay-msg { min-height: 1em; margin: 0 0 0.5rem; font-size: 0.78rem; }
+.pay-msg[data-kind="error"] { color: #b91c1c; }
+.pay-msg[data-kind="ok"] { color: #0e8a4f; }
+.pay-msg[data-kind="warn"] { color: #b45309; }
+.pay-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pay-row .layer-btn { font-family: inherit; padding: 6px 12px; }
+.pay-test { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border-radius: var(--radius-sm); }
+.pay-test[hidden] { display: none; }
+.pay-test .qr-code-box { margin: 0; width: 170px; height: 170px; }
+.pay-test-info { flex: 1; min-width: 220px; font-size: 0.78rem; }
+.pay-test-info ol { margin: 0.3rem 0 0.5rem; padding-left: 1.2rem; }
+.pay-tlv { border-collapse: collapse; font-size: 0.72rem; margin-top: 0.3rem; word-break: break-all; }
+.pay-tlv td { border-bottom: 1px solid var(--border-light); padding: 2px 6px; vertical-align: top; }
+.pay-tlv tr.sub td:first-child { padding-left: 14px; color: var(--text-muted); }
+.pay-hint { font-size: 0.75rem; color: var(--text-muted); margin: 0 0 0.5rem; }
+.pay-table-wrap { overflow-x: auto; }
+.pay-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.pay-table th, .pay-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-light); text-align: left; vertical-align: middle; }
+.pay-table th { color: var(--text-muted); font-weight: 600; font-size: 0.72rem; }
+.pay-table .r { text-align: right; white-space: nowrap; }
+.pay-table small { color: var(--text-muted); }
+.pay-table .layer-btn { font-family: inherit; white-space: nowrap; }
+
+/* ========================================================================== */
+/* ใบแจ้งค่าน้ำประปา A5 (js/billing.js) — พิมพ์ผ่านหน้าตัวอย่างของ map-print.js */
+/* ========================================================================== */
+.bill-view-btn { font-family: inherit; width: 100%; margin-top: 0.5rem; padding: 8px; }
+.pay-print-all { font-family: inherit; margin-left: auto; font-size: 0.74rem; }
+.bill-stack { display: flex; flex-direction: column; gap: 24px; align-items: center; }
+.bill-sheet {
+  --bill-navy: #0d3b66; --bill-sky: #00a6d6; --bill-soft: #eef6fb; --bill-line: #d5e3ee;
+  position: relative; width: 148mm; height: 210mm; padding: 6mm 7mm; overflow: hidden;
+  display: flex; flex-direction: column; gap: 2.6mm;
+  background: #fff; color: #1b2733; font-family: "Sarabun", var(--font-body); font-size: 8.6pt; line-height: 1.35;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4); -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.bill-sheet h3 { margin: 0 0 1.2mm; font-size: 8pt; font-weight: 700; color: var(--bill-navy); text-transform: none; letter-spacing: 0.02em; }
+.bill-sheet h3 small { font-weight: 400; color: #5b6b7a; margin-left: 1mm; }
+.bill-sheet p { margin: 0; }
+
+.bill-head {
+  display: flex; align-items: center; gap: 3mm; margin: -6mm -7mm 0; padding: 4.5mm 7mm 4mm;
+  background: linear-gradient(120deg, #0d3b66 0%, #0f5c8f 60%, #0089b8 100%); color: #fff;
+  border-bottom: 1.2mm solid var(--bill-sky);
+}
+.bill-logo { width: 15mm; height: 15mm; border-radius: 50%; background: #fff; padding: 0.7mm; object-fit: contain; flex: none; }
+.bill-org { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.bill-org b { font-size: 12pt; line-height: 1.2; }
+.bill-org span { font-size: 7.6pt; opacity: 0.9; }
+.bill-title { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.bill-title b { font-size: 11pt; line-height: 1.2; }
+.bill-title span { font-size: 7pt; letter-spacing: 0.18em; opacity: 0.8; }
+.bill-title .bill-no { letter-spacing: 0; opacity: 1; margin-top: 1mm; background: rgba(255,255,255,0.16); padding: 0.3mm 2mm; border-radius: 99px; font-variant-numeric: tabular-nums; }
+
+.bill-tiles { position: relative; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 2mm; }
+.bill-tile { background: var(--bill-soft); border-radius: 2.5mm; padding: 2mm 3mm; display: flex; flex-direction: column; }
+.bill-tile span { font-size: 7.2pt; color: #4a5b6b; }
+.bill-tile b { font-size: 11pt; color: var(--bill-navy); }
+.bill-tile.is-total { background: var(--bill-navy); }
+.bill-tile.is-total span { color: #cfe6f5; }
+.bill-tile.is-total b { color: #fff; font-size: 17pt; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.bill-stamp {
+  /* ตราสถานะวางในที่ว่างด้านขวาของช่องยอดเงิน — ไม่บังกำหนดชำระ/รอบบิล */
+  position: absolute; left: 35mm; top: 50%; transform: translateY(-50%) rotate(-8deg); border: 0.6mm solid; border-radius: 2mm;
+  padding: 0.4mm 2mm; font-weight: 700; font-size: 10pt; text-align: center; line-height: 1.1; background: #fff;
+}
+.bill-stamp.is-paid { color: #0e8a4f; }
+.bill-stamp.is-notified { color: #1e40af; font-size: 7.5pt; }
+
+.bill-info { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2mm; }
+.bill-card { border: 0.3mm solid var(--bill-line); border-radius: 2.5mm; padding: 2.2mm 3mm; }
+.bill-name { font-size: 10pt; font-weight: 700; }
+.bill-addr { color: #4a5b6b; font-size: 7.8pt; margin-bottom: 1mm !important; }
+.bill-card dl { display: grid; grid-template-columns: auto 1fr; gap: 0.3mm 2.5mm; margin: 0; font-size: 7.8pt; }
+.bill-card dt { color: #5b6b7a; }
+.bill-card dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bill-reading { display: flex; align-items: center; justify-content: space-between; gap: 2mm; }
+.bill-reading div { display: flex; flex-direction: column; }
+.bill-reading span { font-size: 7.2pt; color: #5b6b7a; }
+.bill-reading b { font-size: 11pt; font-variant-numeric: tabular-nums; }
+.bill-reading i { color: var(--bill-sky); }
+.bill-usage { margin-top: 1.5mm; display: flex; align-items: baseline; gap: 1.5mm; background: var(--bill-soft); border-radius: 2mm; padding: 1mm 2.5mm; }
+.bill-usage b { font-size: 15pt; color: var(--bill-navy); line-height: 1.1; }
+.bill-usage span { font-size: 7.6pt; color: #4a5b6b; }
+
+.bill-table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+.bill-table th { text-align: left; font-weight: 600; color: #4a5b6b; font-size: 7.2pt; border-bottom: 0.4mm solid var(--bill-navy); padding: 0.8mm 1.5mm; }
+.bill-table td { padding: 0.8mm 1.5mm; border-bottom: 0.2mm solid var(--bill-line); font-variant-numeric: tabular-nums; }
+.bill-table .r { text-align: right; }
+.bill-table tfoot td { border: none; background: var(--bill-soft); font-weight: 700; color: var(--bill-navy); font-size: 9.5pt; padding: 1.4mm 1.5mm; }
+
+.bill-bottom { display: grid; grid-template-columns: 1fr 44mm; gap: 3mm; flex: 1; min-height: 0; }
+.bill-chart { border: 0.3mm solid var(--bill-line); border-radius: 2.5mm; padding: 2.2mm 3mm; display: flex; flex-direction: column; }
+.bill-chart-svg { width: 100%; height: auto; flex: 1; min-height: 0; }
+.bill-chart-svg text { font-size: 5px; fill: #5b6b7a; font-family: "Sarabun", sans-serif; }
+.bill-chart-svg text.v { fill: var(--bill-navy); font-weight: 700; font-size: 6px; }
+.bill-chart p { font-size: 7.6pt; color: #4a5b6b; margin-top: 1mm; }
+.bill-chart .up { color: #b91c1c; }
+.bill-pay {
+  position: relative; border: 0.4mm solid var(--bill-navy); border-radius: 2.5mm; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 1.5mm;
+}
+.bill-pay > * { order: 2; }
+.bill-pay > .bill-pay-head { order: 0; }
+.bill-pay-head { align-self: stretch; background: var(--bill-navy); color: #fff; font-weight: 700; font-size: 7.4pt; letter-spacing: 0.1em; padding: 0.8mm; }
+.bill-qr { margin: 1.5mm 0 0.5mm; width: 36mm; height: 36mm; }
+.bill-qr img, .bill-qr canvas { width: 100% !important; height: 100% !important; }
+.bill-pay-amt { font-weight: 700; font-size: 10.5pt; color: var(--bill-navy); }
+.bill-pay-to { font-size: 7pt; color: #4a5b6b; line-height: 1.25; padding: 0 1.5mm; }
+.bill-pay-hint { font-size: 7pt; font-weight: 600; color: var(--bill-sky); margin-top: 0.5mm; }
+/* อยู่ในลำดับปกติใต้หัวกล่อง — ห้ามทับ QR (มุมจับตำแหน่งของ QR โดนบังแล้วแอปธนาคารสแกนไม่ติด) */
+.bill-test-tag {
+  order: 1; margin-top: 1.2mm; white-space: nowrap;
+  background: #fff7ed; color: #9a3412; border: 0.3mm solid #fdba74; border-radius: 99px; font-size: 6.4pt; font-weight: 700; padding: 0 1.8mm;
+}
+.bill-pay.is-office { justify-content: center; gap: 1mm; padding: 3mm; border-style: dashed; color: #4a5b6b; font-size: 7.6pt; }
+.bill-pay.is-office i { font-size: 16pt; color: var(--bill-navy); }
+.bill-pay.is-office b { color: var(--bill-navy); font-size: 9pt; }
+
+.bill-foot { border-top: 0.3mm solid var(--bill-line); padding-top: 1.5mm; font-size: 7.4pt; color: #4a5b6b; display: flex; flex-direction: column; gap: 0.3mm; }
+.bill-foot b { color: #1b2733; }
+.bill-refs { font-variant-numeric: tabular-nums; }
+.bill-note { color: #8a97a3; }
+
+@media print {
+  .bill-stack { display: block; }
+  .bill-sheet { box-shadow: none; height: 209.6mm; break-after: page; }
+  .bill-sheet:last-child { break-after: auto; }
+}
+
+/* ==========================================================================
+   App Shell — ใช้ตอน build เป็นแอปมือถือ (tools/build-app.mjs)
+   body.app-mode-user  = แอปผู้ใช้น้ำ
+   body.app-mode-staff = แอปเจ้าหน้าที่
+   ต่างจากต้นแบบเว็บ: ไม่มีหัวเว็บ/กรอบมือถือจำลอง/แผงคำอธิบายด้านข้าง
+   เนื้อหาเต็มจอ เผื่อรอยบาก + แถบนำทางด้านล่างของเครื่องจริง (safe-area)
+   ========================================================================== */
+body.app-mode-user,
+body.app-mode-staff {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+body.app-mode-user .top-navbar,
+body.app-mode-staff .top-navbar,
+body.app-mode-user .feature-info-sidepanel,
+body.app-mode-staff .feature-info-sidepanel { display: none !important; }
+
+body.app-mode-user .main-wrapper,
+body.app-mode-staff .main-wrapper {
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body.app-mode-user .app-view-section.active,
+body.app-mode-staff .app-view-section.active { height: 100%; }
+
+body.app-mode-user .mobile-view-wrapper,
+body.app-mode-staff .mobile-view-wrapper {
+  height: 100%;
+  gap: 0;
+  margin: 0;
+}
+
+/* flex item มี min-width:auto โดยปริยาย → เนื้อหาที่กว้างดันกรอบเกินจอ 360px
+   (เจอจริง: แถบนำทางล่างขาด 1 ปุ่ม และการ์ดทางขวาถูกตัด) */
+body.app-mode-user .main-wrapper,
+body.app-mode-staff .main-wrapper,
+body.app-mode-user .app-view-section.active,
+body.app-mode-staff .app-view-section.active,
+body.app-mode-user .mobile-view-wrapper,
+body.app-mode-staff .mobile-view-wrapper,
+body.app-mode-user .mobile-content-area,
+body.app-mode-staff .mobile-content-area {
+  min-width: 0;
+}
+
+body.app-mode-user .mobile-device-frame,
+body.app-mode-staff .mobile-device-frame {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.app-mode-user .phone-notch,
+body.app-mode-staff .phone-notch { display: none; }
+
+body.app-mode-user .mobile-content-area,
+body.app-mode-staff .mobile-content-area {
+  margin-top: 0;
+  padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+body.app-mode-user .mobile-bottom-nav,
+body.app-mode-staff .mobile-bottom-nav {
+  height: calc(66px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* หัวการ์ดบนสุด เลื่อนลงมาไม่ชนแถบสถานะ/รอยบากของเครื่อง */
+body.app-mode-user .citizen-header-card {
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+}
+
+body.app-mode-staff .staff-page > div:first-child {
+  padding-top: calc(1.2rem + env(safe-area-inset-top, 0px));
+}
+
+/* ปุ่มตั้งค่าเซิร์ฟเวอร์ (js/config.js) ไม่ให้ทับแถบนำทางล่าง
+   config.js ใส่ bottom:12px แบบ inline จึงต้องใช้ !important */
+body.app-mode-user #tktServerBtn,
+body.app-mode-staff #tktServerBtn {
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* จอเล็ก (360–430 px) — กันเนื้อหาล้นออกด้านข้าง */
+body.app-mode-user .mobile-content-area,
+body.app-mode-staff .mobile-content-area { overflow-x: hidden; }
+
+body.app-mode-user .mobile-bottom-nav .nav-item,
+body.app-mode-staff .mobile-bottom-nav .nav-item {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+body.app-mode-user .quick-action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body.app-mode-user .action-label { font-size: 0.66rem; }
+
+/* ==========================================================================
+   ทะเบียนผู้ใช้น้ำจริง (ข้อมูลจาก PrapaGo) — ใช้ทั้งแอปผู้ใช้น้ำ/เจ้าหน้าที่
+   ========================================================================== */
+.registry-card {
+  background: white;
+  margin: 0.75rem 1rem 1rem 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.registry-title {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--primary-navy);
+  margin-bottom: 0.5rem;
+}
+
+.registry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.6rem;
+  margin: 0;
+}
+
+.registry-grid div {
+  min-width: 0;
+}
+
+.registry-grid dt {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.registry-grid dd {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-main);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.registry-search-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.registry-search-row .form-control { flex: 1 1 auto; min-width: 0; }
+.registry-search-row .layer-btn { flex: 0 0 auto; white-space: nowrap; }
+
+.registry-hint {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+  min-height: 1em;
+}
+
+.registry-hint.is-error { color: #dc2626; }
+
+/* รายการผู้ใช้น้ำ (แอปเจ้าหน้าที่) */
+.member-list {
+  list-style: none;
+  margin: 0.5rem 0 0 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.member-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  margin-bottom: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.member-item:active { background: #e2e8f0; }
+
+.member-item.is-active {
+  border-color: var(--primary-blue, #0284c7);
+  background: #e0f2fe;
+}
+
+.member-item .mi-main { min-width: 0; }
+.member-item .mi-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.member-item .mi-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.member-item .mi-code {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  border-radius: 999px;
+  padding: 2px 8px;
+  flex: 0 0 auto;
+}
+
+.member-selected {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  font-size: 0.74rem;
+  color: #065f46;
+}
+
+.member-selected strong { font-size: 0.8rem; }
+
+
+
+/* ========================================================================== */
+/* ผู้ใช้ที่ล็อกอิน (js/auth.js) — เมนูบนหัวเว็บ กล่องรหัสผ่าน แถบเซสชันหมดอายุ */
+/* ========================================================================== */
+.auth-menu { position: relative; flex: none; margin-left: 0.75rem; }
+.auth-menu-btn {
+  display: flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0.25rem 0.7rem 0.25rem 0.3rem; color: #fff; cursor: pointer;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-full); font: inherit; font-size: 0.8rem;
+}
+.auth-menu-btn:hover { background: rgba(255,255,255,0.18); }
+.auth-menu-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.auth-menu-btn .fa-chevron-down { font-size: 0.65rem; }
+.auth-avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--primary-navy); font-weight: 700; }
+.auth-avatar { overflow: hidden; flex: none; }
+.auth-avatar svg, .auth-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.auth-menu-name { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* หัวเว็บแอปหลักมีเมนู 5 ปุ่ม + สถานะ — จอไม่กว้างพอให้เหลือแค่วงกลมชื่อ */
+@media (max-width: 1500px) { .view-switcher-container ~ .auth-menu .auth-menu-name { display: none; } }
+/* มือถือ: เนื้อหาหัวเว็บล้นจอ — ตรึงเมนูไว้มุมขวาบน ให้ออกจากระบบ/เปลี่ยนรหัสผ่านได้เสมอ และไม่ทำให้หน้ากว้างขึ้น */
+@media (max-width: 760px) { .view-switcher-container ~ .auth-menu { position: absolute; top: 8px; right: 8px; margin: 0; z-index: 2; } }
+.auth-menu-list {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 230px; z-index: 1100; padding: 0.35rem;
+  background: #fff; color: var(--text-main); border: 1px solid var(--border-light); border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+}
+.auth-menu-who { padding: 0.5rem 0.65rem 0.6rem; margin-bottom: 0.25rem; border-bottom: 1px solid var(--border-light); font-size: 0.85rem; }
+.auth-menu-who b, .auth-menu-who span { display: block; overflow-wrap: anywhere; }
+.auth-menu-who span { font-size: 0.74rem; color: var(--text-muted); }
+.auth-menu-list a, .auth-menu-list button {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 40px; padding: 0 0.65rem; border: none; background: none;
+  border-radius: var(--radius-sm); font: inherit; font-size: 0.84rem; color: var(--text-main); text-decoration: none; cursor: pointer; text-align: left;
+}
+.auth-menu-list a:hover, .auth-menu-list button:hover { background: var(--bg-slate); }
+.auth-menu-list i { width: 16px; text-align: center; color: var(--text-muted); }
+
+.auth-dialog { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 1.25rem; border: none; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-family: var(--font-body); color: var(--text-main); }
+.auth-dialog::backdrop { background: rgba(15,23,42,0.55); }
+.auth-dialog h2 { font-size: 1.1rem; color: var(--primary-navy); margin-bottom: 0.75rem; }
+.auth-dialog label { display: block; font-size: 0.82rem; font-weight: 500; margin-bottom: 0.75rem; }
+.auth-dialog input, .auth-dialog select { display: block; width: 100%; min-height: 42px; margin-top: 0.3rem; padding: 0 0.7rem; font: inherit; font-weight: 400; font-size: 0.95rem; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); background: #fff; }
+.auth-dialog-note { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem; line-height: 1.5; }
+.auth-dialog-error { min-height: 1.2em; font-size: 0.82rem; color: #b91c1c; margin-bottom: 0.5rem; }
+.auth-dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.auth-dialog-actions button { min-height: 42px; padding: 0 1rem; font: inherit; font-size: 0.875rem; background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer; }
+.auth-dialog-actions .is-primary { background: var(--primary-navy); border-color: var(--primary-navy); color: #fff; }
+.auth-dialog-actions .is-danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.auth-dialog-actions button:disabled { opacity: 0.6; cursor: default; }
+
+.auth-expired {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 11000; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem;
+  max-width: calc(100vw - 24px); padding: 0.6rem 1rem; background: #7c2d12; color: #fff; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: 0.85rem;
+}
+.auth-expired a { color: #fff; font-weight: 600; }
+.auth-expired button { background: none; border: none; color: #fff; cursor: pointer; padding: 0.25rem; }
+
+/* ซ่อนปุ่มที่บัญชีนี้ใช้ไม่ได้ (เซิร์ฟเวอร์ปฏิเสธอยู่แล้ว ตรงนี้แค่ไม่ให้กดแล้วเจอข้อผิดพลาด) */
+/* ผู้อำนวยการ = ดูอย่างเดียว · ฝ่ายจัดเก็บใช้แอปเจ้าหน้าที่ (รับเงินที่หน้า "จัดเก็บค่าน้ำ") */
+body.role-director #drawToggle,
+body.role-director #areaDraw,
+body.role-director #valveAdd,
+body.role-director .valve-edit-btn,
+body.role-director #payAdminOpen,
+body.role-director .pipe-edit-btn,
+body.role-collector #payAdminOpen { display: none !important; }
+
+/* ========================================================================== */
+/* ล็อกอินในแอปมือถือ (js/auth.js → startApp) */
+/* ========================================================================== */
+.app-login {
+  position: fixed; inset: 0; z-index: 2147482000; overflow-y: auto; display: flex; align-items: center; justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  background: linear-gradient(150deg, #0d3b66 0%, #0f5c8f 62%, #0089b8 100%); font-family: var(--font-body);
+}
+.app-login-card { width: min(380px, 100%); background: #fff; color: var(--text-main); border-radius: 16px; padding: 24px 20px; box-shadow: var(--shadow-lg); }
+.app-login-logo { display: block; width: 72px; height: 72px; object-fit: contain; margin: 0 auto 12px; }
+.app-login-card h1 { font-size: 1.25rem; text-align: center; color: var(--primary-navy); font-weight: 700; }
+.app-login-sub { text-align: center; font-size: 0.85rem; color: var(--text-muted); margin: 4px 0 18px; line-height: 1.5; }
+.app-login-card label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 12px; }
+.app-login-card input {
+  display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400;
+  color: var(--text-main); background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+}
+.app-login-card input:focus { outline: 2px solid var(--primary-blue); outline-offset: 1px; border-color: var(--primary-blue); }
+.app-login-error { min-height: 1.3em; margin-bottom: 8px; font-size: 0.85rem; color: #b91c1c; }
+.app-login-submit { width: 100%; min-height: 48px; border: none; border-radius: 8px; background: var(--primary-navy); color: #fff; font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.app-login-submit:disabled { opacity: 0.65; cursor: default; }
+.app-login-server { margin-top: 14px; font-size: 0.75rem; color: var(--text-muted); text-align: center; overflow-wrap: anywhere; }
+.app-login-server button { border: none; background: none; color: var(--primary-blue); font: inherit; text-decoration: underline; cursor: pointer; padding: 4px; }
+.app-login-insecure { margin-top: 8px; font-size: 0.72rem; color: #9a3412; text-align: center; }
+
+.app-account-pill {
+  position: fixed; left: 10px; top: calc(env(safe-area-inset-top) + 8px); z-index: 2147483000; display: flex; align-items: center; gap: 6px; max-width: 70vw;
+  min-height: 36px; padding: 0 12px; border: none; border-radius: 999px; background: rgba(13,59,102,0.92); color: #fff; font: 600 12px/1 system-ui, 'Prompt', sans-serif;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.28); cursor: pointer;
+}
+.app-account-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ผู้ใช้น้ำล็อกอินแล้ว เห็นแค่ของตัวเอง — ซ่อนช่องค้นหาเลขสมาชิกของคนอื่น */
+body.own-record #citMemberSearchBox { display: none; }
+
+/* แอปมือถือมีเมนูล่างติดขอบจอ — ยกแถบเตือนเซสชันขึ้นไม่ให้บังเมนู */
+body[class*="app-mode-"] .auth-expired { bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+/* ========================================================================== */
+/* สลิปใบแจ้งค่าน้ำสำหรับเครื่องพิมพ์ความร้อนพกพา (js/receipt.js) */
+/* ========================================================================== */
+.rc-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.rc-tools { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; background: #fff; padding: 8px 12px; border-radius: var(--radius-md); }
+.rc-tools .layer-btn { font-family: inherit; min-height: 36px; }
+.rc-img { display: block; background: #fff; max-width: 100%; height: auto; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+.rc-note { max-width: 420px; margin: 0; text-align: center; font-size: 0.72rem; color: #cbd5e1; }
+@media print {
+  .print-hide { display: none !important; }
+  .rc-wrap { display: block; width: auto; }
+  .rc-img { width: var(--rc-w); max-width: none; height: auto; box-shadow: none; image-rendering: crisp-edges; }
+}
+
+/* ===== กล้องอ่านเลขมิเตอร์ (js/meter-cam.js) ===== */
+body.meter-cam-open{overflow:hidden}
+.mcam{position:fixed;inset:0;z-index:10000;background:#000;color:#fff;display:flex;align-items:center;justify-content:center}
+.mcam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.mcam-guide{position:relative;width:var(--w,88%);aspect-ratio:var(--ar,2.2);border:3px solid #38bdf8;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);pointer-events:none}
+.mcam-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;background:linear-gradient(#000a,#0000);font-size:.95rem}
+.mcam-close{width:44px;height:44px;border:0;border-radius:50%;background:#0008;color:#fff;font-size:1.2rem}
+.mcam-status{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);text-align:center;padding:10px 14px;border-radius:12px;background:#000b;font-size:1rem}
+.mcam-status[data-kind="ok"]{background:#047857cc}
+.mcam-status[data-kind="busy"]{background:#0369a1cc}
+.mcam-status[data-kind="warn"]{background:#b45309cc}
+.mcam-shutter{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);left:50%;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#ffffff40}
+.mcam-shutter:active{background:#fff}
+.mcam-shutter:disabled{opacity:.4}
+.meter-photo{display:flex;align-items:center;gap:10px;margin-top:.5rem;padding:8px;border-radius:10px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:.85rem}
+.meter-photo img{width:96px;height:auto;border-radius:6px;flex:none}
+.meter-photo[data-kind="warn"]{background:#fffbeb;border-color:#fcd34d}
+input[readonly].is-locked{background:#f1f5f9;color:#334155;font-weight:700;cursor:not-allowed}
+
+/* พิมพ์หลายหน้าในโหมดแอป: body ถูกล็อกเป็น fixed ความสูงเท่าจอ จะพิมพ์ได้หน้าเดียว — ปลดล็อกเฉพาะตอนพิมพ์ */
+@media print{body.print-open{position:static !important;height:auto !important;overflow:visible !important}}
+
+/* กล้องอ่านมิเตอร์แบบอยู่ในกรอบของการ์ด (js/meter-cam.js โหมด box) */
+.ocr-camera-box .mcam-inline{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.ocr-camera-box.is-live .camera-preview-sim{display:none}
+.ocr-camera-box .ocr-scanner-frame{z-index:1}
+.ocr-status{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;text-align:center;padding:6px 10px;border-radius:8px;background:#000b;color:#fff;font-size:.8rem}
+.ocr-status[data-kind="ok"]{background:#047857cc}.ocr-status[data-kind="busy"]{background:#0369a1cc}.ocr-status[data-kind="warn"]{background:#b45309cc}
+.meter-cam-live{display:flex;gap:8px;margin-top:8px}.meter-cam-live .btn-success{flex:1}
+
+/* แถบสถานะซิงก์ของแอปเจ้าหน้าที่ */
+.sync-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:.78rem;background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
+.sync-bar .sync-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#10b981}
+.sync-bar .sync-text{flex:1;min-width:0}
+.sync-bar .sync-now{flex:none;border:1px solid currentColor;background:#fff;color:inherit;border-radius:999px;padding:2px 10px;font:inherit;cursor:pointer}
+.sync-bar[data-state="pending"]{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}.sync-bar[data-state="pending"] .sync-dot{background:#3b82f6}
+.sync-bar[data-state="offline"]{background:#fffbeb;color:#92400e;border-color:#fde68a}.sync-bar[data-state="offline"] .sync-dot{background:#f59e0b}
+.sync-bar[data-state="error"]{background:#fef2f2;color:#991b1b;border-color:#fecaca}.sync-bar[data-state="error"] .sync-dot{background:#ef4444}
+.sync-bar[data-state="syncing"] .sync-dot{animation:syncPulse 1s infinite}
+.sync-bar[data-state="synced"] .sync-now,.sync-bar[data-state="offline"] .sync-now{display:none}
+@keyframes syncPulse{50%{opacity:.25}}
+
+/* สวิตช์ 3 มิติ (เปิด = สีตามตัวแปร --on เช่นแดง) — ใช้กับ "บันทึกพิกัดมิเตอร์" และคำอธิบายสัญลักษณ์แผนที่ */
+.tgl3d{--on:#dc2626;--w:66px;--h:34px;position:relative;flex:none;width:var(--w);height:var(--h);padding:0;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(#bfc5cd,#e9ecf0);box-shadow:inset 0 3px 7px rgba(0,0,0,.38),inset 0 -1px 0 rgba(255,255,255,.7),0 1px 0 #fff;
+  transition:background .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.tgl3d .tgl3d-knob{position:absolute;top:50%;left:4px;width:calc(var(--h) - 8px);height:calc(var(--h) - 8px);margin-top:calc((var(--h) - 8px) / -2);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,#eceff3 45%,#b8bec7 100%);box-shadow:0 3px 6px rgba(0,0,0,.45),0 1px 1px rgba(0,0,0,.3),inset 0 -2px 3px rgba(0,0,0,.18);
+  transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+.tgl3d[aria-checked="true"]{background:linear-gradient(color-mix(in srgb,var(--on) 72%,#000),var(--on));box-shadow:inset 0 3px 7px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 0 #fff}
+.tgl3d[aria-checked="true"] .tgl3d-knob{transform:translateX(calc(var(--w) - var(--h)))}
+.tgl3d:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.tgl3d:active .tgl3d-knob{box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 -1px 2px rgba(0,0,0,.2)}
+.tgl3d--sm{--w:42px;--h:22px}
+.tgl3d--sm .tgl3d-knob{left:3px;width:calc(var(--h) - 6px);height:calc(var(--h) - 6px);margin-top:calc((var(--h) - 6px) / -2)}
+.tgl3d--sm[aria-checked="true"] .tgl3d-knob{transform:translateX(calc(var(--w) - var(--h)))}
+.geo-row{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:.9rem 0 .6rem;padding:.6rem .7rem;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.geo-label{min-width:0;display:flex;flex-direction:column;gap:2px}
+.geo-label strong{font-size:.9rem;color:var(--primary-navy)}
+.lg-switches li.lg-sw{display:grid;grid-template-columns:28px 1fr auto auto;align-items:center;gap:.5rem;padding:2px 0}
+.lg-switches li.lg-total{grid-template-columns:28px 1fr auto auto}
+.lg-switches li.lg-sw.is-unused>span:nth-child(2),.lg-switches li.lg-sw.is-unused>b{opacity:.5}
+.meter-geo-dot{cursor:pointer}
+
+/* ปุ่มเปิด GPS + รายชื่อ "ใกล้ฉัน" (แยกสีเขียวจากรายชื่อปกติ) */
+.gps-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 .6rem;padding:.6rem .8rem;border:1.5px solid #10b981;border-radius:12px;background:#ecfdf5;color:#047857;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.gps-btn.is-on{background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 2px 8px rgba(16,185,129,.45)}
+.gps-btn.is-on i{animation:syncPulse 1.4s infinite}
+.member-item.is-near{background:#ecfdf5;border-left:4px solid #10b981}
+.member-item.is-near.is-active{background:#d1fae5}
+.mi-dist{flex:none;margin-right:6px;padding:2px 9px;border-radius:999px;background:#10b981;color:#fff;font-size:.72rem;font-weight:700;white-space:nowrap}
+.mi-sep{list-style:none;margin:4px 0;padding:6px 10px;border-radius:8px;background:#d1fae5;color:#047857;font-size:.74rem;font-weight:700}
+.mi-sep.is-rest{background:#e2e8f0;color:#475569}
+
+/* ===== เลเยอร์โรงผลิต 5 โรง (js/plants.js) ===== */
+.plant-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid var(--border-light)}
+.plant-btn{--c:#0d3b66;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1.5px solid var(--c);border-radius:999px;background:#fff;color:#1f2937;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.plant-btn .plant-dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.plant-btn .plant-count{min-width:1.4em;padding:0 5px;border-radius:999px;background:#eef2f7;color:#475569;font-size:.68rem;text-align:center}
+.plant-btn.is-on{background:var(--c);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--c) 45%,transparent)}
+.plant-btn.is-on .plant-dot{background:#fff}
+.plant-btn.is-on .plant-count{background:#ffffff30;color:#fff}
+.plant-color-seg{margin-left:auto;display:inline-flex;align-items:center;gap:0;border:1px solid var(--border-light);border-radius:8px;overflow:hidden;font-size:.74rem}
+.plant-color-seg .plant-seg-label{padding:4px 8px;color:var(--text-muted);background:#f8fafc}
+.plant-color-seg button{border:0;border-left:1px solid var(--border-light);background:#fff;color:#1f2937;padding:4px 10px;font:inherit;font-size:.74rem;cursor:pointer}
+.plant-color-seg button[aria-checked="true"]{background:var(--primary-navy);color:#fff}
+.plant-tag{display:inline-block;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);border:1px solid var(--c);font-size:.68rem;font-weight:700;vertical-align:middle}
+.plant-summary{background:#f0f9ff;border:1px solid #bae6fd;border-radius:var(--radius-md);padding:.85rem;margin-bottom:.5rem}
+.plant-summary h4{font-size:.9rem;color:#0369a1;margin:0 0 .5rem}
+.plant-sum-list{display:flex;flex-direction:column;gap:.35rem}
+.plant-sum-row{--c:#0ea5e9;display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:0;border-left:4px solid var(--c);border-radius:6px;padding:6px 10px;font:inherit;font-size:.78rem;cursor:pointer}
+.plant-sum-row .plant-dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.plant-sum-row span:last-child{color:var(--text-muted);font-size:.72rem}
+.sv-plant{width:100%;padding:8px 10px;border:1px solid var(--border-light);border-radius:var(--radius-sm);font:inherit;background:#fff}
+.print-legend-sub{font-weight:600;color:#0d3b66;font-size:.9em;margin:2px 0}
+
+/* แจ้งเตือนในแถบวาดเส้นท่อ (js/pipe-draw.js) — แทน alert() ที่ทำให้หลุดจากโหมดเต็มจอ */
+.draw-warn { flex-basis: 100%; margin-top: 6px; padding: 7px 12px; border-radius: 8px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; font-weight: 600; }
+.draw-warn[hidden] { display: none; }
+.draw-invalid { outline: 3px solid #f59e0b !important; outline-offset: 1px; animation: draw-shake 0.35s; }
+@keyframes draw-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .draw-invalid { animation: none; } }
+
+
+/* ===== แถบปุ่มแอปบนหัวเว็บ (js/appbar.js): ปัดซ้าย-ขวาบนจอสัมผัส · ลากจัดลำดับ ===== */
+.view-switcher-container.appbar {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.view-switcher-container.appbar::-webkit-scrollbar { display: none; }
+.appbar .view-btn { flex: none; white-space: nowrap; text-decoration: none; -webkit-user-drag: none; position: relative; }
+.appbar .view-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.appbar.can-left { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px); mask-image: linear-gradient(90deg, transparent 0, #000 22px); }
+.appbar.can-right { -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 22px); mask-image: linear-gradient(270deg, transparent 0, #000 22px); }
+.appbar.can-left.can-right { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+.appbar.is-dragging { cursor: grabbing; touch-action: none; }
+.appbar .view-btn.dragging { transform: scale(1.08); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); background: rgba(255, 255, 255, 0.28); z-index: 3; cursor: grabbing; transition: none; }
+.appbar .view-btn.active.dragging { background: #00b4d8; }
+/* ปุ่มแอปเยอะจนแถวเดียวไม่พอ (appbar.js ใส่คลาส wrapall อัตโนมัติ): ขึ้นบรรทัดใหม่เต็มความกว้าง แล้วให้ปุ่มขึ้นหลายแถว — เห็นทุกปุ่ม ไม่ต้องปัด */
+.top-navbar:has(.appbar.wrapall) { flex-wrap: wrap; row-gap: 0.55rem; }
+.view-switcher-container.appbar.wrapall { order: 5; flex: 1 1 100%; max-width: 100%; overflow: visible; flex-wrap: wrap; justify-content: center; border-radius: 1.6rem; row-gap: 0.25rem; touch-action: auto; -webkit-mask-image: none; mask-image: none; }
+/* จอแคบ/แท็บเล็ต (ปุ่มยังไม่เยอะจนต้องขึ้นหลายแถว): แถบลงมาเป็นแถวเต็มความกว้างของตัวเอง ปัดซ้าย-ขวาได้ */
+@media (max-width: 1100px) {
+  .top-navbar:has(.appbar) { flex-wrap: wrap; row-gap: 0.55rem; }
+  .view-switcher-container.appbar { order: 5; flex: 1 1 100%; max-width: 100%; }
+}
+@media (max-width: 760px) { .view-switcher-container.appbar { max-width: calc(100vw - 2rem); } .top-navbar:has(.appbar) .brand-container { padding-right: 3rem; } }
+
+/* ========================================================================== */
+/* ธีมมืดของแอปเจ้าหน้าที่ (js/theme.js ตั้ง html[data-theme="dark"]) — เฉพาะ body.app-mode-staff
+   เปลี่ยนค่าตัวแปรสีก่อน แล้วไล่ทับส่วนที่กำหนดสีขาวตายตัว (รวม inline style)               */
+/* ========================================================================== */
+/* เฉพาะหน้าที่มีสีธีมมืดจริง — ถ้าสั่งทั้งเว็บ ช่องกรอกบนแดชบอร์ด (พื้นสว่าง) จะกลายเป็นเทาดำอ่านไม่ออกในเครื่องที่ตั้งโหมดมืด */
+html[data-theme="dark"]:has(body.app-mode-staff), html[data-theme="dark"] .app-login { color-scheme: dark; }
+html[data-theme="dark"] body.app-mode-staff {
+  --bg-slate: #0b1220; --bg-card: #152033; --text-main: #e6edf7; --text-muted: #9aa9bf; --border-light: #2b3b55;
+  --primary-navy: #4f9be0; --primary-blue: #3b9bd8;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.5); --shadow-md: 0 4px 12px rgba(0,0,0,.5); --shadow-lg: 0 12px 28px rgba(0,0,0,.6);
+  background: #0b1220; color: var(--text-main);
+}
+html[data-theme="dark"] body.app-mode-staff :is(.mobile-device-frame, .mobile-content-area) { background: #0b1220; color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff .mobile-bottom-nav { background: #101a2c; border-top-color: #2b3b55; }
+html[data-theme="dark"] body.app-mode-staff .nav-item { color: #8fa1ba; }
+html[data-theme="dark"] body.app-mode-staff .nav-item.active { color: #6db3f2; }
+html[data-theme="dark"] body.app-mode-staff :is(.registry-card, .survey-card, .modal-card, .qr-code-box, #staffMemberSection, [style*="background:white"]) { background: #152033 !important; color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff [style*="background:#f8fafc"] { background: #0f1828 !important; border-color: #3a4d6b !important; }
+html[data-theme="dark"] body.app-mode-staff :is(input, select, textarea, .form-control, .survey-fromto input, .survey-points input, .survey-points select) { background: #0f1828; color: var(--text-main); border-color: #33465f; }
+html[data-theme="dark"] body.app-mode-staff :is(input, textarea)::placeholder { color: #6f819a; }
+html[data-theme="dark"] body.app-mode-staff input[readonly].is-locked { background: #1b2740; color: #cbd5e1; }
+html[data-theme="dark"] body.app-mode-staff .member-item { background: #101a2c; }
+html[data-theme="dark"] body.app-mode-staff .member-item:active { background: #1d2c47; }
+html[data-theme="dark"] body.app-mode-staff .member-item.is-active { background: #13324f; border-color: #3b9bd8; }
+html[data-theme="dark"] body.app-mode-staff .member-item .mi-code { background: #12354f; color: #7cc4f5; }
+html[data-theme="dark"] body.app-mode-staff .member-item.is-near { background: #0f2a22; }
+html[data-theme="dark"] body.app-mode-staff .member-item.is-near.is-active { background: #14392c; }
+html[data-theme="dark"] body.app-mode-staff .mi-sep { background: #12372b; color: #6ee7b7; }
+html[data-theme="dark"] body.app-mode-staff .mi-sep.is-rest { background: #1d2c47; color: #aebbd0; }
+html[data-theme="dark"] body.app-mode-staff .member-selected { background: #0f2a22; border-color: #1f6a52; color: #6ee7b7; }
+html[data-theme="dark"] body.app-mode-staff .gps-btn { background: #0f2a22; color: #6ee7b7; border-color: #1f8a68; }
+html[data-theme="dark"] body.app-mode-staff .gps-btn.is-on { color: #fff; }
+html[data-theme="dark"] body.app-mode-staff .geo-row { background: #0f1828; border-color: #2b3b55; }
+html[data-theme="dark"] body.app-mode-staff .meter-photo { background: #0f2a22; border-color: #1f6a52; color: #d1fae5; }
+html[data-theme="dark"] body.app-mode-staff .meter-photo[data-kind="warn"] { background: #33260c; border-color: #8a6414; color: #fde68a; }
+html[data-theme="dark"] body.app-mode-staff .sync-bar { background: #0f2a22; color: #6ee7b7; border-color: #1f6a52; }
+html[data-theme="dark"] body.app-mode-staff .sync-bar .sync-now { background: transparent; }
+html[data-theme="dark"] body.app-mode-staff .sync-bar[data-state="pending"] { background: #10264a; color: #93c5fd; border-color: #24467f; }
+html[data-theme="dark"] body.app-mode-staff .sync-bar[data-state="offline"] { background: #33260c; color: #fcd34d; border-color: #6b4d10; }
+html[data-theme="dark"] body.app-mode-staff .sync-bar[data-state="error"] { background: #3a1517; color: #fca5a5; border-color: #7f2a2f; }
+html[data-theme="dark"] body.app-mode-staff .pipe-type-chip { background: #101a2c; color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff .pipe-type-chip[aria-checked="true"] { background: #13324f; }
+html[data-theme="dark"] body.app-mode-staff .survey-mark:disabled { background: #2b3b55; color: #7d8ea6; }
+html[data-theme="dark"] body.app-mode-staff .survey-locate { background: #152033; color: #6db3f2; }
+html[data-theme="dark"] body.app-mode-staff .layer-btn { background: #101a2c; color: var(--text-main); border-color: #33465f; }
+html[data-theme="dark"] body.app-mode-staff .layer-btn.active { background: var(--primary-navy); color: #fff; }
+html[data-theme="dark"] body.app-mode-staff .plant-bar { background: #101a2c; }
+html[data-theme="dark"] body.app-mode-staff .plant-btn { background: #101a2c; color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff .plant-btn.is-on { background: var(--c); color: #fff; }
+html[data-theme="dark"] body.app-mode-staff .plant-btn .plant-count { background: #1d2c47; color: #aebbd0; }
+html[data-theme="dark"] body.app-mode-staff .plant-color-seg .plant-seg-label { background: #101a2c; }
+html[data-theme="dark"] body.app-mode-staff .plant-color-seg button { background: #101a2c; color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff .plant-color-seg button[aria-checked="true"] { background: var(--primary-navy); color: #fff; }
+html[data-theme="dark"] body.app-mode-staff .offline-badge-pill { background: #1d2c47; color: #cbd5e1; }
+html[data-theme="dark"] body.app-mode-staff :is(.auth-dialog, .auth-menu-panel) { background: #152033; color: var(--text-main); border-color: #2b3b55; }
+html[data-theme="dark"] body.app-mode-staff .auth-dialog-actions button { background: #101a2c; color: var(--text-main); border-color: #33465f; }
+html[data-theme="dark"] body.app-mode-staff .auth-dialog-actions .is-primary { background: var(--primary-navy); color: #fff; border-color: var(--primary-navy); }
+html[data-theme="dark"] .app-login { background: linear-gradient(150deg, #050a14 0%, #0a1a2e 62%, #0b3a52 100%); }
+html[data-theme="dark"] .app-login-card { background: #152033; color: var(--text-main); }
+html[data-theme="dark"] .app-login-card h1 { color: #7cc4f5; }
+html[data-theme="dark"] .app-login-card input { background: #0f1828; color: var(--text-main); border-color: #33465f; }
+html[data-theme="dark"] .app-login-card :is(.app-login-sub, .app-login-server) { color: #9aa9bf; }
+html[data-theme="dark"] .app-login-submit { background: #2f7fc9; }
+html[data-theme="dark"] .app-login-error { color: #fca5a5; }
+
+/* ตัวเลือกธีม (การ์ดใต้แบนเนอร์ของหน้างานประจำวัน) */
+.theme-card { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.75rem 1rem 0; padding: 0.55rem 0.8rem; background: var(--bg-card); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.theme-card-label { font-size: 0.82rem; font-weight: 700; color: var(--primary-navy); display: inline-flex; align-items: center; gap: 0.4rem; }
+.theme-seg { display: inline-flex; border: 1px solid var(--border-light); border-radius: 999px; overflow: hidden; }
+.theme-seg button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.76rem; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; }
+.theme-seg button + button { border-left: 1px solid var(--border-light); }
+.theme-seg button[aria-checked="true"] { background: var(--primary-navy); color: #fff; font-weight: 700; }
+html[data-theme="dark"] body.app-mode-staff .theme-card { background: #152033; }
+
+/* ---- เว็บแอปเจ้าหน้าที่: ปุ่มบัญชี + หน้าต่างบัญชี/ติดตั้งแอป (js/app.js → initStaffAccount) ---- */
+.staff-acct-btn { border: 0; background: rgba(255,255,255,0.12); color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 1.35rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.staff-acct-btn:hover, .staff-acct-btn:focus-visible { background: rgba(255,255,255,0.24); outline: none; }
+.staff-acct-ov { position: fixed; inset: 0; z-index: 10030; background: rgba(15,23,42,0.55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; font-family: var(--font-body); }
+.staff-acct-box { background: var(--bg-card); color: var(--text-main); width: min(440px, 100%); border-radius: 18px; padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-lg); }
+.staff-acct-box h3 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.staff-acct-sub { margin: 0 0 4px; color: var(--text-muted); font-size: 0.85rem; }
+.staff-acct-tip { background: var(--bg-slate); border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--text-muted); }
+.staff-acct-tip b { color: var(--text-main); }
+.staff-acct-act { font: inherit; display: flex; gap: 8px; align-items: center; justify-content: center; padding: 12px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-main); cursor: pointer; text-decoration: none; font-size: 0.95rem; }
+.staff-acct-act.pri { background: var(--primary-navy); border-color: var(--primary-navy); color: #fff; }
+.staff-acct-act.danger { color: #b91c1c; border-color: #fecaca; }
+
+/* ---- ปักหมุดพิกัดมิเตอร์บนแผนที่แดชบอร์ด (js/app.js → startGeoPick) ---- */
+.geo-pick-bar { margin: 0 12px 8px; padding: 10px 12px; border-radius: 12px; background: #fff7ed; border: 1px solid #fdba74; color: #7c2d12; display: flex; flex-direction: column; gap: 6px; font-family: inherit; }
+.geo-pick-who { font-size: 0.92rem; }
+.geo-pick-who small { display: block; color: #9a3412; margin-top: 2px; }
+.geo-pick-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.geo-pick-hint { flex: 1 1 260px; min-width: 0; font-size: 0.85rem; }
+.geo-pick-input { flex: 1 1 200px; min-width: 0; font-family: inherit; font-size: 0.9rem; padding: 7px 10px; border: 1px solid #fdba74; border-radius: 8px; background: #fff; color: #0f172a; }
+.geo-pick-bar .layer-btn { font-family: inherit; }
+.geo-pick-bar .layer-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.geo-pick-pin { color: #ea580c; font-size: 34px; text-align: center; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); cursor: grab; }
+.reg-pop-btn.alt { background: #ea580c; margin-top: 4px; }
+.reg-info.pick { background: #fff7ed; color: #9a3412; }
+
+/* ==========================================================================
+   แดชบอร์ดแผนที่ประหยัดพื้นที่จอ (ผู้ใช้สั่ง 2026-11-25: "แถบปุ่มด้านบนกินพื้นที่จอไปเยอะ ทั้งมือถือและ PC")
+   ไม่ได้ตัดปุ่ม/ฟังก์ชันใด — แค่จัดเป็นแถวเดียว, ข้อความปุ่ม (.lbl) ซ่อนบนจอแคบเหลือไอคอน (มี title/aria-label),
+   ปุ่มโรงผลิตเลื่อนซ้าย-ขวาแถวเดียว, แผนที่สูงเกือบเต็มจอ, หัวเว็บบนมือถือไม่ติดค้างด้านบน
+   ========================================================================== */
+.map-title-short { display: none; }
+.map-header-toolbar { flex-wrap: nowrap; gap: 0.5rem; padding: 0.5rem 0.75rem; }
+.map-title { flex: 1 1 auto; min-width: 0; }
+.map-title h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-layer-controls { flex: 0 0 auto; flex-wrap: nowrap; }
+.map-layer-controls .layer-btn { white-space: nowrap; }
+/* ปุ่มโรงผลิต: แถวเดียว ปัด/เลื่อนซ้าย-ขวา (เดิมตัดบรรทัดเป็น 2–3 แถว) */
+.plant-bar { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 6px 12px; }
+.plant-bar::-webkit-scrollbar { display: none; }
+.plant-bar > * { flex: none; white-space: nowrap; }
+/* ช่องค้นหา + ปุ่มพิมพ์รายชื่ออยู่แถวเดียวกัน (registry.js ตั้ง flex-wrap: wrap ไว้ — เลือกตัวที่เจาะจงกว่า) */
+.map-card-wrapper .reg-msearch { flex-wrap: nowrap; padding: 6px 12px; }
+.map-card-wrapper .reg-msearch .layer-btn { flex: none; white-space: nowrap; }
+/* แผนที่สูงเกือบเต็มหน้าต่าง (เดิมกล่องสูงตายตัว 580px → แผนที่เหลือ ~350px บน PC และ ~160px บนมือถือ) */
+.map-card-wrapper { height: clamp(580px, calc(100vh - 120px), 960px); }
+.admin-sidebar-list { max-height: clamp(580px, calc(100vh - 120px), 960px); }
+/* การ์ดตัวเลขด้านบนบางลง */
+.kpi-card { padding: 0.7rem 1rem; }
+.kpi-icon { width: 32px; height: 32px; }
+.kpi-value { font-size: 1.4rem; margin: 0.15rem 0 0.05rem; }
+/* จอกลาง: ปุ่มบนแถบเครื่องมือแผนที่เหลือไอคอน */
+@media (max-width: 1200px) {
+  .map-layer-controls .lbl { display: none; }
+  .map-layer-controls .layer-btn { padding: 5px 9px; }
+}
+/* จอมือถือ */
+@media (max-width: 760px) {
+  .top-navbar { position: static; padding: 0.5rem 0.75rem; }   /* เดิม sticky สูง ~240px ค้างบนจอตลอด */
+  .top-navbar .brand-titles p, .top-navbar .system-status-indicator { display: none; }
+  .top-navbar .brand-logo-badge { width: 36px; height: 36px; }
+  .top-navbar .brand-titles h1 { font-size: 1rem; }
+  .map-title-long { display: none; }
+  .map-title-short { display: inline; }
+  .map-title h3 { font-size: 0.9rem; }
+  .map-card-wrapper .lbl { display: none; }
+  .map-card-wrapper .reg-msearch .layer-btn { padding: 7px 10px; }
+  .map-card-wrapper .reg-msearch input { font-size: 16px; }   /* ≥16px: iPhone ไม่ซูมหน้าเองตอนแตะช่องค้นหา */
+  .map-card-wrapper:not(.is-fullscreen) { height: calc(100vh - 12px); height: calc(100dvh - 12px); }
+  .kpi-card { padding: 0.55rem 0.75rem; }
+  .kpi-title { font-size: 0.75rem; }
+  .kpi-value { font-size: 1.15rem; }
+  .kpi-footer { font-size: 0.7rem; }
+  .kpi-icon { width: 28px; height: 28px; font-size: 0.8rem; }
+}
+.map-title .pipe-sync { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+.plant-bar { gap: 5px; }
+.plant-bar .plant-btn { padding: 4px 9px; }
+.plant-bar.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.plant-bar.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.plant-bar.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+/* มือถือ: เมนูบัญชีลอยมุมขวาบน (absolute) — เว้นที่ให้ ไม่ให้ปุ่มหน้าแรก/สโตร์ขึ้นมาอยู่ใต้เมนู เมื่อหัวเว็บแคบลงจนอยู่แถวเดียวกัน */
+@media (max-width: 760px) { .top-navbar:has(.view-switcher-container ~ .auth-menu) .tkt-sitelinks { margin-right: 4.75rem; } }
+
+/* การ์ดปริมาณน้ำ + หน้าต่างมิเตอร์โรงผลิต (js/water-balance.js) */
+.wb-period { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; font-size: 0.75rem; color: var(--text-muted); }
+.wb-period select { font: inherit; padding: 2px 4px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: #fff; color: var(--text-main); }
+.wb-btn { align-self: flex-start; margin-top: 0.35rem; font-family: inherit; }
+.wb-row { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; gap: 0.4rem; align-items: end; padding: 0.5rem 0; border-bottom: 1px solid var(--border-light); }
+.wb-row label { display: flex; flex-direction: column; font-size: 0.72rem; color: var(--text-muted); min-width: 0; }
+.wb-row input { font: inherit; font-size: 0.9rem; width: 100%; min-width: 0; padding: 5px 7px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: #fff; color: var(--text-main); }
+.wb-row input[readonly] { background: #f1f5f9; }
+.wb-row .layer-btn { padding: 6px 9px; }
+.wb-error { color: var(--danger-crimson); font-size: 0.8rem; min-height: 1.2em; margin: 0.4rem 0; }
+#wbHint { margin: 0 0 0.25rem; }
+#wbAdd { margin-top: 0.5rem; font-family: inherit; }
+@media (max-width: 760px) {
+  .wb-row { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+  .wb-row label:first-child { grid-column: 1 / -1; }
+  #kpiWaterLoss { margin-bottom: 0.15rem; }
+  .kpi-card:has(> #kpiWaterLoss) { grid-column: 1 / -1; }
+}
+
+/* ขอบเขตหมู่บ้านบนแผนที่ (js/village-areas.js) */
+.vlabel { display: inline-block; background: rgba(255,255,255,.92); border: 2px solid; border-radius: 4px; padding: 1px 6px; color: #0f172a; font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; }
+.vlabel small { font-weight: 500; }
+.lowzoom .vlabel { display: none; }
+.drawpt i { display: block; width: 14px; height: 14px; margin: 2px; border-radius: 50%; background: #fff; border: 3px solid #b45309; cursor: grab; }
+.drawpt.mid i { width: 10px; height: 10px; margin: 4px; border-width: 2px; opacity: .75; cursor: copy; }
+#areaBar select { min-width: 14rem; }
+
+/* วาล์วน้ำบนแผนที่ (js/valves.js) */
+.valve-icon { background: none; border: 0; }
+.valve-icon span { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.55); box-sizing: border-box; }
+.valve-icon svg { width: 14px; height: 14px; }
+.valve-icon.is-editing span { outline: 3px solid #f59e0b; cursor: grab; }
+#valveHint.is-bad { color: #b91c1c; font-weight: 600; }
+/* ปุ่มบนแถบแผนที่เยอะขึ้น: ใช้ชื่อการ์ดแบบสั้นเสมอ (ชื่อเต็มอยู่ใน tooltip) ไม่ให้ถูกตัดเหลือ "GIS ..." */
+.map-card-wrapper .map-title-long { display: none; }
+.map-card-wrapper .map-title-short { display: inline; }
+
+/* ===== หัวเว็บบนจอกว้างบางลง ~50% (ผู้ใช้สั่ง 2026-12-10): ลดระยะ/ขนาดโลโก้/ปุ่ม ไม่ตัดปุ่มใด ===== */
+@media (min-width: 761px) {
+  .top-navbar { padding: 0.3rem 1rem; }
+  .top-navbar:has(.appbar.wrapall), .top-navbar:has(.appbar) { row-gap: 0.2rem; }
+  .top-navbar .brand-logo-badge { width: 34px; height: 34px; border-width: 1px; }
+  .top-navbar .brand-titles h1 { font-size: 0.98rem; line-height: 1.15; }
+  .top-navbar .brand-titles p { font-size: 0.66rem; line-height: 1.1; }
+  .top-navbar .system-status-indicator { font-size: 0.7rem; padding: 0.15rem 0.6rem; }
+  .top-navbar .view-switcher-container { padding: 2px; }
+  .top-navbar .view-btn { padding: 0.22rem 0.8rem; font-size: 0.78rem; }
+  .top-navbar .tkt-sitelinks a, .top-navbar .tkt-sitelinks button { padding-top: 0.15rem; padding-bottom: 0.15rem; font-size: 0.75rem; }
+  .view-switcher-container.appbar.wrapall { row-gap: 0.1rem; border-radius: 1.2rem; }
+}
+
+/* ธีม HydroPulse: โลโก้ใหม่เป็นวงกลมพื้นเข้มอยู่แล้ว — ไม่ต้องมีพื้นขาว/ขอบรอบ */
+.brand-logo-badge { background: transparent; padding: 0; }

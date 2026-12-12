@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoPaw — เทศบาลตำบลท่าคันโท</title>
+<meta name="theme-color" content="#0D3B66">
+<meta name="description" content="EcoPaw by เทศบาลตำบลท่าคันโท — ระบบทะเบียนสัตว์และงานควบคุมโรค: แอป APK, เว็บแอป, แดชบอร์ด PC">
+<link rel="icon" href="images/tkt_logo.png" type="image/png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<style>
+.portal { max-width: 980px; margin: 0 auto; padding: 28px 18px 40px; }
+.portal h1 { font-size: 26px; color: var(--navy); }
+.portal .lead { color: var(--muted); margin: 4px 0 20px; border-bottom: 2px solid var(--navy); padding-bottom: 10px; }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.part { background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--navy); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.part .k { font-size: 13px; font-weight: 700; color: var(--gold); letter-spacing: .5px; }
+.part h2 { font-size: 20px; color: var(--navy); }
+.part p { font-size: 15px; color: var(--muted); flex: 1; }
+.part ul { font-size: 15px; padding-left: 18px; color: var(--ink); }
+.part .btn { margin-top: 6px; }
+.foot { margin-top: 24px; font-size: 13px; color: var(--muted); text-align: center; }
+@media (max-width: 800px) { .parts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="gov"><div class="in">
+  <a class="brand" href="./"><img src="images/tkt_logo.png" alt="ตราเทศบาลตำบลท่าคันโท"><span class="bt"><b>EcoPaw</b><small>by เทศบาลตำบลท่าคันโท</small></span></a>
+  <div class="unit">งานควบคุมโรค<br>กองสาธารณสุขและสิ่งแวดล้อม</div>
+</div></header>
+<main class="portal">
+  <h1>ระบบทะเบียนสัตว์และงานควบคุมโรคสัตว์</h1>
+  <p class="lead">เลือกส่วนที่ต้องการใช้งาน — ทั้ง 3 ส่วนใช้ข้อมูลชุดเดียวกันผ่านเซิร์ฟเวอร์ของเทศบาล (ต้นแบบนี้ใช้ข้อมูลสมมติ)</p>
+  <div class="parts">
+    <section class="part"><span class="k">ส่วนที่ 1</span><h2>แอป APK (Android)</h2>
+      <p>สำหรับเจ้าหน้าที่ลงพื้นที่ ติดตั้งในมือถือ ใช้ได้แม้ไม่มีสัญญาณ</p>
+      <ul><li>บันทึกวัคซีนรายตัว</li><li>เก็บพิกัดคอกด้วย GPS อัตโนมัติ</li><li>ส่งข้อมูลเองเมื่อมีสัญญาณ</li></ul>
+      <a class="btn" href="download/EcoPaw.apk" id="apk">ดาวน์โหลด APK</a></section>
+    <section class="part"><span class="k">ส่วนที่ 2</span><h2>เว็บแอป</h2>
+      <p>หน้าจอเดียวกับแอป APK เปิดผ่านเบราว์เซอร์มือถือได้ทันทีโดยไม่ต้องติดตั้ง (เพิ่มลงหน้าจอโฮมได้)</p>
+      <ul><li>ใช้ GPS ได้เมื่อเปิดผ่าน HTTPS</li><li>เหมาะกับ iPhone / เครื่องที่ติดตั้ง APK ไม่ได้</li></ul>
+      <a class="btn" href="app/">เปิดเว็บแอป</a></section>
+    <section class="part"><span class="k">ส่วนที่ 3</span><h2>แดชบอร์ด PC</h2>
+      <p>สำหรับหัวหน้างานและสำนักงาน ดูภาพรวม ติดตามงาน และจัดการพิกัดคอก</p>
+      <ul><li>ความครอบคลุมรายหมู่บ้าน + แผนที่</li><li>ปักหมุด/ย้ายพิกัดคอกจากหน้าคอม</li><li>พิมพ์รายงาน · ส่งออก CSV</li></ul>
+      <a class="btn" href="dashboard/">เปิดแดชบอร์ด</a></section>
+  </div>
+  <p class="foot">ระบบแผนที่และการบันทึกพิกัดใช้แนวเดียวกับระบบประปาอัจฉริยะ เทศบาลตำบลท่าคันโท</p>
+</main>
+</body>
+</html>

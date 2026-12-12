@@ -1,0 +1,11 @@
+# ไฟล์ที่รันใน Linux container ต้องเป็น LF เสมอ แม้ checkout บน Windows
+*.sh    text eol=lf
+*.sql   text eol=lf
+*.toml  text eol=lf
+*.conf  text eol=lf
+*.yml   text eol=lf
+Dockerfile text eol=lf
+
+# deploy key: never convert line endings (OpenSSH rejects a CRLF private key)
+deploy/tkt_deploy_key -text
+release/*.apk binary

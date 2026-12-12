@@ -1,0 +1,8 @@
+{
+  "registration": {
+    "enabled": true,
+    "role": "user",
+    "perIpPerHour": 10,
+    "globalPerHour": 100
+  }
+}

@@ -1,0 +1,417 @@
+/* HydroPulse — ธีม "Industrial 3D" (ใช้ร่วมทุกหน้า โหลดหลัง styles.css / collect.css)
+ *
+ * หลักการ: พื้นผิวโลหะสีเทาอ่อน · ปุ่มนูนมีขอบล่างหนา · ช่องกรอกเป็นร่องจม · สีส้ม (--t3-signal) ใช้กับปุ่มหลักและสิ่งที่ต้องดูเท่านั้น
+ * ชั้นความลอย: 0 ร่อง (ช่องกรอก/แทร็ก) · 1 การ์ดย่อย · 2 แผง · 3 กรอบโลหะ + น็อต (KPI/ปุ่มหลัก)
+ * ชิ้นส่วนใหม่ใช้คลาส .t3-*; ส่วนที่เป็นของเดิม (.col-*, .top-navbar, .view-btn …) ถูกทับสไตล์ในไฟล์นี้ ไม่ต้องแก้ HTML
+ * ปุ่ม/ตัวเลือก/สถานะต้องไม่พึ่งแค่สี (มีข้อความหรือไอคอนกำกับเสมอ) · ตัวหนังสือบนพื้นสว่างเข้มกว่า 4.5:1
+ */
+:root {
+  --t3-graphite: #1c1f23; --t3-steel: #6b7078; --t3-signal: #f26b1d; --t3-ember: #ff9a4d; --t3-silver: #cdd1d6; --t3-paper: #f7f8f9;
+  --t3-ink: #1c1f23; --t3-muted: #4b5259; --t3-line: #dce0e4; --t3-warn-ink: #8a3307; --t3-ok: #1f9d55;
+  --t3-panel: linear-gradient(180deg, #f8f9fa, #eceef1);
+  --t3-metal: linear-gradient(180deg, #fdfdfd, #c4c9cf);
+  --t3-key-dark: linear-gradient(180deg, #43474e, #17191c);
+  --t3-key-silver: linear-gradient(180deg, #f6f7f8, #c6cacf);
+  --t3-key-signal: linear-gradient(180deg, #f57a2e, #d2490a);
+  --t3-shadow-1: 0 4px 10px rgba(24, 28, 34, .10), inset 0 1px 0 #fff;
+  --t3-shadow-2: inset 0 1px 0 #fff, 0 18px 40px rgba(24, 28, 34, .10), 0 2px 6px rgba(24, 28, 34, .08);
+  --t3-shadow-3: inset 0 1px 0 #fff, inset 0 -1px 0 #9ea4ab, 0 12px 26px rgba(24, 28, 34, .20), 0 2px 4px rgba(24, 28, 34, .14);
+  --t3-well: inset 0 2px 6px rgba(20, 24, 30, .16), inset 0 -1px 0 #fff;
+  --t3-bevel-dark: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .45);
+  --t3-bevel-silver: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0, 0, 0, .12);
+  --t3-bevel-signal: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(0, 0, 0, .2), 0 12px 26px rgba(242, 107, 29, .40);
+  --t3-focus: 0 0 0 3px #fff, 0 0 0 6px #f26b1d;
+}
+
+/* ---------- ชิ้นส่วนใหม่ (ใช้ในหน้าใหม่/แอป) ---------- */
+.t3-panel { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 22px; box-shadow: var(--t3-shadow-2); }
+.t3-bezel { position: relative; background: var(--t3-metal); padding: 5px; border-radius: 20px; box-shadow: var(--t3-shadow-3); }
+.t3-bezel > * { border-radius: 15px; }
+.t3-bezel::before, .t3-bezel::after { content: ""; position: absolute; top: 8px; width: 8px; height: 8px; border-radius: 50%; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff, #a2a8af 55%, #5f656c); box-shadow: 0 1px 1px rgba(0, 0, 0, .35); }
+.t3-bezel::before { left: 10px; } .t3-bezel::after { right: 10px; }
+.t3-well { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); }
+.t3-led { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--t3-ok); box-shadow: 0 0 8px var(--t3-ok); }
+.t3-led.warn { background: var(--t3-signal); box-shadow: 0 0 8px var(--t3-signal); }
+.t3-led.off { background: #9aa0a7; box-shadow: none; }
+.t3-key { font: inherit; font-weight: 600; border: 0; cursor: pointer; border-radius: 14px; min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--t3-key-silver); color: #24282d; box-shadow: var(--t3-bevel-silver), 0 6px 12px rgba(24, 28, 34, .14); text-decoration: none; transition: transform .08s, box-shadow .08s; }
+.t3-key.dark { background: var(--t3-key-dark); color: #fff; box-shadow: var(--t3-bevel-dark), 0 6px 12px rgba(24, 28, 34, .2); }
+.t3-key.signal { background: var(--t3-key-signal); color: #fff; box-shadow: var(--t3-bevel-signal); }
+.t3-key:hover { filter: brightness(1.04); }
+.t3-key:active { transform: translateY(2px); box-shadow: inset 0 4px 10px rgba(0, 0, 0, .35); }
+.t3-key:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.t3-key:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.t3-dial { --p: 85; width: 96px; height: 96px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: repeating-conic-gradient(var(--t3-signal) 0 14deg, #f1f2f4 14deg 30deg); box-shadow: 0 10px 20px rgba(24, 28, 34, .22), inset 0 2px 0 rgba(255, 255, 255, .6); }
+.t3-dial > span { width: 70%; height: 70%; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--t3-key-silver); box-shadow: inset 0 2px 0 #fff, 0 4px 10px rgba(0, 0, 0, .25); color: #1c1f23; }
+
+/* ---------- พื้นหลังหน้า ---------- */
+html:has(body.collect-page) { background: #e3e6ea; }
+body.collect-page { background: radial-gradient(1200px 600px at 20% 0%, #f7f8fa, #e3e6ea) no-repeat; min-height: 100vh; color: var(--t3-ink); }
+
+/* ---------- แถบบน (ใช้ร่วมทุกหน้าที่มี .top-navbar) ---------- */
+.top-navbar {
+  background: var(--t3-key-dark); border-bottom: 3px solid #0b0c0e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 0 -2px #c4c9cf, 0 14px 26px rgba(24, 28, 34, .25);
+}
+.brand-logo-badge { border: 2px solid #c4c9cf; box-shadow: 0 0 14px rgba(242, 107, 29, .55), inset 0 2px 0 #fff; }
+.brand-titles h1 { font-weight: 800; }
+.brand-titles p { color: #b9bec4; }
+.view-switcher-container { background: #0f1113; border: 0; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6); padding: 5px; gap: 2px; }
+.view-btn { color: #d5d9de; min-height: 44px; padding: 0 1.15rem; font-weight: 600; transition: background .15s, color .15s; }
+.view-btn:hover { background: rgba(255, 255, 255, .1); }
+.view-btn.active { background: var(--t3-key-signal); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 14px rgba(242, 107, 29, .45); }
+.appbar .view-btn:focus-visible { outline: 2px solid #ff9a4d; outline-offset: 1px; }
+.auth-menu-btn { background: var(--t3-key-silver); color: #24282d; border: 0; box-shadow: var(--t3-bevel-silver), 0 4px 10px rgba(0, 0, 0, .3); }
+.auth-menu-btn:hover { background: var(--t3-key-silver); filter: brightness(1.05); }
+.auth-menu-btn:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.auth-avatar { background: var(--t3-key-dark); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+
+/* ---------- ระบบจัดเก็บ (collect.html) ---------- */
+:root { --col-ink: var(--t3-ink); --col-muted: var(--t3-muted); --col-line: #dce0e4; --col-bg: #eceef1; --col-card: #f8f9fa; --col-pri: #d2490a; --col-good: #167a42; --col-warn: #8a3307; --col-bad: #b42318; }
+.col-layout { padding: 22px 16px 40px; }
+
+.col-tabs { gap: 10px; margin-bottom: 20px; }
+.col-tabs button { border: 0; background: var(--t3-key-silver); color: #24282d; min-height: 50px; padding: 0 20px; border-radius: 15px; font-weight: 600; font-size: 1rem;
+  box-shadow: var(--t3-bevel-silver), 0 6px 12px rgba(24, 28, 34, .14); transition: transform .08s; }
+.col-tabs button:hover { filter: brightness(1.04); }
+.col-tabs button:active { transform: translateY(2px); }
+.col-tabs button:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.col-tabs button[aria-selected="true"] { background: var(--t3-key-signal); color: #fff; border: 0; box-shadow: var(--t3-bevel-signal); }
+
+.col-msg { background: #fff6ef; color: var(--t3-warn-ink); border: 1px solid #f3c9ac; border-radius: 14px; box-shadow: var(--t3-shadow-1); }
+.col-msg.bad { background: #fdecea; color: #8c1c13; border-color: #f4b9b3; }
+
+.col-card { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 22px; padding: 20px 22px; margin-bottom: 20px; box-shadow: var(--t3-shadow-2); }
+.col-card h3 { font-size: 1.15rem; font-weight: 700; }
+.col-card h3 > i { color: var(--t3-signal); }
+.col-card h3 small, .col-hint, .col-note, .col-updated { color: var(--t3-muted); }
+.col-grid2 { gap: 20px; }
+
+.col-toolbar select, .col-toolbar input[type=date], .col-toolbar input[type=search], .col-input {
+  background: #fff; border: 1px solid #cfd3d8; border-radius: 13px; box-shadow: var(--t3-well); min-height: 46px; padding: 0 14px; color: var(--t3-ink);
+}
+.col-toolbar select { padding-right: 10px; font-weight: 600; }
+.col-input, .col-toolbar input, .col-toolbar select, .col-form input, .col-form select, .col-form textarea { font: inherit; }
+.col-toolbar input:focus, .col-toolbar select:focus, .col-input:focus, .col-form input:focus, .col-form select:focus, .col-form textarea:focus { outline: none; border-color: var(--t3-signal); box-shadow: var(--t3-well), 0 0 0 3px rgba(242, 107, 29, .35); }
+#orgForm textarea.col-input { padding: 12px 14px; }
+.col-form input:not([type=checkbox]):not([type=radio]), .col-form select, .col-form textarea { background: #fff; border: 1px solid #cfd3d8; border-radius: 13px; box-shadow: var(--t3-well); min-height: 46px; padding: 0 14px; color: var(--t3-ink); box-sizing: border-box; }
+.col-form textarea { padding: 12px 14px; }
+.col-form label { color: var(--t3-muted); font-weight: 600; }
+input[type=checkbox], input[type=radio] { accent-color: var(--t3-signal); width: 18px; height: 18px; }
+
+.col-btn { border: 0; background: var(--t3-key-silver); color: #24282d; min-height: 46px; padding: 0 20px; border-radius: 14px; font-weight: 600;
+  box-shadow: var(--t3-bevel-silver), 0 6px 12px rgba(24, 28, 34, .14); transition: transform .08s; }
+.col-btn:hover { filter: brightness(1.04); }
+.col-btn:active { transform: translateY(2px); box-shadow: inset 0 4px 10px rgba(0, 0, 0, .35); }
+.col-btn:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.col-btn.primary { background: var(--t3-key-signal); color: #fff; border: 0; box-shadow: var(--t3-bevel-signal); }
+.col-btn.armed { background: var(--t3-key-dark); color: #ffb98a; border: 0; box-shadow: var(--t3-bevel-dark), 0 0 0 3px var(--t3-signal); }
+.col-btn:disabled { opacity: .5; box-shadow: none; }
+.col-link { color: #a33a07; font-weight: 600; }
+.col-link:focus-visible { outline: none; box-shadow: var(--t3-focus); border-radius: 6px; }
+
+/* KPI = กรอบโลหะ + จอมืด */
+.col-kpis { gap: 18px; margin-bottom: 20px; }
+.col-kpi { background: var(--t3-metal); border: 0; border-radius: 22px; padding: 5px; box-shadow: var(--t3-shadow-3); display: block; }
+.col-kpi > * { position: relative; }
+.col-kpi::before { content: ""; position: absolute; inset: 5px; border-radius: 17px; background: var(--t3-key-dark); box-shadow: inset 0 4px 14px rgba(0, 0, 0, .5), var(--t3-bevel-dark); }
+.col-kpi { display: grid; gap: 2px; padding: 19px 22px; }
+.col-kpi span { color: #b9bec4; font-weight: 600; }
+.col-kpi b { color: #fff; font-size: 1.7rem; letter-spacing: -.01em; }
+.col-kpi small { color: #b9bec4; }
+.col-kpi i { color: var(--t3-ember); opacity: .9; }
+.col-kpi.good b { color: #7be0a3; }
+.col-kpi.warn b { color: var(--t3-ember); }
+
+.col-meter { background: #fff; box-shadow: var(--t3-well); border: 1px solid #cfd3d8; height: 24px; }
+.col-meter span { background: linear-gradient(90deg, #f57a2e, #ff9a4d); box-shadow: 0 0 10px rgba(242, 107, 29, .5); inset: 3px auto 3px 3px; border-radius: 999px; }
+.col-meter b { color: var(--t3-ink); font-weight: 700; line-height: 22px; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+.col-kpi .col-meter { height: 28px; }
+.col-kpi .col-meter b { line-height: 26px; }
+
+.col-mini div { background: #fff; box-shadow: var(--t3-well); border: 1px solid #cfd3d8; border-radius: 14px; padding: 12px; }
+.col-mini span { color: var(--t3-muted); }
+.col-mini .warn b { color: var(--t3-warn-ink); }
+.col-bars { height: 150px; gap: 6px; padding: 8px 8px 0; background: #fff; border-radius: 14px; box-shadow: var(--t3-well); border: 1px solid #cfd3d8; box-sizing: content-box; }
+.col-bar span { background: linear-gradient(180deg, #ff9a4d, #d2490a); border-radius: 6px 6px 0 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
+.col-bar small { color: var(--t3-muted); }
+.col-row, .col-rows .col-row { border-bottom: 1px solid #dce0e4; }
+.col-row small { color: var(--t3-muted); }
+
+.col-table-wrap { border-radius: 16px; background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); }
+.col-table th { background: linear-gradient(180deg, #f6f7f8, #e3e6ea); color: #4b5259; border-bottom: 1px solid #cfd3d8; }
+.col-table td { border-bottom: 1px solid #e3e6ea; }
+.col-table tbody tr:hover td { background: #fff6ef; }
+.col-table tr.off td { color: #7a8087; }
+.col-table tfoot td, .rp-table tfoot td, .rp-table tr.rp-total td { background: linear-gradient(180deg, #f6f7f8, #e3e6ea); }
+
+.col-badge { background: var(--t3-key-silver); color: #24282d; box-shadow: var(--t3-bevel-silver); border: 1px solid #c2c7cd; font-weight: 600; padding: 3px 10px; }
+.col-badge.good { background: #e3f5ea; color: #0f6a37; border-color: #b6e0c6; box-shadow: inset 0 1px 0 #fff; }
+.col-badge.warn { background: #ffe9da; color: var(--t3-warn-ink); border-color: #f3c9ac; box-shadow: inset 0 1px 0 #fff; }
+.col-badge.bad { background: #fdecea; color: #8c1c13; border-color: #f4b9b3; box-shadow: inset 0 1px 0 #fff; }
+
+.col-results button { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 14px; box-shadow: var(--t3-shadow-1); padding: 10px 14px; }
+.col-results button:hover { border-color: var(--t3-signal); }
+.col-results button:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.col-results button.on { background: #fff6ef; border-color: var(--t3-signal); box-shadow: inset 0 0 0 1px var(--t3-signal), var(--t3-shadow-1); }
+.col-remit-sum { background: var(--t3-key-dark); color: #fff; box-shadow: inset 0 4px 14px rgba(0, 0, 0, .5), var(--t3-bevel-dark); border-radius: 16px; padding: 14px 18px; }
+.col-remit-sum .grand { color: var(--t3-ember); }
+
+.rp-card { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 16px; box-shadow: var(--t3-shadow-1); }
+.rp-card i { color: var(--t3-signal); }
+.rp-card small { color: var(--t3-muted); }
+.rp-card:hover { border-color: var(--t3-signal); }
+.rp-card:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.rp-card.on { background: #fff6ef; border-color: var(--t3-signal); box-shadow: inset 0 0 0 1px var(--t3-signal); }
+.rp-cols { border: 1px dashed #b3b8be; border-radius: 12px; }
+.rp-cols summary { color: #a33a07; }
+.rp-group h4 { color: var(--t3-muted); }
+.org-logo-prev { background: #fff; box-shadow: var(--t3-well); border: 1px solid #cfd3d8; }
+
+/* ---------- แอปมือถือ (แอปเจ้าหน้าที่ body.app-mode-staff · แอปผู้ใช้น้ำ body.app-mode-user ใช้ชุดเดียวกัน) ----------
+   ธีมมืดเดิมของแอปเจ้าหน้าที่ (html[data-theme="dark"]) ยังทำงาน: พื้นผิวสว่างด้านล่างจึงครอบด้วย :not([data-theme="dark"]) */
+html:not([data-theme="dark"]) body:is(.app-mode-staff, .app-mode-user) { background: #e3e6ea; }
+html:not([data-theme="dark"]) body:is(.app-mode-staff, .app-mode-user) :is(.mobile-device-frame, .mobile-content-area) { background: radial-gradient(500px 400px at 30% 0%, #f7f8fa, #e2e5e9) no-repeat #e2e5e9; }
+html:not([data-theme="dark"]) body:is(.app-mode-staff, .app-mode-user) :is(.mobile-content-area) [style*="background:white"],
+html:not([data-theme="dark"]) body:is(.app-mode-staff, .app-mode-user) :is(.registry-card, .survey-card, .theme-card, .modal-card) {
+  background: var(--t3-panel) !important; border: 1px solid var(--t3-line); border-radius: 22px !important; box-shadow: var(--t3-shadow-2) !important;
+}
+html:not([data-theme="dark"]) body:is(.app-mode-staff, .app-mode-user) [style*="background:#f8fafc"] { background: #fff !important; box-shadow: var(--t3-well); border-radius: 16px !important; }
+
+/* หัวการ์ดเจ้าหน้าที่ / หัวหน้าสำรวจท่อ = แผงโลหะเข้ม */
+body.app-mode-staff .staff-page > div:first-child, body.app-mode-staff .survey-header {
+  background: var(--t3-key-dark) !important; color: #fff; box-shadow: var(--t3-bevel-dark), 0 10px 22px rgba(24, 28, 34, .28);
+  border-bottom-left-radius: 28px !important; border-bottom-right-radius: 28px !important;
+}
+body.app-mode-staff .staff-page > div:first-child p, body.app-mode-staff .survey-header p { color: #b9bec4 !important; }
+.offline-badge-pill { background: var(--t3-key-signal); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); font-weight: 700; padding: 3px 11px; }
+
+/* แถบสถานะซิงก์ = จอ LED */
+.sync-bar { background: var(--t3-key-dark) !important; color: #e8eaed !important; border-bottom: 1px solid #0b0c0e; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .4); }
+.sync-bar .sync-dot { background: #3ddc84 !important; box-shadow: 0 0 10px #3ddc84; }
+.sync-bar[data-state="pending"] .sync-dot, .sync-bar[data-state="syncing"] .sync-dot { background: #ff9a4d !important; box-shadow: 0 0 10px #ff9a4d; }
+.sync-bar[data-state="offline"] .sync-dot { background: #ffc24d !important; box-shadow: 0 0 10px #ffc24d; }
+.sync-bar[data-state="error"] .sync-dot { background: #ff6b5b !important; box-shadow: 0 0 10px #ff6b5b; }
+.sync-bar .sync-now { background: var(--t3-key-silver); color: #24282d; border: 0; min-height: 30px; padding: 0 14px; font-weight: 700; box-shadow: var(--t3-bevel-silver); }
+
+/* ปุ่ม */
+.btn-primary, .btn-success, .survey-mark {
+  border: 0; min-height: 52px; border-radius: 16px; font-weight: 700; color: #fff; transition: transform .08s;
+  background: var(--t3-key-signal); box-shadow: var(--t3-bevel-signal);
+}
+.btn-success { background: var(--t3-key-dark); box-shadow: var(--t3-bevel-dark), 0 8px 16px rgba(24, 28, 34, .25); }
+.btn-primary:hover, .btn-success:hover { transform: none; filter: brightness(1.05); }
+.btn-primary:active, .btn-success:active, .survey-mark:active { transform: translateY(2px); }
+.btn-primary:focus-visible, .btn-success:focus-visible, .survey-mark:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.survey-mark:disabled { background: linear-gradient(180deg, #e6e8eb, #bfc4ca); color: #4b5259; box-shadow: var(--t3-bevel-silver); }
+.survey-mark.is-poor { background: var(--t3-key-dark); box-shadow: var(--t3-bevel-dark), 0 0 0 3px var(--t3-signal); }
+.layer-btn { background: var(--t3-key-silver); color: #24282d; border: 0; min-height: 40px; padding: 0 14px; border-radius: 12px; font-weight: 600; box-shadow: var(--t3-bevel-silver), 0 4px 8px rgba(24, 28, 34, .12); }
+.layer-btn.active { background: var(--t3-key-dark); color: #fff; box-shadow: var(--t3-bevel-dark); }
+.layer-btn:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+.survey-locate { background: var(--t3-key-silver); color: #24282d; box-shadow: var(--t3-bevel-silver), 0 4px 10px rgba(0, 0, 0, .3); }
+
+/* ช่องกรอก = ร่องจม */
+.form-control, .survey-fromto input, .survey-points input, .survey-points select {
+  background: #fff; border: 1px solid #cfd3d8; border-radius: 14px; box-shadow: var(--t3-well); min-height: 48px; font-size: 1rem; color: var(--t3-ink);
+}
+.form-control:focus, .survey-fromto input:focus, .survey-points input:focus { border-color: var(--t3-signal); box-shadow: var(--t3-well), 0 0 0 3px rgba(242, 107, 29, .35); }
+.form-control.is-locked, input[readonly].is-locked { background: #e9ebee; color: #3a4047; box-shadow: inset 0 2px 5px rgba(20, 24, 30, .12); }
+.form-group label { font-weight: 700; }
+#staffInputReading { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.registry-hint { color: var(--t3-muted); }
+
+/* ธีมแอป สว่าง/มืด/ตามระบบ */
+.theme-card { background: var(--t3-panel); border: 1px solid var(--t3-line); box-shadow: var(--t3-shadow-1); border-radius: 18px; }
+.theme-card-label { color: var(--t3-ink); }
+.theme-seg { background: #0f1113; border: 0; padding: 4px; gap: 2px; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6); overflow: visible; }
+.theme-seg button { color: #d5d9de; border-radius: 999px; min-height: 36px; }
+.theme-seg button + button { border-left: 0; }
+.theme-seg button[aria-checked="true"] { background: var(--t3-key-signal); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+
+/* ปุ่ม GPS · รายชื่อผู้ใช้น้ำ */
+.gps-btn { border: 0; border-radius: 16px; min-height: 52px; background: var(--t3-key-silver); color: #24282d; box-shadow: var(--t3-bevel-silver), 0 6px 12px rgba(24, 28, 34, .14); font-weight: 700; }
+.gps-btn.is-on { background: var(--t3-key-dark); color: #fff; box-shadow: var(--t3-bevel-dark), 0 0 0 3px var(--t3-signal); }
+.gps-btn.is-on i { color: var(--t3-ember); }
+.member-list { padding: 2px; }
+.member-item { background: linear-gradient(180deg, #fbfbfc, #eceef1); border: 1px solid var(--t3-line); border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; box-shadow: var(--t3-shadow-1); }
+.member-item:active { background: #e3e6ea; transform: translateY(1px); }
+.member-item.is-active { background: #fff6ef; border-color: var(--t3-signal); box-shadow: inset 0 0 0 1px var(--t3-signal), var(--t3-shadow-1); }
+.member-item .mi-name { font-size: .9rem; font-weight: 700; }
+.member-item .mi-sub { font-size: .76rem; color: var(--t3-muted); }
+.member-item .mi-code { background: var(--t3-key-dark); color: #fff; font-size: .72rem; box-shadow: var(--t3-bevel-dark); padding: 3px 10px; }
+.member-item.is-near { background: linear-gradient(180deg, #fbfbfc, #eceef1); border-left: 6px solid var(--t3-ok); }
+.member-item.is-near.is-active { background: #fff6ef; }
+.mi-dist { background: var(--t3-key-signal); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.mi-sep { background: var(--t3-key-dark); color: #fff; border-radius: 12px; box-shadow: var(--t3-bevel-dark); }
+.mi-sep.is-rest { background: var(--t3-key-silver); color: #3a4047; box-shadow: var(--t3-bevel-silver); }
+.member-selected { background: #fff6ef; border: 1px solid #f3c9ac; color: var(--t3-warn-ink); border-radius: 14px; box-shadow: inset 0 1px 0 #fff; }
+
+/* สวิตช์บันทึกพิกัด + แผง */
+.geo-row { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); border-radius: 16px; }
+.geo-label strong { color: var(--t3-ink); }
+.tgl3d { background: linear-gradient(180deg, #43474e, #17191c); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .6), 0 1px 0 #fff; }
+.tgl3d .tgl3d-knob { background: var(--t3-key-silver); box-shadow: 0 3px 8px rgba(0, 0, 0, .45), inset 0 1px 0 #fff; }
+.tgl3d[aria-checked="true"] { background: linear-gradient(180deg, #d2490a, #f57a2e); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .35), 0 0 12px rgba(242, 107, 29, .5); }
+.tgl3d:focus-visible { outline: none; box-shadow: var(--t3-focus); }
+
+/* แถบเมนูล่าง = โลหะเข้ม ปุ่มที่เปิดอยู่เป็นสีส้ม */
+.mobile-bottom-nav { background: var(--t3-key-dark) !important; border-top: 3px solid #c4c9cf !important; box-shadow: 0 -8px 20px rgba(24, 28, 34, .22), inset 0 1px 0 rgba(255, 255, 255, .15); }
+.mobile-bottom-nav .nav-item { color: #d5d9de; border-radius: 16px; margin: 6px 2px; min-height: 48px; font-weight: 600; }
+.mobile-bottom-nav .nav-item.active { color: #fff; background: var(--t3-key-signal); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 16px rgba(242, 107, 29, .45); }
+html[data-theme="dark"] body:is(.app-mode-staff, .app-mode-user) .mobile-bottom-nav { background: var(--t3-key-dark) !important; border-top-color: #43474e !important; }
+html[data-theme="dark"] body:is(.app-mode-staff, .app-mode-user) .nav-item { color: #d5d9de; }
+html[data-theme="dark"] body:is(.app-mode-staff, .app-mode-user) .nav-item.active { color: #fff; }
+
+#btnSaveMeterReading { background: var(--t3-key-signal) !important; box-shadow: var(--t3-bevel-signal) !important; }
+#btnSyncOfflineQueue { background: var(--t3-key-dark) !important; box-shadow: var(--t3-bevel-dark), 0 8px 16px rgba(24, 28, 34, .25) !important; }
+.form-control::placeholder, .registry-search-row input::placeholder { font-weight: 400; font-size: 1rem; color: #7a8087; letter-spacing: 0; }
+.mobile-bottom-nav { padding-left: 6px; padding-right: 6px; box-sizing: border-box; }
+
+/* ชนิดท่อ (สำรวจท่อ) */
+.pipe-type-chip { background: var(--t3-key-silver); border: 0; border-radius: 12px; min-height: 44px; box-shadow: var(--t3-bevel-silver); color: #24282d; }
+.pipe-type-chip[aria-checked="true"] { background: var(--t3-key-dark); color: #fff; box-shadow: var(--t3-bevel-dark), 0 0 0 2px var(--t3-signal); }
+.survey-lines li, .survey-points .sv-seg { border-color: #dce0e4; }
+.gps-pill { background: #0f1113; color: #d5d9de; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6); }
+.gps-pill[data-state="good"] { color: #7be0a3; } .gps-pill[data-state="fair"] { color: #ffc24d; } .gps-pill[data-state="poor"], .gps-pill[data-state="error"] { color: #ff9a8f; }
+.meter-photo { background: #fff6ef; border-color: #f3c9ac; color: var(--t3-warn-ink); border-radius: 14px; }
+.badge-success { background: #e3f5ea; color: #0f6a37; } .badge-warning { background: #ffe9da; color: var(--t3-warn-ink); } .badge-danger { background: #fdecea; color: #8c1c13; }
+
+/* ธีมมืดของแอปเจ้าหน้าที่: ปรับชิ้นส่วนที่ธีม 3D ตั้งสีสว่างไว้ให้อ่านออก */
+html[data-theme="dark"] body.app-mode-staff .theme-card { background: #152033; border-color: #2b3b55; }
+html[data-theme="dark"] body.app-mode-staff .theme-card-label { color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff .member-item { border-color: #2b3b55; box-shadow: none; }
+html[data-theme="dark"] body.app-mode-staff .member-item.is-active { border-color: var(--t3-signal); box-shadow: inset 0 0 0 1px var(--t3-signal); }
+html[data-theme="dark"] body.app-mode-staff .geo-row { background: #0f1828; }
+html[data-theme="dark"] body.app-mode-staff .geo-label strong { color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff [style*="background:#f1f5f9"] { background: #0f1828 !important; color: var(--text-main); }
+html[data-theme="dark"] body.app-mode-staff .gps-btn { background: #0f2a22; color: #6ee7b7; box-shadow: none; }
+html[data-theme="dark"] body.app-mode-staff .offline-badge-pill { background: #12354f; color: #7cc4f5; box-shadow: none; }
+html[data-theme="dark"] body.app-mode-staff .form-control { background: #0f1828; color: var(--text-main); border-color: #2b3b55; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .5); }
+
+/* ================= แดชบอร์ด / GIS (มุมมองผู้ดูแล) + หน้าต่างป๊อปอัป ================= */
+html body:not(.app-mode-staff):not(.app-mode-user):not(.collect-page) { background: radial-gradient(1100px 500px at 50% -120px, #fff, transparent 70%), #e3e6ea; }
+html .kpi-card { position: relative; background: linear-gradient(180deg, #2b2f35, #17191c); border: 0; border-radius: 18px; color: #fff;
+  box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 14px 26px rgba(24,28,34,.22), inset 0 1px 0 rgba(255,255,255,.14); margin: 6px; }
+html .kpi-card::before, html .kpi-card::after { content: ""; position: absolute; top: 9px; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #8d939a 55%, #4b5056); }
+html .kpi-card::before { left: 9px; } html .kpi-card::after { right: 9px; }
+html .kpi-card .kpi-title { color: #b9c0c8; }
+html .kpi-card .kpi-value { color: #ffb27a; text-shadow: 0 0 12px rgba(242,107,29,.55); font-variant-numeric: tabular-nums; }
+html .kpi-card .kpi-icon { background: linear-gradient(180deg, #43474e, #25282c) !important; color: #ffd0ad !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 0 rgba(0,0,0,.4); }
+html .kpi-card .trend-up { color: #7be0a3; } html .kpi-card .trend-down { color: #ff9a8f; }
+html .kpi-card .kpi-footer { color: #b9c0c8; }
+html .kpi-card .kpi-footer.trend-up { color: #7be0a3; } html .kpi-card .kpi-footer.trend-down { color: #ff9a8f; }
+
+html .map-card-wrapper, html .admin-sidebar-list { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 22px; box-shadow: var(--t3-shadow-2); }
+html .map-header-toolbar { background: var(--t3-metal); border-bottom: 1px solid #a9aeb5; box-shadow: inset 0 1px 0 #fff; }
+html .map-header-toolbar h3 { color: var(--t3-ink); }
+html .draw-bar { background: var(--t3-panel); border-bottom: 1px solid var(--t3-line); }
+html .plant-bar { background: var(--t3-panel); }
+html .plant-btn { background: var(--t3-key-silver); border: 0; color: #24282d; box-shadow: var(--t3-bevel-silver), 0 3px 6px rgba(24,28,34,.14); }
+html .plant-btn.is-on { background: var(--t3-key-dark); color: #fff; box-shadow: var(--t3-bevel-dark), 0 3px 6px rgba(24,28,34,.2); }
+html .plant-btn.is-on .plant-count { background: rgba(255,255,255,.18); }
+html .plant-color-seg { border-color: #cfd3d8; box-shadow: var(--t3-well); background: #fff; }
+html .plant-color-seg button[aria-checked="true"] { background: var(--t3-key-signal); color: #fff; }
+html .plant-summary { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); }
+html .plant-summary h4 { color: var(--t3-ink); }
+html .plant-sum-row { background: #f3f4f6; }
+html .sv-plant { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); }
+
+html .map-legend { background: rgba(247,248,249,.96); border: 1px solid #b9bec5; border-radius: 14px; box-shadow: var(--t3-shadow-1); }
+html .leaflet-bar { border: 0; border-radius: 12px; box-shadow: 0 4px 10px rgba(24,28,34,.25); overflow: hidden; }
+html .leaflet-bar a { background: var(--t3-key-silver); color: #24282d; border-bottom: 1px solid #aeb3ba; }
+html .leaflet-bar a:hover { background: var(--t3-key-signal); color: #fff; }
+html .leaflet-control-layers { border: 0; border-radius: 14px; background: rgba(247,248,249,.96); box-shadow: var(--t3-shadow-1); }
+
+html .modal-backdrop { background: rgba(20,23,27,.72); }
+html .modal-card { background: var(--t3-panel); border-radius: 22px; box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 28px 60px rgba(0,0,0,.45); }
+html .modal-header { background: linear-gradient(180deg, #43474e, #17191c); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -3px 0 rgba(0,0,0,.4); }
+html .modal-card input:not([type=checkbox]):not([type=radio]), html .modal-card select, html .modal-card textarea { background: #fff; border: 1px solid #cfd3d8; border-radius: 12px; box-shadow: var(--t3-well); }
+html .pay-modes label { background: #fff; border-color: #cfd3d8; box-shadow: var(--t3-well); }
+html .qr-code-box { background: #fff; border: 1px solid #cfd3d8; box-shadow: var(--t3-well); border-radius: 14px; }
+html body:not(.app-mode-staff):not(.app-mode-user) .admin-actions .btn-primary { background: var(--t3-key-signal); color: #fff; border: 0; border-radius: 14px; box-shadow: var(--t3-bevel-signal); font-weight: 700; }
+
+/* ---------- แอปผู้ใช้น้ำ (body.app-mode-user) : หน้าหลัก ---------- */
+html body.app-mode-user .citizen-header-card { background: linear-gradient(180deg, #43474e, #17191c); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -4px 0 rgba(0,0,0,.45), 0 10px 24px rgba(24,28,34,.3); }
+html body.app-mode-user .user-avatar-circle { background: var(--t3-key-silver); color: #1c1f23; box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.15), 0 0 0 3px rgba(255,255,255,.18); }
+html body.app-mode-user .user-welcome-text p { color: #ffb27a; }
+html body.app-mode-user .household-id-badge { background: #0e1012; color: #ffd0ad; box-shadow: inset 0 2px 4px rgba(0,0,0,.6); border: 1px solid #3a3e44; }
+html body.app-mode-user .current-bill-card { background: linear-gradient(180deg, #2b2f35, #17191c); color: #fff; border-radius: 20px;
+  box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 14px 26px rgba(24,28,34,.28), inset 0 1px 0 rgba(255,255,255,.14); }
+html body.app-mode-user .current-bill-card [style*="color:var(--text-muted)"] { color: #b9c0c8 !important; }
+html body.app-mode-user .current-bill-card strong { color: #fff; }
+html body.app-mode-user .bill-amount-display { color: #ffb27a; text-shadow: 0 0 14px rgba(242,107,29,.55); font-variant-numeric: tabular-nums; }
+html body.app-mode-user .bill-amount-display span { color: #b9c0c8; text-shadow: none; }
+html body.app-mode-user .current-bill-card .badge { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.1); }
+html body.app-mode-user .current-bill-card .bill-view-btn { background: var(--t3-key-silver); color: #1c1f23; border: 0; }
+html body.app-mode-user .anomaly-alert-banner { background: linear-gradient(180deg, #fff3ec, #ffe1d1); border: 1px solid #f0a37a; box-shadow: var(--t3-shadow-1); }
+html body.app-mode-user .water-score-card { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 18px; box-shadow: var(--t3-shadow-1); }
+html body.app-mode-user .water-score-card [style*="color:#065f46"], html body.app-mode-user .water-score-card [style*="color:#047857"] { color: #1c1f23 !important; }
+html body.app-mode-user .score-badge { background: linear-gradient(180deg, #1d2025, #0f1113); color: #ffb27a; text-shadow: 0 0 8px rgba(242,107,29,.55);
+  box-shadow: 0 0 0 3px #d5d9de, 0 0 0 4px #fff, inset 0 3px 6px rgba(0,0,0,.6); }
+html body.app-mode-user .score-badge small { color: #b9c0c8; text-shadow: none; }
+html body.app-mode-user .action-btn-item { background: var(--t3-key-silver); border: 0; border-radius: 16px; box-shadow: var(--t3-bevel-silver), 0 5px 10px rgba(24,28,34,.14); transition: transform .08s, box-shadow .08s; }
+html body.app-mode-user .action-btn-item:hover { border-color: transparent; transform: none; }
+html body.app-mode-user .action-btn-item:active { transform: translateY(2px); box-shadow: inset 0 3px 6px rgba(0,0,0,.25); }
+html body.app-mode-user .action-icon { background: linear-gradient(180deg, #43474e, #17191c) !important; color: #ffb27a !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.45); border-radius: 12px; }
+html body.app-mode-user .action-icon.leak { color: #ff9a8f !important; }
+html body.app-mode-user .registry-card { background: var(--t3-panel); border: 1px solid var(--t3-line); border-radius: 18px; box-shadow: var(--t3-shadow-1); }
+html body.app-mode-user .registry-title { color: #1c1f23; }
+html body.app-mode-user #btnSubmitLeakReport { background: var(--t3-key-signal) !important; }
+html body.app-mode-user #citizenUsageSection [style*="color:var(--primary-navy)"] { color: #1c1f23 !important; }
+html body.app-mode-user #citizenUsageSection, html body.app-mode-user #leakReportSection { border-radius: 18px !important; }
+@media (prefers-reduced-motion: reduce) { body.app-mode-user .action-btn-item { transition: none; } }
+
+/* ---------- ใบแจ้งค่าน้ำ A5 (js/billing.js) — เอกสารกระดาษ ใช้โทนกราไฟต์/ส้มเดียวกับระบบ (พิมพ์ได้เหมือนบนจอ) ---------- */
+.bill-sheet { --bill-navy: #1c1f23; --bill-sky: #f26b1d; --bill-soft: #f1f2f4; --bill-line: #d5d9de; }
+.bill-head { background: linear-gradient(180deg, #43474e, #17191c); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.bill-logo { box-shadow: 0 0 0 0.6mm rgba(255,255,255,.35); }
+.bill-tile.is-total { background: linear-gradient(180deg, #25282c, #0f1113); box-shadow: inset 0 0.6mm 1.2mm rgba(0,0,0,.6); }
+.bill-tile.is-total span { color: #b9c0c8; }
+.bill-tile.is-total b { color: #ffb27a; text-shadow: 0 0 2mm rgba(242,107,29,.45); }
+.bill-tile:not(.is-total) { box-shadow: inset 0 0.3mm 0 #fff, inset 0 0 0 0.2mm var(--bill-line); }
+.bill-stamp.is-notified { color: #8a3307; }
+.bill-pay-head { background: linear-gradient(180deg, #43474e, #17191c); }
+.bill-sheet h3 { border-left: 1mm solid var(--bill-sky); padding-left: 1.5mm; }
+.bill-table tfoot td { color: #1c1f23; }
+@media screen { .bill-sheet { box-shadow: 0 0 0 1.2mm #d5d9de, 0 0 0 1.5mm #fff, 0 10px 30px rgba(0,0,0,.45); } }
+
+/* ---------- กล่องโต้ตอบ/เมนูบัญชี (auth.js) ใช้ร่วมทุกหน้า ---------- */
+html .auth-dialog { background: var(--t3-panel); border-radius: 22px; box-shadow: 0 0 0 5px #d5d9de, 0 0 0 6px #fff, 0 28px 60px rgba(0,0,0,.45); }
+html .auth-dialog::backdrop { background: rgba(20,23,27,.72); }
+html .auth-dialog h2 { color: #1c1f23; }
+html .auth-dialog input, html .auth-dialog select { background: #fff; border: 1px solid #cfd3d8; border-radius: 12px; box-shadow: var(--t3-well); }
+html .auth-dialog-actions button { border: 0; border-radius: 12px; font-weight: 600; background: var(--t3-key-silver); color: #1c1f23; box-shadow: var(--t3-bevel-silver), 0 4px 8px rgba(24,28,34,.12); }
+html .auth-dialog-actions .is-primary { background: var(--t3-key-signal); color: #fff; box-shadow: var(--t3-bevel-signal); }
+html .auth-dialog-actions .is-danger { background: linear-gradient(180deg, #d9392b, #a8201a); color: #fff; }
+html .auth-dialog-error { color: #b42318; }
+
+/* ---------- ใบเสร็จรับเงิน (.pr-*) — โทนกราไฟต์ + เส้นส้ม; ใบนำส่งเงิน (.rm-*) เป็นแบบฟอร์มราชการ คงเดิม ---------- */
+#printArea .pr-doc { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#printArea .pr-head { border-bottom: 0; padding: 3mm 4mm; margin: 0 0 3mm; background: linear-gradient(180deg, #43474e, #17191c); color: #fff; border-radius: 2mm; position: relative; }
+#printArea .pr-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.2mm; height: 1.2mm; background: #f26b1d; border-radius: 0 0 1mm 1mm; }
+#printArea .pr-head span { color: #d5d9de; }
+#printArea .pr-head img { background: #fff; border-radius: 50%; padding: .6mm; }
+#printArea .pr-title { color: #ffb27a; }
+#printArea .pr-title small { color: #d5d9de; }
+#printArea .pr-no { margin-top: 4mm; }
+#printArea .pr-grid th { background: #dfe2e6; border-color: #6b7078; color: #1c1f23; }
+#printArea .pr-grid td { border-color: #6b7078; }
+#printArea .pr-money tr.grand td { background: #1c1f23; color: #fff; border-top: 0; border-bottom: 0; }
+#printArea .pr-money tr.grand td:last-child { color: #ffb27a; }
+#printArea .pr-money tr.arr td { color: #8a3307; }
+
+/* เคารพการลดการเคลื่อนไหว + พิมพ์ไม่เอาเงา/พื้นหลัง (แบบพิมพ์ใช้คลาส .pr-*/.rm-*/.rp-* ของตัวเอง) */
+@media (prefers-reduced-motion: reduce) { .t3-key, .col-btn, .col-tabs button { transition: none; } }
+@media (max-width: 640px) {
+  .col-tabs button { min-height: 46px; padding: 0 14px; }
+  .col-kpi b { font-size: 1.45rem; }
+}
+@media print { body.collect-page { background: #fff !important; } }
+
+/* TKT: พื้นหลังหน้าแดชบอร์ดหลัก (index) ให้เป็นเทาอ่อนเหมือนหน้าจัดเก็บ */
+html:has(body:not(.collect-page):not(.app-mode-staff):not(.app-mode-user)) { background: #e3e6ea; }
+html body:not(.collect-page):not(.app-mode-staff):not(.app-mode-user) { background: radial-gradient(1200px 600px at 20% 0%, #f7f8fa, #e3e6ea) no-repeat fixed #e3e6ea; }

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>จัดการผู้ใช้ · TKT Login</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/base.js"></script>
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="page">
+  <h1>จัดการผู้ใช้</h1>
+  <p class="lead">เพิ่มบัญชี กำหนดสิทธิ์ ตั้งรหัสใหม่ และดูบันทึกกิจกรรม</p>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="card" aria-labelledby="h-users">
+    <div class="toolbar">
+      <h2 id="h-users">ผู้ใช้งานระบบ</h2>
+      <button class="btn btn-primary sm" id="addBtn" type="button">+ เพิ่มผู้ใช้</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>ผู้ใช้</th><th>สิทธิ์</th><th>เข้าระบบได้</th><th>สถานะ</th><th>เข้าสู่ระบบล่าสุด</th><th>จัดการ</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-codes">
+    <div class="toolbar">
+      <h2 id="h-codes">รหัสสิทธิ์เข้าระบบ</h2>
+      <button class="btn btn-ghost sm" id="entryBtn" type="button" aria-pressed="true"></button>
+    </div>
+    <p class="lead">เจนรหัสให้ผู้ใช้ที่ต้องเข้าใช้ระบบอื่น — 1 รหัสใช้ได้ครั้งเดียว ใส่ตอนสมัครหรือทีหลังที่หน้า “บัญชีของฉัน” ผู้ที่ไม่มีรหัสจะเป็นผู้ใช้ทั่วไป · เมื่ออนุญาตครบแล้ว กด “ปิดช่องใส่รหัส” ได้</p>
+    <form id="codeGen" novalidate>
+      <div class="gen-row">
+        <label class="field">ป้ายกำกับ (ให้ใคร)<input id="genLabel" maxlength="60" placeholder="เช่น คุณสมชาย กองคลัง" autocomplete="off"></label>
+        <label class="field">อายุรหัส<select id="genDays"><option value="7">7 วัน</option><option value="30">30 วัน</option><option value="90">90 วัน</option><option value="0">ไม่หมดอายุ</option></select></label>
+      </div>
+      <fieldset class="checks"><legend>ระบบที่รหัสนี้ให้สิทธิ์</legend><div id="genSystems"></div></fieldset>
+      <p class="err" id="genMsg" role="alert"></p>
+      <button class="btn btn-primary" id="genBtn" type="submit">เจนรหัส</button>
+    </form>
+    <div class="code-box" id="codeBox" hidden>
+      <p><b>รหัสใหม่ — จะแสดงครั้งนี้ครั้งเดียว</b> คัดลอกส่งให้ผู้ใช้ก่อนปิดหน้านี้ (ระบบเก็บแค่ค่าเข้ารหัส ดูย้อนหลังไม่ได้)</p>
+      <div class="code-row"><code id="codeVal"></code><button class="btn btn-ghost sm" id="codeCopy" type="button">คัดลอก</button></div>
+    </div>
+    <div class="tablewrap mt">
+      <table>
+        <thead><tr><th>ป้ายกำกับ</th><th>ให้สิทธิ์</th><th>สถานะ</th><th>สร้างเมื่อ</th><th>หมดอายุ</th><th>จัดการ</th></tr></thead>
+        <tbody id="codeRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-audit">
+    <div class="toolbar">
+      <h2 id="h-audit">บันทึกกิจกรรมล่าสุด</h2>
+      <button class="btn btn-ghost sm" id="auditBtn" type="button">รีเฟรช</button>
+    </div>
+    <div class="tablewrap">
+      <table class="audit">
+        <thead><tr><th>เวลา</th><th>การกระทำ</th><th>โดย</th><th>เป้าหมาย</th><th>ที่อยู่ IP</th></tr></thead>
+        <tbody id="auditRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form id="addForm" method="dialog" novalidate>
+    <h2 id="addTitle">เพิ่มผู้ใช้</h2>
+    <label class="field">ชื่อที่แสดง<input id="addName" maxlength="80" autocomplete="off"></label>
+    <label class="field">ชื่อผู้ใช้<input id="addUser" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" required><span class="hint">a-z, 0-9, . _ - ยาว 3–32 ตัว</span></label>
+    <label class="field">สิทธิ์<select id="addRole"></select></label>
+    <label class="field">รหัสผ่านชั่วคราว
+      <span class="pw"><input id="addPass" type="password" autocomplete="new-password" required><button type="button" class="eye" data-eye="addPass" aria-pressed="false" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button></span>
+      <span class="hint">ผู้ใช้ต้องเปลี่ยนรหัสนี้ตอนเข้าใช้ครั้งแรก</span>
+    </label>
+    <p class="err" id="addMsg" role="alert"></p>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close="addDlg">ยกเลิก</button><button class="btn btn-primary" id="addSubmit" type="submit">เพิ่มผู้ใช้</button></div>
+  </form>
+</dialog>
+
+<dialog id="sysDlg" aria-labelledby="sysTitle">
+  <form id="sysForm" method="dialog" novalidate>
+    <h2 id="sysTitle">กำหนดสิทธิ์เข้าระบบ</h2>
+    <p class="lead" id="sysWho"></p>
+    <fieldset class="checks"><legend>ระบบที่เข้าใช้ได้</legend><div id="sysBoxes"></div></fieldset>
+    <p class="err" id="sysMsg" role="alert"></p>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close="sysDlg">ยกเลิก</button><button class="btn btn-primary" id="sysSubmit" type="submit">บันทึก</button></div>
+  </form>
+</dialog>
+
+<dialog id="pwDlg" aria-labelledby="pwTitle">
+  <form id="pwForm" method="dialog" novalidate>
+    <h2 id="pwTitle">ตั้งรหัสผ่านใหม่</h2>
+    <p class="lead" id="pwWho"></p>
+    <label class="field">รหัสผ่านใหม่
+      <span class="pw"><input id="pwNew" type="password" autocomplete="new-password" required><button type="button" class="eye" data-eye="pwNew" aria-pressed="false" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button></span>
+      <span class="hint">ผู้ใช้จะถูกออกจากระบบทุกอุปกรณ์ และต้องเปลี่ยนรหัสนี้ตอนเข้าใช้ครั้งถัดไป</span>
+    </label>
+    <p class="err" id="pwMsg" role="alert"></p>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" data-close="pwDlg">ยกเลิก</button><button class="btn btn-primary" id="pwSubmit" type="submit">ตั้งรหัสผ่าน</button></div>
+  </form>
+</dialog>
+
+<script src="js/avatars.js"></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/sitelinks.js"></script>
+</body>
+</html>

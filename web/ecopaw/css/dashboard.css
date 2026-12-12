@@ -1,0 +1,159 @@
+/* EcoPaw — แดชบอร์ด PC (สำนักงาน) · ต่อจาก base.css · รูปแบบรายงานราชการ: หัวตารางกรมท่า เส้นบาง ตัวเลขชิดขวา */
+body.dash { font-size: 16px; }
+.page { max-width: 1440px; margin: 0 auto; padding: 18px 20px 40px; display: flex; flex-direction: column; gap: 16px; }
+.phead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--navy); padding-bottom: 8px; }
+.phead h1 { font-size: 24px; color: var(--navy); line-height: 1.25; }
+.phead .sub { color: var(--muted); font-size: 15px; }
+.phead .tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.kpi { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy); border-radius: var(--r); padding: 10px 14px; color: inherit; text-decoration: none; }
+.kpi .lab { font-size: 14px; color: var(--muted); font-weight: 600; }
+.kpi .val { font-size: 30px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+.kpi .sub { font-size: 13px; color: var(--muted); }
+.kpi.good { border-top-color: var(--done); } .kpi.good .val { color: var(--done); }
+.kpi.warn { border-top-color: var(--part); } .kpi.warn .val { color: var(--part); }
+.kpi.bad { border-top-color: var(--hot); } .kpi.bad .val { color: var(--hot); }
+a.kpi:hover { background: var(--navy-tint); }
+.grid2 { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 16px; align-items: start; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.panel h2 { font-size: 16px; background: var(--navy-tint); color: var(--navy); padding: 8px 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.panel h2 small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.panel .more { display: block; padding: 6px 14px; font-size: 14px; text-align: right; }
+.mapwrap { position: relative; }
+.dmap { height: 470px; }
+.pmap { height: 260px; }
+.legend.pad { padding: 8px 14px; border-top: 1px solid var(--line); font-size: 13px; }
+.legend .sq { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--navy); vertical-align: -2px; margin-right: 5px; opacity: .8; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tbl th { background: var(--navy); color: #fff; font-weight: 600; text-align: left; padding: 6px 10px; font-size: 14px; white-space: nowrap; }
+.tbl td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl tbody tr:nth-child(even) td { background: #F8FAFC; }
+.tbl tfoot td { font-weight: 700; border-top: 2px solid var(--navy); background: var(--soft); }
+.tbl .n { text-align: right; }
+.tbl .r { text-align: right; }
+.tbl tr.click { cursor: pointer; }
+.tbl tr.click:hover td { background: var(--gold-tint); }
+.mbar { display: inline-block; position: relative; width: 90px; height: 8px; background: var(--soft); vertical-align: middle; margin-right: 6px; }
+.mbar i { display: block; height: 100%; }
+.mbar s { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.red { color: var(--hot); font-weight: 600; }
+.kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 12px; padding: 12px 14px; font-size: 15px; }
+.kv dt { color: var(--muted); }
+.filters { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.filters label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); font-weight: 600; gap: 3px; }
+.filters .grow { flex: 1 1 260px; }
+.filters select, .filters input { min-height: 38px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: var(--r); background: #fff; font-size: 15px; color: var(--ink); }
+.filters .count { margin-left: auto; color: var(--muted); padding-bottom: 8px; }
+
+/* แผนที่เต็มจอ */
+body.mapmode { overflow: hidden; }
+.mapfull { display: flex; flex-direction: column; height: calc(100vh - 68px - 26px); height: calc(100dvh - 68px - 26px); }
+.mtool { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1.5px solid var(--navy); border-radius: var(--r); overflow: hidden; }
+.seg button { border: 0; background: #fff; color: var(--navy); padding: 5px 12px; font-weight: 600; font-size: 14px; }
+.seg button + button { border-left: 1px solid var(--navy); }
+.seg button.on { background: var(--navy); color: #fff; }
+.msearch { display: flex; gap: 6px; }
+.msearch input { width: 220px; min-height: 34px; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: var(--r); font-size: 15px; }
+.mtool .legend { margin-left: auto; font-size: 13px; }
+.mbody { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+.mbody .mapwrap, .mbody #fmap { height: 100%; }
+.mside { background: #fff; border-left: 1px solid var(--line); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.mside h2 { font-size: 18px; color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 4px; }
+.mside h3 { font-size: 15px; color: var(--navy); }
+.mside p { font-size: 14px; }
+.mside .tip { font-size: 13px; }
+.slist { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); }
+.slist a { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; padding: 7px 10px; text-decoration: none; color: inherit; border-bottom: 1px solid var(--line); font-size: 14px; }
+.slist a small { grid-column: 2; color: var(--muted); font-size: 12px; }
+.slist a span { grid-row: 1 / 3; grid-column: 3; align-self: center; color: var(--navy-2); font-weight: 700; }
+.slist a:hover { background: var(--gold-tint); }
+
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2, .grid3 { grid-template-columns: 1fr; } .gov .unit { display: none; } }
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .gov .in { flex-wrap: wrap; } .gov nav { order: 3; width: 100%; margin: 0; overflow-x: auto; } .gov .sync { margin-left: auto; }
+  .mbody { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .mside { max-height: 45vh; border-left: 0; border-top: 1px solid var(--line); }
+  .phead { flex-direction: column; align-items: flex-start; } .tbl { font-size: 14px; } .panel { overflow-x: auto; }
+}
+@media print {
+  .proto, .gov nav, .gov .sync, .phead .tools, .leaflet-control-container { display: none !important; }
+  .gov { position: static; } body { background: #fff; } .panel { break-inside: avoid; }
+}
+
+/* สร้างพื้นที่หมู่บ้าน (draw-area.js) */
+.drawbar .dr-sel { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.drawbar .dr-sel select { min-height: 38px; padding: 4px 10px; border: 1.5px solid #B8A25A; border-radius: var(--r); background: #fff; font-size: 15px; color: var(--ink); }
+.drawbar .btn[hidden] { display: none; }
+.drawing path.leaflet-interactive { pointer-events: none; }   /* ระหว่างวาด คลิกทะลุจุดคอก/พื้นที่เดิมไปที่แผนที่ */
+.drawpt { background: none; border: 0; }
+.drawpt i { display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #C9A227; box-shadow: 0 0 0 1px #0D3B66; cursor: grab; }
+.drawpt.mid i { width: 12px; height: 12px; margin: 3px; border-width: 2px; opacity: .75; cursor: copy; }
+
+/* ส่งออกแผนที่ PDF (map-print.js) — หน้าตัวอย่างกระดาษจริง, ขนาดตาม --pw/--ph (มม.) และ --k */
+.print-overlay { position: fixed; inset: 0; z-index: 10000; overflow: auto; background: #525659; display: flex; flex-direction: column; }
+body.print-open { overflow: hidden; }
+.print-bar { position: sticky; top: 0; left: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; background: #fff; border-bottom: 3px solid var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,.25); font-size: 14px; }
+.print-bar-title { color: var(--navy); font-size: 16px; }
+.print-seg { display: inline-flex; border: 1.5px solid var(--navy); border-radius: var(--r); overflow: hidden; }
+.print-seg button { border: 0; background: #fff; color: var(--navy); padding: 4px 11px; font: inherit; font-weight: 600; cursor: pointer; }
+.print-seg button + button { border-left: 1px solid var(--navy); }
+.print-seg button[aria-checked="true"] { background: var(--navy); color: #fff; }
+.print-opt-label { font-size: 13px; color: var(--muted); }
+.print-check { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.print-spacer { flex: 1; }
+.print-hint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+.print-zoom { color: #8A5A00; font-weight: 600; }
+.print-select, .print-num { font: inherit; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: var(--r); background: #fff; }
+.print-num { width: 5em; }
+.print-custom { display: inline-flex; align-items: center; gap: 5px; }
+.print-custom[hidden] { display: none; }
+.print-stage { padding: 24px; display: flex; justify-content: center; align-items: flex-start; position: relative; z-index: 0; isolation: isolate; }
+.print-fit { flex: none; }
+.print-sheet { --pw: 297; --ph: 210; --k: 1; background: #fff; color: #111; font-family: "Sarabun", sans-serif; box-shadow: 0 4px 24px rgba(0,0,0,.4); -webkit-print-color-adjust: exact; print-color-adjust: exact; flex: none;
+  width: calc(var(--pw) * 1mm); height: calc(var(--ph) * 1mm); padding: calc(9mm * var(--k)) calc(10mm * var(--k)); overflow: hidden; display: flex; flex-direction: column; gap: calc(3mm * var(--k)); }
+.print-sheet > .print-head, .print-sheet > .print-foot, .print-sheet > .print-source, .print-sheet .print-north { zoom: var(--k); }
+.print-sheet .leaflet-control-scale-line { font-size: calc(8pt * var(--k)); border-width: calc(2px * var(--k)); border-color: #111; background: rgba(255,255,255,.85); }
+.print-sheet .leaflet-control-attribution { font-size: calc(7pt * var(--k)); }
+.print-sheet .print-label { font-size: calc(9pt * var(--k)); padding: calc(1px * var(--k)) calc(5px * var(--k)); border-width: calc(1px * var(--k)); text-align: center; line-height: 1.2; }
+.print-sheet .print-label.pid { font-size: calc(7pt * var(--k)); font-weight: 500; }
+.print-head { display: flex; align-items: center; gap: 4mm; border-bottom: 2px solid #0d3b66; padding-bottom: 2.5mm; }
+.print-head img { width: 15mm; height: 15mm; object-fit: contain; }
+.print-head-text { flex: 1; min-width: 0; }
+.print-head h1 { margin: 0; font-size: 17pt; line-height: 1.2; color: #0d3b66; font-weight: 700; }
+.print-head p { margin: 0; font-size: 10pt; color: #333; }
+.print-date { text-align: right; font-size: 9pt; color: #333; white-space: nowrap; }
+.print-date b { font-size: 10.5pt; color: #111; }
+[contenteditable="true"] { outline: 1px dashed transparent; border-radius: 2px; }
+.print-overlay [contenteditable="true"]:hover, .print-overlay [contenteditable="true"]:focus { outline-color: #2f80ed; }
+.print-map-wrap { position: relative; flex: 1; min-height: 0; border: 1px solid #555; }
+.print-map { position: absolute; inset: 0; background: #fff; }
+.print-map[data-base="street"] .leaflet-tile-pane, .print-map[data-base="sat"] .leaflet-tile-pane { opacity: .75; }
+.print-north { position: absolute; top: 8px; right: 8px; z-index: 500; display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,.85); border-radius: 4px; padding: 3px 5px 1px; line-height: 1; font-size: 9pt; }
+.print-label { font-family: "Sarabun", sans-serif; font-weight: 600; background: rgba(255,255,255,.92); border: 1px solid #0d3b66; color: #0d3b66; box-shadow: none; }
+.print-label::before { display: none; }
+.print-foot { display: flex; gap: 6mm; align-items: flex-end; }
+.print-legend { flex: 1; font-size: 9pt; }
+.print-legend-title { font-weight: 700; color: #0d3b66; margin-bottom: 1mm; }
+.print-legend .lg-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 8mm; }
+.print-sheet.is-portrait .print-legend .lg-list { columns: 1; }
+.print-legend .lg-list li { display: flex; align-items: center; gap: 2mm; break-inside: avoid; padding: .3mm 0; }
+.print-legend .lg-list li span:nth-child(2) { flex: 1; }
+.print-legend .lg-total { border-top: 1px solid #999; margin-top: 1mm; padding-top: 1mm; font-weight: 600; }
+.lg-dot { width: 3.2mm; height: 3.2mm; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 0 .3mm #666; display: inline-block; }
+.lg-sq { width: 4.5mm; height: 3mm; border: 1px solid #0d3b66; opacity: .6; display: inline-block; }
+.lg-ring { width: 4mm; height: 4mm; border: 1.5px dashed #B42318; border-radius: 50%; display: inline-block; }
+.print-sign { display: flex; gap: 8mm; font-size: 9.5pt; text-align: center; }
+.print-sign > div { min-width: 52mm; }
+.print-sign-line { display: block; border-bottom: 1px dotted #333; height: 9mm; margin-bottom: 1mm; }
+.print-source { margin: 0; font-size: 7.5pt; color: #555; }
+@media print {
+  body.print-open > *:not(.print-overlay) { display: none !important; }
+  body.print-open { background: #fff !important; overflow: visible; }
+  .print-overlay { position: static; display: block; overflow: visible; background: none; }
+  .print-bar, .print-map .leaflet-control-zoom { display: none !important; }
+  .print-stage { display: block; padding: 0; }
+  .print-sheet { box-shadow: none; margin: 0; height: calc(var(--ph) * 1mm - .4mm); transform: none !important; }
+  .print-fit { width: auto !important; height: auto !important; }
+}

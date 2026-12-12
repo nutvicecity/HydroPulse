@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เข้าสู่ระบบ · TKT Login</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/base.js"></script>
+<script src="js/theme.js"></script>
+</head>
+<body>
+<main class="auth-shell">
+  <section class="auth-card" aria-live="polite">
+    <a class="home-link" href="https://www.thakhantho.com/welcome/" title="กลับหน้าแรก ท่าคันโท" aria-label="กลับหน้าแรก ท่าคันโท"><div class="mark"><span>TKT</span></div></a>
+
+    <p id="loading" class="center">กำลังตรวจสอบ…</p>
+
+    <div id="tabs" class="seg tabs2" role="tablist" hidden>
+      <button type="button" role="tab" data-tab="login" aria-selected="true">เข้าสู่ระบบ</button>
+      <button type="button" role="tab" data-tab="signup" aria-selected="false">สร้างบัญชีใหม่</button>
+    </div>
+
+    <form id="loginForm" hidden novalidate>
+      <h1>เข้าสู่ระบบ</h1>
+      <p class="sub">บัญชีเดียวสำหรับระบบของเทศบาล</p>
+      <label class="field">ชื่อผู้ใช้
+        <input id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="field">รหัสผ่าน
+        <span class="pw">
+          <input id="loginPass" type="password" autocomplete="current-password" required>
+          <button type="button" class="eye" data-eye="loginPass" aria-pressed="false" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button>
+        </span>
+      </label>
+      <p class="err" id="loginError" role="alert"></p>
+      <button class="btn btn-primary block" id="loginBtn" type="submit">เข้าสู่ระบบ</button>
+      <p class="center mt">ลืมรหัสผ่าน? ให้ผู้ดูแลระบบตั้งรหัสใหม่ให้</p>
+    </form>
+
+    <form id="signupForm" hidden novalidate>
+      <h1>สร้างบัญชีใหม่</h1>
+      <p class="sub">สมัครฟรี แล้วตั้งรูปโปรไฟล์ของคุณได้ทันที</p>
+      <label class="field">ชื่อที่แสดง
+        <input id="suName" maxlength="80" autocomplete="name" placeholder="เช่น สมชาย ใจดี" required>
+      </label>
+      <label class="field">ชื่อผู้ใช้
+        <input id="suUser" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <span class="hint">a-z, 0-9, . _ - ยาว 3–32 ตัว (ใช้ตอนเข้าสู่ระบบ เปลี่ยนภายหลังไม่ได้)</span>
+      </label>
+      <label class="field">รหัสผ่าน
+        <span class="pw">
+          <input id="suPass" type="password" autocomplete="new-password" required>
+          <button type="button" class="eye" data-eye="suPass" aria-pressed="false" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button>
+        </span>
+        <span class="hint">อย่างน้อย 8 ตัวอักษร</span>
+      </label>
+      <label class="field">ยืนยันรหัสผ่าน
+        <input id="suPass2" type="password" autocomplete="new-password" required>
+      </label>
+      <label class="field" id="suCodeField" hidden>รหัสสิทธิ์เข้าระบบ (ไม่บังคับ)
+        <input id="suCode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+        <span class="hint">ถ้าผู้ดูแลระบบให้รหัสมา ใส่ที่นี่เพื่อรับสิทธิ์เข้าระบบอื่นทันที ไม่มีรหัสก็สมัครได้ (ใส่ภายหลังที่หน้า “บัญชีของฉัน” ได้)</span>
+      </label>
+      <p class="err" id="signupError" role="alert"></p>
+      <button class="btn btn-primary block" id="signupBtn" type="submit">สร้างบัญชี</button>
+      <p class="center mt">บัญชีที่สมัครเองจะได้สิทธิ์ผู้ใช้ทั่วไป</p>
+    </form>
+
+    <form id="setupForm" hidden novalidate>
+      <h1>สร้างบัญชีผู้ดูแลระบบ</h1>
+      <p class="sub">ยังไม่มีบัญชีในระบบ บัญชีนี้จะจัดการผู้ใช้คนอื่นได้ทั้งหมด</p>
+      <label class="field">ชื่อที่แสดง
+        <input id="setupName" maxlength="80" autocomplete="name" placeholder="เช่น สมชาย ใจดี">
+      </label>
+      <label class="field">ชื่อผู้ใช้
+        <input id="setupUser" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <span class="hint">a-z, 0-9, . _ - ยาว 3–32 ตัว</span>
+      </label>
+      <label class="field">รหัสผ่าน
+        <span class="pw">
+          <input id="setupPass" type="password" autocomplete="new-password" required>
+          <button type="button" class="eye" data-eye="setupPass" aria-pressed="false" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button>
+        </span>
+        <span class="hint">อย่างน้อย 8 ตัวอักษร</span>
+      </label>
+      <label class="field">ยืนยันรหัสผ่าน
+        <input id="setupPass2" type="password" autocomplete="new-password" required>
+      </label>
+      <p class="err" id="setupError" role="alert"></p>
+      <button class="btn btn-primary block" id="setupBtn" type="submit">สร้างบัญชีและเข้าสู่ระบบ</button>
+    </form>
+
+    <div id="setupRemote" class="note" hidden>
+      <b>ระบบยังไม่มีบัญชีผู้ดูแล</b><br>บัญชีแรกต้องสร้างจากเครื่องที่เปิดเซิร์ฟเวอร์ ที่ <span class="mono">http://localhost</span> เท่านั้น
+    </div>
+    <div id="serverDown" class="note" hidden><b>ติดต่อเซิร์ฟเวอร์ไม่ได้</b><br>ลองเปิดหน้านี้ใหม่ หรือตรวจว่าเปิดเซิร์ฟเวอร์อยู่</div>
+    <p id="insecure" class="note" hidden>การเชื่อมต่อนี้ไม่ได้เข้ารหัส (http) ใช้เฉพาะในเครือข่ายที่เชื่อถือได้</p>
+    <p class="center mt"><a class="link" href="store/">← ไปที่ ท่าคันโท สโตร์</a></p>
+  </section>
+</main>
+<script src="js/login.js"></script>
+<script src="js/sitelinks.js"></script>
+</body>
+</html>

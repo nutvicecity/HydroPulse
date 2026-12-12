@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WSP Sensor Monitor | TKT Water Smart System</title>
+
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="icon" type="image/png" href="images/hydropulse_logo.png">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/wsp.css">
+  <script src="js/base.js"></script>
+  <script src="js/fit-text.js" defer></script>
+</head>
+<body class="wsp-page">
+
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-badge">
+        <img src="images/hydropulse_logo.png" alt="โลโก้ TKT Water Smart System" class="brand-logo-img">
+      </div>
+      <div class="brand-titles">
+        <h1>WSP Sensor Monitor</h1>
+        <p>ระบบเฝ้าระวังน้ำประปา (Water Safety Plan) — <span id="plantSubtitle">โรงผลิตนาตาล 1</span></p>
+      </div>
+    </div>
+
+    <div class="view-switcher-container">
+      <a class="view-btn" href="index.html"><i class="fas fa-arrow-left"></i> หน้าหลัก</a>
+      <span class="view-btn active"><i class="fas fa-tower-broadcast"></i> WSP Monitor</span>
+    </div>
+
+    <div class="sim-mode-pill" title="ยังไม่ได้เชื่อมต่อ server — ข้อมูลทั้งหมดมาจากตัวจำลอง">
+      <i class="fas fa-flask-vial"></i> โหมดจำลองข้อมูล
+    </div>
+  </header>
+
+  <main class="wsp-wrapper">
+
+    <!-- เลือกโรงผลิต (js/wsp-monitor.js → initPlants) -->
+    <section class="plant-picker glass" aria-label="เลือกโรงผลิต">
+      <span class="plant-picker-label"><i class="fas fa-industry"></i> เลือกโรงผลิต</span>
+      <div class="plant-keys" id="plantKeys" role="group" aria-label="โรงผลิต 1 ถึง 5"></div>
+      <strong class="plant-picker-name" id="plantName" aria-live="polite"></strong>
+    </section>
+
+    <!-- KPI strip -->
+    <section class="wsp-kpis">
+      <div class="wsp-kpi glass" id="kpiOverall">
+        <div class="kpi-body">
+          <span class="wsp-kpi-label">สถานะระบบรวม</span>
+          <span class="wsp-kpi-value"><i class="fas fa-check-circle"></i> <span>ปกติ</span></span>
+          <span class="wsp-kpi-sub" id="kpiOverallSub"></span>
+        </div>
+        <span class="kpi-ico kpi-ico--green" aria-hidden="true"><i class="fas fa-shield-halved"></i></span>
+      </div>
+      <div class="wsp-kpi glass">
+        <div class="kpi-body">
+          <span class="wsp-kpi-label">โหนดออนไลน์</span>
+          <span class="wsp-kpi-value mono" id="kpiOnline">– / –</span>
+          <span class="kpi-bar"><i id="kpiOnlineBar"></i></span>
+        </div>
+        <span class="kpi-ico kpi-ico--cyan" aria-hidden="true"><i class="fas fa-wifi"></i></span>
+      </div>
+      <div class="wsp-kpi glass">
+        <div class="kpi-body">
+          <span class="wsp-kpi-label">แจ้งเตือนที่ยังไม่รับทราบ</span>
+          <span class="wsp-kpi-value mono" id="kpiUnack">0</span>
+          <span class="wsp-kpi-sub" id="kpiUnackSub"></span>
+        </div>
+        <span class="kpi-ico kpi-ico--indigo" aria-hidden="true"><i class="fas fa-bell"></i></span>
+      </div>
+      <div class="wsp-kpi glass">
+        <div class="kpi-body">
+          <span class="wsp-kpi-label">เวลา (จำลอง)</span>
+          <span class="wsp-kpi-value mono" id="kpiClock">--:--</span>
+          <span class="wsp-kpi-sub">ข้อมูลจากตัวจำลอง อัปเดตทุกวินาที</span>
+        </div>
+        <span class="kpi-ico kpi-ico--sky" aria-hidden="true"><i class="fas fa-clock"></i></span>
+      </div>
+    </section>
+
+    <section class="wsp-main">
+
+      <!-- WSP process diagram -->
+      <div class="wsp-card glass wsp-diagram-card">
+        <div class="wsp-card-head">
+          <div>
+            <h2><i class="fas fa-diagram-project"></i> ผังระบบประปาและจุดตรวจวัด (3D Process Twin)</h2>
+            <p class="head-sub">คลิกที่ป้ายโหนด (N1–N5, T1–T2) เพื่อโฟกัสข้อมูลเซ็นเซอร์ด้านล่าง</p>
+          </div>
+          <div class="wsp-legend">
+            <span><i class="led led--good"></i> ปกติ</span>
+            <span><i class="led led--warning"></i> เฝ้าระวัง</span>
+            <span><i class="led led--critical"></i> วิกฤต</span>
+            <span><i class="led led--offline"></i> ขาดการติดต่อ</span>
+          </div>
+        </div>
+
+        <div class="chamber diagram-chamber"><svg id="wspDiagram" class="wsp-diagram" viewBox="0 0 980 440" role="img"
+             aria-label="ผังระบบประปาโรงนาตาล ตั้งแต่แหล่งน้ำดิบ ระบบผลิต ถังน้ำใส จนถึงท่อจ่ายโซน 1 2 และ 6 พร้อมจุดติดตั้งเซ็นเซอร์">
+            <defs>
+              <linearGradient id="glassTank" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".28"/><stop offset=".5" stop-color="#0284c7" stop-opacity=".12"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".26"/></linearGradient>
+              <linearGradient id="glassRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd" stop-opacity=".45"/><stop offset="1" stop-color="#0369a1" stop-opacity=".15"/></linearGradient>
+              <linearGradient id="waterRaw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".65"/><stop offset="1" stop-color="#0369a1" stop-opacity=".88"/></linearGradient>
+              <linearGradient id="waterClean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".78"/><stop offset="1" stop-color="#0284c7" stop-opacity=".92"/></linearGradient>
+              <linearGradient id="sandLayer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab308" stop-opacity=".72"/><stop offset="1" stop-color="#a16207" stop-opacity=".88"/></linearGradient>
+              <linearGradient id="gravelLayer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94a3b8" stop-opacity=".75"/><stop offset="1" stop-color="#475569" stop-opacity=".9"/></linearGradient>
+              <linearGradient id="clCube" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity=".35"/><stop offset="1" stop-color="#06b6d4" stop-opacity=".18"/></linearGradient>
+            </defs>
+
+            <!-- ขอบเขตโรงผลิต -->
+            <rect class="plant-box" x="148" y="42" width="665" height="218" rx="18"/>
+            <g class="stage cyan"><rect x="166" y="29" width="225" height="26" rx="13"/><text x="278" y="47" id="plantStage">🏭 โรงผลิตนาตาล 1</text></g>
+            <g class="stage cyan"><rect x="275" y="226" width="235" height="22" rx="11"/><text x="392.5" y="241">⚙️ ระบบผลิต (Treatment)</text></g>
+            <g class="stage green"><rect x="595" y="226" width="185" height="22" rx="11"/><text x="687.5" y="241">💧 กักเก็บ (Storage)</text></g>
+            <g class="stage cyan"><rect x="815" y="322" width="110" height="22" rx="11"/><text x="870" y="337">🏘️ ระบบจ่ายน้ำ</text></g>
+
+            <!-- Pipes (flow overlay is added by JS) -->
+            <g id="pipeLayer">
+              <path class="pipe" id="pipe-intake" d="M118 152 H192"/>
+              <path class="pipe" id="pipe-p1"     d="M222 152 H320"/>
+              <path class="pipe" id="pipe-p2"     d="M320 152 H458"/>
+              <path class="pipe" id="pipe-p3"     d="M458 152 H578"/>
+              <path class="pipe" id="pipe-p4"     d="M578 152 H664"/>
+              <path class="pipe" id="pipe-p5"     d="M664 152 H755"/>
+              <path class="pipe" id="pipe-outlet" d="M755 152 H875"/>
+              <path class="pipe" id="pipe-main"   d="M875 152 V305 H185"/>
+              <path class="pipe" id="pipe-zone6"  d="M685 305 V352"/>
+              <path class="pipe" id="pipe-zone2"  d="M435 305 V352"/>
+              <path class="pipe" id="pipe-zone1"  d="M185 305 V352"/>
+            </g>
+
+            <!-- แหล่งน้ำดิบ -->
+            <g transform="translate(22 102)">
+              <text class="lb cyan-text" x="52" y="-8">🌊 แหล่งน้ำ</text>
+              <ellipse class="basin" cx="52" cy="52" rx="48" ry="28"/>
+              <ellipse class="water-bob" fill="url(#waterRaw)" cx="52" cy="50" rx="43" ry="23"/>
+              <path class="wave" d="M24 47 Q38 41 52 47 T80 47"/>
+              <path class="wave" d="M30 55 Q42 50 54 55 T76 55"/>
+              <text class="lb" x="52" y="96">แหล่งน้ำดิบ</text>
+              <text class="sub" x="52" y="112" id="plantSource">หนองนาตาล</text>
+            </g>
+
+            <!-- ปั๊มน้ำดิบ -->
+            <g transform="translate(192 122)">
+              <polygon class="base" points="8,54 52,54 58,62 2,62"/>
+              <circle class="glass-line glow" fill="url(#glassTank)" cx="30" cy="30" r="24"/>
+              <circle class="pump-core" cx="30" cy="30" r="17"/>
+              <g id="impeller" class="impeller-spin">
+                <path fill="#22d3ee" d="M30 15 L34 27 L45 30 L34 33 L30 45 L26 33 L15 30 L26 27 Z"/>
+                <circle fill="#fff" cx="30" cy="30" r="4"/>
+              </g>
+              <text class="lb" x="30" y="79">สูบน้ำดิบ</text>
+            </g>
+
+            <!-- ถังตกตะกอน -->
+            <g transform="translate(278 96)">
+              <polygon class="roof" points="12,12 96,12 84,24 0,24"/>
+              <rect fill="url(#waterRaw)" x="0" y="34" width="84" height="52" rx="4" opacity=".82"/>
+              <g fill="#fde047" opacity=".75"><circle cx="20" cy="76" r="2"/><circle cx="38" cy="80" r="2.5"/><circle cx="58" cy="78" r="2"/></g>
+              <rect class="glass-line" fill="url(#glassTank)" x="0" y="24" width="84" height="62" rx="4"/>
+              <polygon class="side" points="84,24 96,12 96,74 84,86"/>
+              <text class="lb" x="45" y="106">ถังตกตะกอน</text>
+            </g>
+
+            <!-- ถังกรองทราย -->
+            <g transform="translate(415 96)">
+              <polygon class="roof" points="12,12 96,12 84,24 0,24"/>
+              <rect fill="url(#waterClean)" x="1" y="30" width="82" height="20"/>
+              <rect fill="url(#sandLayer)" x="1" y="50" width="82" height="20"/>
+              <rect fill="url(#gravelLayer)" x="1" y="70" width="82" height="15"/>
+              <rect class="glass-line" fill="url(#glassTank)" x="0" y="24" width="84" height="62" rx="4"/>
+              <polygon class="side" points="84,24 96,12 96,74 84,86"/>
+              <text class="lb" x="45" y="106">ถังกรองทราย</text>
+            </g>
+
+            <!-- เติมคลอรีน -->
+            <g transform="translate(555 112)">
+              <polygon class="cl-top" points="10,0 56,0 46,10 0,10"/>
+              <rect class="cl-box" fill="url(#clCube)" x="0" y="10" width="46" height="46" rx="6"/>
+              <polygon class="cl-side" points="46,10 56,0 56,46 46,56"/>
+              <text class="chem" x="23" y="38">Cl₂</text>
+              <text class="lb" x="26" y="90">เติมคลอรีน</text>
+            </g>
+
+            <!-- ถังน้ำใส -->
+            <g transform="translate(628 96)">
+              <polygon class="roof" points="10,10 82,10 72,22 0,22"/>
+              <rect class="water-bob" fill="url(#waterClean)" x="1" y="32" width="70" height="53" rx="3"/>
+              <rect class="glass-line" fill="url(#glassTank)" x="0" y="22" width="72" height="64" rx="5"/>
+              <polygon class="side" points="72,22 82,10 82,74 72,86"/>
+              <text class="lb" x="36" y="106">ถังน้ำใส</text>
+            </g>
+
+            <!-- หอถังสูง -->
+            <g transform="translate(724 66)">
+              <path class="legs" d="M14 62 L8 116 M48 62 L54 116 M31 62 V116 M11 84 H51 M9 102 H53"/>
+              <rect class="glass-line" fill="url(#glassTank)" x="6" y="16" width="50" height="46" rx="8"/>
+              <rect class="water-bob" fill="url(#waterClean)" x="8" y="24" width="46" height="36" rx="5"/>
+              <ellipse class="roof" cx="31" cy="16" rx="25" ry="6"/>
+              <text class="lb" x="31" y="136">หอถังสูง</text>
+            </g>
+
+            <!-- โซนจ่ายน้ำ -->
+            <g class="zone" transform="translate(132 354)">
+              <g class="houses"><polygon points="14,16 26,6 38,16 38,34 14,34"/><polygon points="41,16 53,6 65,16 65,34 41,34"/><polygon points="68,16 80,6 92,16 92,34 68,34"/></g>
+              <text class="lb" x="53" y="52" data-zone>โซน 1 ตลาดสด (ปลายท่อ)</text>
+            </g>
+            <g class="zone" transform="translate(382 354)">
+              <g class="houses"><polygon points="14,16 26,6 38,16 38,34 14,34"/><polygon points="41,16 53,6 65,16 65,34 41,34"/><polygon points="68,16 80,6 92,16 92,34 68,34"/></g>
+              <text class="lb" x="53" y="52" data-zone>โซน 2 ท่าคันโทเหนือ</text>
+            </g>
+            <g class="zone" transform="translate(632 354)">
+              <g class="houses"><polygon points="14,16 26,6 38,16 38,34 14,34"/><polygon points="41,16 53,6 65,16 65,34 41,34"/><polygon points="68,16 80,6 92,16 92,34 68,34"/></g>
+              <text class="lb" x="53" y="52" data-zone>โซน 6 เขตขยาย</text>
+            </g>
+            <text class="sub muted" x="970" y="434" style="text-anchor:end">ยังไม่ติดเซ็นเซอร์จริง — ทุกโรงแสดงข้อมูลจำลองชุดเดียวกัน</text>
+
+            <!-- Sensor markers + warning symbols (rendered by JS) -->
+            <g id="sensorLayer"></g>
+          </svg></div>
+      </div>
+
+      <!-- Alerts + LINE group chat (js/line-group.js) -->
+      <aside class="wsp-card glass wsp-alerts-card">
+        <div class="wsp-tabs" role="tablist">
+          <button class="wsp-tab is-active" role="tab" id="tab-alerts" data-tab="alerts" aria-selected="true" aria-controls="panel-alerts">
+            <i class="fas fa-bell"></i> แจ้งเตือน <span class="wsp-count-pill" id="alertCount">0</span>
+          </button>
+          <button class="wsp-tab" role="tab" id="tab-line" data-tab="line" aria-selected="false" aria-controls="panel-line">
+            <i class="fab fa-line"></i> ไลน์กลุ่มประปา <span class="line-dot" id="lineDot"></span>
+          </button>
+        </div>
+
+        <div class="wsp-tab-panel" id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts">
+          <ul class="wsp-alert-list" id="alertList"></ul>
+          <div class="ccp-tiles" id="ccpTiles"></div>
+        </div>
+
+        <div class="wsp-tab-panel line-panel" id="panel-line" role="tabpanel" aria-labelledby="tab-line" hidden>
+          <!-- ไม่ต้องตั้งค่าการเชื่อมต่อ: บอท Khanthonews อยู่ในเซิร์ฟเวอร์ TKT เอง ใช้ล็อกอินเดียวกัน -->
+
+          <!-- แชท -->
+          <div class="line-chat" id="lineChat">
+            <div class="line-bar">
+              <span class="line-group-name" id="lineGroupName"></span>
+              <select id="lineGroup" aria-label="เลือกไลน์กลุ่ม" hidden></select>
+            </div>
+            <label class="line-check line-auto"><input type="checkbox" id="lineAuto"> ส่งแจ้งเตือนเข้ากลุ่มอัตโนมัติ (เฝ้าระวัง + วิกฤต)</label>
+            <p class="line-status" id="lineStatus" role="status" hidden></p>
+            <ul class="line-messages" id="lineMessages" aria-live="polite"></ul>
+            <div class="line-compose">
+              <textarea id="lineText" rows="2" maxlength="2000" placeholder="พิมพ์ข้อความถึงทีมกองการประปา…" aria-label="ข้อความ"></textarea>
+              <div class="line-compose-foot">
+                <span class="line-cost"><span id="lineCost"></span> <span id="lineQuota"></span></span>
+                <button type="button" class="wsp-btn wsp-btn--primary" id="lineSendBtn" disabled><i class="fas fa-paper-plane"></i> ส่งเข้ากลุ่ม</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Sensor node cards -->
+    <div class="nodes-bar">
+      <h2><i class="fas fa-microchip"></i> ข้อมูลจุดตรวจวัด</h2>
+      <button type="button" class="wsp-btn" id="btnShowAll" hidden>แสดงทุกโหนด</button>
+    </div>
+    <section class="wsp-nodes" id="nodeCards"></section>
+
+    <!-- Chemical dosing calculator (js/wsp-monitor.js → ส่วนที่ 7) -->
+    <section class="wsp-card glass wsp-dosing-card" id="dosingPanel">
+      <div class="wsp-card-head">
+        <h2><i class="fas fa-calculator"></i> คำนวณอัตราเติมสารเคมีตามอัตราไหลน้ำดิบ</h2>
+        <span class="dose-flow" id="doseFlow"></span>
+      </div>
+      <div class="dose-grid">
+        <div class="dose-col">
+          <h3><i class="fas fa-cubes"></i> สารส้ม (ช่วยตกตะกอน)</h3>
+          <div class="dose-inputs">
+            <label>ปริมาณจาก Jar test <span><input type="number" id="doseAlumMgL" data-dose="alumMgL" min="0" step="1"> mg/L</span></label>
+            <label>ความเข้มข้นสารละลายในถังผสม <span><input type="number" id="doseAlumPct" data-dose="alumPct" min="1" step="1"> %</span></label>
+          </div>
+          <div class="dose-out" id="doseAlumOut"></div>
+        </div>
+        <div class="dose-col">
+          <h3><i class="fas fa-pump-medical"></i> คลอรีน (ฆ่าเชื้อ)</h3>
+          <div class="dose-inputs">
+            <label>ปริมาณที่เติม <span><input type="number" id="doseClMgL" data-dose="clMgL" min="0" step="0.1"> mg/L</span></label>
+            <label>เป้าหมายคลอรีนคงเหลือที่ทางออก (N2) <span><input type="number" id="doseClTarget" data-dose="clTarget" min="0" step="0.1"> mg/L</span></label>
+            <label>ชนิดสาร <select id="doseClProduct" data-dose="clProduct"></select></label>
+          </div>
+          <div class="dose-out" id="doseClOut"></div>
+        </div>
+      </div>
+      <p class="wsp-note">
+        สูตร: ปริมาณสาร (กรัม/ชม.) = อัตราไหลน้ำดิบ N1 (ลบ.ม./ชม.) × ความเข้มข้นที่ต้องเติม (mg/L) — เพราะ 1 mg/L ในน้ำ 1 ลบ.ม. = 1 กรัม.
+        ใช้อัตราไหลน้ำดิบ ไม่ใช่ทางออก เพราะหอถังสูงพักน้ำไว้ อัตราน้ำออกจึงไม่เท่ากับอัตราที่ผลิต.
+        ปริมาณสารส้มต้องได้จาก Jar test และทำใหม่เมื่อความขุ่นน้ำดิบเปลี่ยน · ปริมาณคลอรีนที่เติม = ความต้องการคลอรีนของน้ำ + คลอรีนคงเหลือเป้าหมาย
+        แล้วปรับตามค่าที่วัดได้จริงที่ N2 (รอ 30–60 นาทีหลังปรับแต่ละครั้ง) · ค่าเริ่มต้นทั้งหมดเป็นตัวอย่าง
+      </p>
+    </section>
+
+    <!-- Simulator controls -->
+    <section class="wsp-card glass wsp-sim-card">
+      <div class="wsp-card-head">
+        <h2><i class="fas fa-flask-vial"></i> ทดสอบสถานการณ์ (ตัวจำลอง)</h2>
+        <div class="wsp-sim-run">
+          <button class="wsp-btn" id="btnPause"><i class="fas fa-pause"></i> หยุด</button>
+          <label class="wsp-speed">ความเร็ว
+            <select id="speedSelect">
+              <option value="1">1 นาที/วินาที</option>
+              <option value="5">5 นาที/วินาที</option>
+              <option value="15">15 นาที/วินาที</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="wsp-scenarios" id="scenarioButtons"></div>
+      <p class="wsp-note">
+        ข้อมูลในหน้านี้มาจากตัวจำลองในเบราว์เซอร์ — ค่าเกณฑ์เป็นค่าตัวอย่างตาม CLAUDE.md หัวข้อ 7
+        เมื่อ server พร้อม ตัวตรวจจับจะย้ายไปทำงานใน Node-RED และหน้านี้จะแสดงผลจากตาราง <code>alerts</code> / <code>sensor_readings</code>
+      </p>
+    </section>
+
+  </main>
+
+  <div class="wsp-tooltip" id="wspTooltip" hidden></div>
+  <div class="wsp-toasts" id="toastStack" aria-live="polite"></div>
+
+  <script src="js/avatars.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app-update.js"></script>
+  <script src="js/appbar.js"></script>
+  <script src="js/config.js"></script>
+<script src="js/wsp-data.js"></script>
+  <script src="js/line-group.js"></script>
+  <script src="js/wsp-monitor.js"></script>
+  <script src="js/maintenance.js"></script>
+  <script src="js/sitelinks.js"></script>
+</body>
+</html>

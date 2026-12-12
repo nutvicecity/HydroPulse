@@ -1,0 +1,23 @@
+{
+  "name": "tkt-water-smart-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TKT Water Smart System - ตกแต่งแอปเว็บ web/ ให้เป็นแอป Android ด้วย Capacitor (build ผ่าน GitHub Actions)",
+  "scripts": {
+    "vendor:fetch": "node tools/fetch-vendor.mjs",
+    "web:serve": "node tools/local-server.mjs",
+    "data:customers": "node tools/import-customers.mjs",
+    "app:list": "node tools/build-app.mjs list",
+    "app:user": "node tools/build-app.mjs user",
+    "app:staff": "node tools/build-app.mjs staff",
+    "mobile:add": "cap add android",
+    "mobile:sync": "cap sync android",
+    "mobile:apk:user": "npm run app:user && npm run mobile:sync && node tools/set-android-version.mjs user && node tools/run-gradle.mjs user assembleDebug",
+    "mobile:apk:staff": "npm run app:staff && npm run mobile:sync && node tools/set-android-version.mjs staff && node tools/run-gradle.mjs staff assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  }
+}

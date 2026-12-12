@@ -1,0 +1,25 @@
+# รับข้อมูลจาก Gateway (Dragino LPS8N) ผ่าน Semtech UDP Packet Forwarder พอร์ต 1700
+# ตั้งค่าที่ Gateway: server address = IP ของ PC นี้, port up/down = 1700, frequency plan = AS923
+
+[backend]
+  type="semtech_udp"
+
+  [backend.semtech_udp]
+    udp_bind="0.0.0.0:1700"
+
+[integration]
+  marshaler="protobuf"
+
+  [integration.mqtt]
+    # prefix "as923" ต้องตรงกับ topic_prefix ใน chirpstack/region_as923.toml
+    event_topic_template="as923/gateway/{{ .GatewayID }}/event/{{ .EventType }}"
+    state_topic_template="as923/gateway/{{ .GatewayID }}/state/{{ .StateType }}"
+    command_topic_template="as923/gateway/{{ .GatewayID }}/command/#"
+
+    [integration.mqtt.auth]
+      type="generic"
+
+      [integration.mqtt.auth.generic]
+        servers=["tcp://mosquitto:1883"]
+        username=""
+        password=""

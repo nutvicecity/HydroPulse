@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>บัญชีของฉัน · TKT Login</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/base.js"></script>
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="page">
+  <h1>บัญชีของฉัน</h1>
+  <p class="lead">ข้อมูลบัญชีและความปลอดภัยของคุณ</p>
+
+  <div class="banner good" id="welcome" role="status" hidden>🎉 สร้างบัญชีสำเร็จ! ตั้งรูปโปรไฟล์ของคุณได้ที่ด้านล่าง (ตอนนี้ได้อวตาร์สุ่มให้ไว้ก่อน) แล้วกลับไปเลือกชมแอปที่ <a class="link" href="./">หน้าแรก</a></div>
+  <div class="banner" id="mustChange" hidden>ผู้ดูแลระบบตั้งรหัสผ่านชั่วคราวให้คุณ กรุณาเปลี่ยนรหัสผ่านใหม่ด้านล่างก่อนใช้งานต่อ</div>
+
+  <section class="card" aria-labelledby="h-profile">
+    <div class="profile">
+      <div id="avatarNow"></div>
+      <div><h2 id="h-profile"></h2><div class="lead" id="roleLine"></div></div>
+    </div>
+    <dl class="kv" id="kv"></dl>
+  </section>
+
+  <section class="card" id="profile-picture" aria-labelledby="h-avatar">
+    <h2 id="h-avatar">รูปโปรไฟล์</h2>
+    <p class="lead">เลือกอวตาร์ หรืออัปโหลดรูปของคุณเอง รูปนี้จะแสดงในเว็บสโตร์และทุกระบบที่ใช้บัญชีนี้</p>
+    <div class="avatar-edit">
+      <div id="avPreview" aria-live="polite"></div>
+      <div>
+        <div class="seg" role="tablist">
+          <button type="button" role="tab" data-avtab="presets" aria-selected="true">เลือกอวตาร์ (20)</button>
+          <button type="button" role="tab" data-avtab="upload" aria-selected="false">อัปโหลดรูป</button>
+        </div>
+        <div id="avPresets" class="av-grid"></div>
+        <div id="avUpload" hidden>
+          <label class="drop" id="avDrop">
+            <b>เลือกรูปจากเครื่อง หรือลากรูปมาวางที่นี่</b>
+            <span>PNG, JPG, WebP · ไม่เกิน 15 MB · ระบบจะตัดเป็นรูปวงกลม</span>
+            <input type="file" id="avFile" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <div class="cropwrap" id="avCropWrap" hidden>
+            <canvas id="avCanvas" width="240" height="240" aria-label="จัดตำแหน่งรูป ลากเพื่อเลื่อน"></canvas>
+            <div class="zoomrow"><span>ซูม</span><input type="range" id="avZoom" min="100" max="300" value="100" aria-label="ซูมรูป"></div>
+            <div class="row-btns">
+              <button type="button" class="btn btn-ghost sm" id="avCropCancel">เลือกรูปใหม่</button>
+              <button type="button" class="btn btn-primary sm" id="avCropApply">ใช้รูปนี้</button>
+            </div>
+          </div>
+        </div>
+        <p class="pstate" id="avState"></p>
+        <p class="err" id="avMsg" role="alert"></p>
+        <div class="row-btns">
+          <button type="button" class="btn btn-primary" id="avSave" disabled>บันทึกรูปโปรไฟล์</button>
+          <button type="button" class="btn btn-ghost" id="avClear">ลบรูป (ใช้ตัวอักษรแทน)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="systems-card" aria-labelledby="h-systems">
+    <h2 id="h-systems">สิทธิ์เข้าถึงระบบ</h2>
+    <p class="lead" id="sysLead"></p>
+    <div id="sysChips" class="chips"></div>
+    <form id="codeForm" novalidate hidden>
+      <label class="field mt">มีรหัสสิทธิ์จากผู้ดูแลระบบ?
+        <input id="codeInput" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX">
+        <span class="hint">รหัสใช้ได้ครั้งเดียว ใส่แล้วสิทธิ์จะเพิ่มให้บัญชีนี้ทันที</span>
+      </label>
+      <p class="err" id="codeMsg" role="alert"></p>
+      <button class="btn btn-primary" type="submit">ใช้รหัส</button>
+    </form>
+  </section>
+
+  <div class="grid2">
+    <form class="card" id="nameForm" novalidate>
+      <h2>ชื่อที่แสดง</h2>
+      <p class="lead">ชื่อนี้แสดงในระบบและบันทึกกิจกรรม</p>
+      <label class="field">ชื่อที่แสดง<input id="displayName" maxlength="80" autocomplete="name" required></label>
+      <p class="err" id="nameMsg" role="alert"></p>
+      <button class="btn btn-primary" type="submit">บันทึกชื่อ</button>
+    </form>
+
+    <form class="card" id="pwForm" novalidate>
+      <h2>เปลี่ยนรหัสผ่าน</h2>
+      <p class="lead">เปลี่ยนแล้ว อุปกรณ์อื่นที่ล็อกอินค้างอยู่จะถูกออกจากระบบ</p>
+      <label class="field">รหัสผ่านปัจจุบัน
+        <span class="pw"><input id="pwCurrent" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="pwCurrent" aria-pressed="false" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button></span>
+      </label>
+      <label class="field">รหัสผ่านใหม่
+        <span class="pw"><input id="pwNext" type="password" autocomplete="new-password" required><button type="button" class="eye" data-eye="pwNext" aria-pressed="false" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button></span>
+        <span class="hint">อย่างน้อย 8 ตัวอักษร และต้องไม่เหมือนชื่อผู้ใช้</span>
+      </label>
+      <label class="field">ยืนยันรหัสผ่านใหม่<input id="pwNext2" type="password" autocomplete="new-password" required></label>
+      <p class="err" id="pwMsg" role="alert"></p>
+      <button class="btn btn-primary" type="submit">เปลี่ยนรหัสผ่าน</button>
+    </form>
+  </div>
+</main>
+<script src="js/avatars.js"></script>
+<script src="js/common.js"></script>
+<script src="js/account.js"></script>
+<script src="js/sitelinks.js"></script>
+</body>
+</html>

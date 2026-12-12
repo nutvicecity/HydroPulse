@@ -1,0 +1,159 @@
+diff --git a/web/infra/css/app.css b/web/infra/css/app.css
+index 15c1e5a..288ceb5 100644
+--- a/web/infra/css/app.css
++++ b/web/infra/css/app.css
+@@ -648,3 +648,19 @@ html[data-theme="ember"] .ring-track { stroke: rgba(255, 255, 255, .10); }
+ .pole-pop .row { margin-top: 10px; }
+ #svActiveNameIn { flex: 1; min-width: 0; font-weight: 600; }
+ .sv-tools { padding: 2px 2px 0; }
++
++/* ---------- จุดบนเส้นถนน (ลากแก้ไข / คลิกขวาลบ) ---------- */
++.pt-dot { width: 14px; height: 14px; border-radius: 50%; background: #0b1220; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .55); box-sizing: border-box; }
++.pt-dot.big { width: 18px; height: 18px; }
++.pt-dot.edit { cursor: grab; } .pt-dot.edit:hover { background: #FF3DCB; transform: scale(1.2); }
++.leaflet-marker-draggable:active .pt-dot.edit { cursor: grabbing; }
++html[data-theme="light"] .pt-dot { border-color: #fff; }
++.sv-exports { margin-top: 6px; }
++
++/* ---------- ช่างประจำแถบข้าง: ติดที่มุมซ้ายล่างของหน้าจอ ไม่เลื่อนตามหน้า อยู่ใต้ตัวหนังสือ ---------- */
++.rail > * { position: relative; z-index: 1; }
++.rail > .rail-mascot {
++  position: fixed; left: 22px; bottom: 0; z-index: 0; width: auto; height: clamp(150px, 31vh, 250px);
++  pointer-events: none; user-select: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45));
++}
++@media (max-height: 640px), (max-width: 1100px) { .rail > .rail-mascot { display: none; } }
+diff --git a/web/infra/index.html b/web/infra/index.html
+index 80fe197..298c7b8 100644
+--- a/web/infra/index.html
++++ b/web/infra/index.html
+@@ -39,6 +39,7 @@
+       <button class="nav-btn" data-view="survey"><i class="fas fa-person-walking-arrow-right"></i><span>วาดถนน & พิกัดไฟ</span></button>
+       <button class="nav-btn" data-view="systems"><i class="fas fa-diagram-project"></i><span>ระบบของกองช่าง</span></button>
+     </nav>
++    <img class="rail-mascot" src="images/engineer.png" alt="" aria-hidden="true" decoding="async">
+     <div class="rail-foot">
+       <div class="motto">“เมืองน่าอยู่ โครงสร้างพร้อม บริการด้วยใจ”</div>
+       <div class="ver">v0.2 · เริ่มใช้งานจริง</div>
+@@ -347,6 +348,10 @@
+             <div class="card-head"><h2><i class="fas fa-database"></i> ข้อมูลที่บันทึกในเครื่องนี้</h2><span class="muted small" id="svCount"></span></div>
+             <ul class="sv-saved" id="svSaved"></ul>
+             <button class="btn wide" id="svExport"><i class="fas fa-file-export"></i> ส่งออก GeoJSON (นำเข้า PostGIS)</button>
++            <div class="sv-actions sv-exports">
++              <button class="btn sm" id="svExportCsv" type="button"><i class="fas fa-file-csv"></i> ส่งออก CSV</button>
++              <button class="btn sm" id="svExportPdf" type="button"><i class="fas fa-file-pdf"></i> ส่งออก PDF / พิมพ์</button>
++            </div>
+           </div>
+         </div>
+       </div>
+@@ -372,6 +377,7 @@
+   <script src="js/roads.js"></script>
+   <script src="js/router.js"></script>
+   <script src="js/survey.js"></script>
++  <script src="js/survey-export.js"></script>
+   <script src="js/lights.js"></script>
+   <script src="js/charts.js"></script>
+   <script src="js/app.js"></script>
+diff --git a/web/infra/js/survey.js b/web/infra/js/survey.js
+index 468a3c7..f12609f 100644
+--- a/web/infra/js/survey.js
++++ b/web/infra/js/survey.js
+@@ -176,6 +176,7 @@ TKT.Survey = (() => {
+     else if (!draft) t = "กด “เริ่มวาดเส้นถนน” ที่แผงด้านขวา แล้วคลิกบนแผนที่เพื่อวางจุด";
+     else if ($("svSnap").checked && TKT.Router.size().edges) t = draft.points.length ? `กำลังวาด · ${draft.points.length} จุด — เส้นวิ่งตามแนวถนนไปหาเคอร์เซอร์ คลิกเพื่อยืนยันจุด${draft.points.length >= 2 ? " · กด “จบเส้น” เมื่อเสร็จ" : ""}` : "คลิกจุดเริ่มต้นบนถนน — จากนั้นเส้นจะวิ่งตามแนวถนนไปหาเคอร์เซอร์";
+     else t = `กำลังวาด · ${draft.points.length} จุด — คลิกบนแผนที่เพื่อต่อเส้น${draft.points.length >= 2 ? " แล้วกด “จบเส้น”" : ""}`;
++    if ($("svTapMode").checked && (mode === "pole" || draft || lines.length)) t += " · ลากจุดเพื่อแก้ไข · คลิกขวาที่จุดเพื่อลบ";
+     el.textContent = t; el.hidden = !t;
+   }
+ 
+@@ -532,15 +533,57 @@ TKT.Survey = (() => {
+   // ---------------------------------------------------------------------------
+   // Render
+   // ---------------------------------------------------------------------------
+-  function drawLine(group, line, numbered) {
++  // วาดเส้น + จุด: ลากจุดเพื่อแก้ไข · คลิกขวาที่จุดเพื่อลบ (เหมือนแอปวาดเส้นท่อของระบบประปา)
++  //   editable = true → จุดลากได้/คลิกขวาลบได้ · draft = เส้นที่กำลังสำรวจ, ไม่ใช่ = เส้นที่บันทึกแล้ว
++  function drawLine(group, line, numbered, editable) {
++    const polys = [];
++    const redraw = () => { if (line === draft) renderDraft(); else renderSaved(); };
+     line.segments.forEach((s, i) => {
+-      const a = line.points[i], b = line.points[i + 1], t = T(s.type);
+-      L.polyline(segCoords(line.points, i), { color: t.color, weight: 6, opacity: .95, dashArray: t.dash }).addTo(group)
++      const t = T(s.type);
++      polys[i] = L.polyline(segCoords(line.points, i), { color: t.color, weight: 6, opacity: .95, dashArray: t.dash }).addTo(group)
+         .bindPopup(`<b>${esc(lineName(line))}</b><br>ช่วงที่ ${i + 1}: ${t.label} · สภาพ${TKT.roadConditions[s.cond]?.label || "-"}<br>ยาว ${fmtLen(segLen(line.points, i))}`);
+     });
+-    line.points.forEach((p, i) => L.circleMarker([p.lat, p.lng], { radius: numbered ? 7 : 4, color: "#fff", weight: 2, fillColor: "#0b1220", fillOpacity: 1 })
+-      .addTo(group).bindTooltip(numbered ? `${i + 1}${p.label ? " · " + esc(p.label) : ""}` : (p.label ? esc(p.label) : `จุด ${i + 1}`),
+-        { permanent: !!numbered, direction: "top", offset: [0, -6], className: "survey-tip" }));
++    line.points.forEach((p, i) => {
++      const m = L.marker([p.lat, p.lng], {
++        draggable: !!editable, keyboard: false,
++        icon: L.divIcon({ className: "", html: `<div class="pt-dot${numbered ? " big" : ""}${editable ? " edit" : ""}"></div>`, iconSize: numbered ? [18, 18] : [14, 14], iconAnchor: numbered ? [9, 9] : [7, 7] })
++      }).addTo(group).bindTooltip(numbered ? `${i + 1}${p.label ? " · " + esc(p.label) : ""}` : (p.label ? esc(p.label) : `จุด ${i + 1}`),
++        { permanent: !!numbered, direction: "top", offset: [0, -8], className: "survey-tip" });
++      if (!editable) return;
++      m.on("drag", () => {
++        const ll = m.getLatLng();
++        if (polys[i - 1]) polys[i - 1].setLatLngs([[line.points[i - 1].lat, line.points[i - 1].lng], [ll.lat, ll.lng]]);
++        if (polys[i]) polys[i].setLatLngs([[ll.lat, ll.lng], [line.points[i + 1].lat, line.points[i + 1].lng]]);
++      });
++      m.on("dragend", ev => {
++        let ll = m.getLatLng();
++        const sn = $("svSnap").checked && !(ev.originalEvent && ev.originalEvent.altKey) ? snapAt(ll, SNAP_PX, line !== draft) : null;
++        if (sn) ll = L.latLng(sn.lat, sn.lng);
++        p.lat = +ll.lat.toFixed(7); p.lng = +ll.lng.toFixed(7); p.acc = null; p.movedAt = new Date().toISOString();
++        // จุดหักตามแนวถนนของช่วงที่ติดกับจุดนี้ใช้ไม่ได้แล้ว → ลากเส้นตรงแทน
++        delete p.via; if (line.points[i + 1]) delete line.points[i + 1].via;
++        line.editedAt = p.movedAt;
++        changed(); redraw();
++      });
++      m.on("contextmenu", ev => {
++        if (ev.originalEvent) { L.DomEvent.preventDefault(ev.originalEvent); L.DomEvent.stopPropagation(ev.originalEvent); }
++        removePoint(line, i);
++      });
++    });
++  }
++
++  // ลบจุดที่ i ของเส้น: ช่วงที่ติดกันรวมเป็นช่วงเดียว (ใช้ชนิด/สภาพของช่วงก่อนหน้า) · เส้นที่บันทึกแล้วต้องเหลืออย่างน้อย 2 จุด
++  function removePoint(line, i) {
++    const saved = line !== draft;
++    if (saved && line.points.length <= 2) { toast("เส้นนี้เหลือ 2 จุดแล้ว — ลบทั้งเส้นได้จากรายการ “ข้อมูลที่บันทึกในเครื่องนี้”"); return; }
++    line.points.splice(i, 1);
++    if (line.segments.length) line.segments.splice(i === 0 ? 0 : Math.min(i, line.segments.length - 1), 1);
++    if (line.points[0]) delete line.points[0].via;
++    if (line.points[i]) delete line.points[i].via;
++    line.editedAt = new Date().toISOString();
++    changed();
++    if (saved) renderSaved(); else renderDraft();
++    toast(`ลบจุดที่ ${i + 1} แล้ว`);
+   }
+ 
+   function renderPanels() {
+@@ -563,7 +606,7 @@ TKT.Survey = (() => {
+     if (!draft) return;
+     if (document.activeElement !== $("svActiveNameIn")) $("svActiveNameIn").value = draft.name || "";
+     $("svActiveStat").textContent = `${draft.points.length} จุด · ${fmtLen(lenOf(draft.points))}`;
+-    if (map) drawLine(draftLayer, draft, true);
++    if (map) drawLine(draftLayer, draft, true, true);
+     updateHint();
+     const opt = (src, sel) => Object.entries(src).map(([id, v]) => `<option value="${id}"${id === sel ? " selected" : ""}>${v.label}</option>`).join("");
+     const typeSrc = Object.fromEntries(TYPES.map(id => [id, T(id)]));
+@@ -616,13 +659,17 @@ TKT.Survey = (() => {
+   function renderSaved() {
+     if (savedLayer) {
+       savedLayer.clearLayers();
+-      lines.forEach(l => drawLine(savedLayer, l, false));
+       const edit = $("svTapMode").checked;
++      lines.forEach(l => drawLine(savedLayer, l, false, edit));
+       poles.forEach((p, i) => {
+         const m = L.marker([p.lat, p.lng], { draggable: edit, icon: L.divIcon({ className: "", html: `<div class="pole-dot${edit ? " edit" : ""}"></div>`, iconSize: [16, 16], iconAnchor: [8, 8] }) })
+           .addTo(savedLayer).bindTooltip(`เสา ${i + 1}${p.road ? " · " + esc(p.road) : ""}`, { direction: "top", className: "survey-tip", offset: [0, -8] })
+           .bindPopup(poleHtml(p, i), { minWidth: 250, maxWidth: 300, offset: [0, -6] });
+         m.on("popupopen", ev => bindPolePopup(ev.popup.getElement(), p, m));
++        if (edit) m.on("contextmenu", ev => {
++          if (ev.originalEvent) { L.DomEvent.preventDefault(ev.originalEvent); L.DomEvent.stopPropagation(ev.originalEvent); }
++          poles = poles.filter(x => x.id !== p.id); changed(); renderSaved(); toast("ลบเสาไฟแล้ว");
++        });
+         m.on("dragend", e => {
+           let ll = m.getLatLng();
+           const sn = $("svSnap").checked && !(e.originalEvent && e.originalEvent.altKey) ? snapAt(ll) : null;

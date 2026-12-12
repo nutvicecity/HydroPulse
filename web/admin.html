@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน้าแอดมิน | TKT Water Smart System</title>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="icon" type="image/png" href="images/hydropulse_logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/theme3d.css">
+  <script src="js/base.js"></script>
+</head>
+<body>
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-badge">
+        <img src="images/hydropulse_logo.png" alt="โลโก้ TKT Water Smart System" class="brand-logo-img">
+      </div>
+      <div class="brand-titles">
+        <h1>หน้าแอดมิน</h1>
+        <p>TKT Water Smart System เทศบาลตำบลท่าคันโท</p>
+      </div>
+    </div>
+    <a class="adm-back" href="./"><i class="fas fa-arrow-left"></i> กลับแอปหลัก</a>
+  </header>
+
+  <div class="adm-layout">
+    <nav class="adm-nav" role="tablist" aria-label="เมนูหน้าแอดมิน">
+      <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true"><i class="fas fa-gauge-high"></i> ภาพรวม</button>
+      <button type="button" role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1"><i class="fas fa-users-gear"></i> ผู้ใช้งานระบบ</button>
+      <button type="button" role="tab" id="tab-customers" aria-controls="panel-customers" aria-selected="false" tabindex="-1"><i class="fas fa-address-book"></i> ทะเบียนผู้ใช้น้ำ</button>
+      <button type="button" role="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1"><i class="fas fa-clock-rotate-left"></i> บันทึกกิจกรรม</button>
+    </nav>
+
+    <main class="adm-main">
+      <!-- ภาพรวม -->
+      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <h2>ภาพรวมระบบ</h2>
+        <div class="adm-notice" id="lanNotice" hidden>
+          <i class="fas fa-triangle-exclamation"></i>
+          <div><b>เซิร์ฟเวอร์เปิดในโหมด LAN ผ่าน http</b><br>รหัสผ่านและข้อมูลไม่ได้เข้ารหัสระหว่างทาง ใช้เฉพาะในเครือข่ายที่เชื่อถือได้ ก่อนใช้งานจริงต้องเปิด HTTPS</div>
+        </div>
+        <div class="adm-stats" id="statGrid"></div>
+        <div class="adm-columns">
+          <div class="adm-card">
+            <h3>ผู้ใช้น้ำแยกตามหมู่</h3>
+            <div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>หมู่ที่</th><th class="r">จำนวนราย</th></tr></thead><tbody id="villageRows"></tbody></table></div>
+          </div>
+          <div class="adm-card">
+            <h3>กิจกรรมล่าสุด</h3>
+            <ul class="adm-activity" id="recentActivity"></ul>
+            <button type="button" class="adm-link" id="seeAllAudit">ดูทั้งหมด <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ผู้ใช้งานระบบ -->
+      <section id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+        <div class="adm-head">
+          <h2>ผู้ใช้งานระบบ</h2>
+          <button type="button" class="adm-btn is-primary" id="addUserBtn"><i class="fas fa-user-plus"></i> เพิ่มผู้ใช้</button>
+        </div>
+        <p class="adm-status" id="usersMsg" role="status"></p>
+        <div class="adm-card adm-flush">
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>ผู้ใช้</th><th>สิทธิ์</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th class="r">จัดการ</th></tr></thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <dl class="adm-roles">
+          <div><dt>ผู้ดูแลระบบ</dt><dd>ทำได้ทุกอย่าง รวมถึงจัดการผู้ใช้และแก้บัญชีรับเงิน</dd></div>
+          <div><dt>การเงิน</dt><dd>ยืนยันรับชำระค่าน้ำ พิมพ์บิล · แก้บัญชีรับเงินและวาดเส้นท่อไม่ได้</dd></div>
+          <div><dt>เจ้าหน้าที่</dt><dd>สำรวจและวาดเส้นท่อ ดูข้อมูล · ยืนยันรับเงินไม่ได้</dd></div>
+        </dl>
+      </section>
+
+      <!-- ทะเบียนผู้ใช้น้ำ -->
+      <section id="panel-customers" role="tabpanel" aria-labelledby="tab-customers" hidden>
+        <div class="adm-head">
+          <h2>ทะเบียนผู้ใช้น้ำ</h2>
+          <span class="adm-muted" id="customerSource"></span>
+        </div>
+        <div class="adm-filters">
+          <label class="sr-only" for="customerSearch">ค้นหาผู้ใช้น้ำ</label>
+          <input type="search" id="customerSearch" placeholder="ค้นหาเลขสมาชิก ชื่อ หรือเลขมาตร">
+          <label class="sr-only" for="villageFilter">กรองตามหมู่</label>
+          <select id="villageFilter"><option value="">ทุกหมู่</option></select>
+          <button type="button" class="adm-btn" id="regListBtn"><i class="fas fa-print"></i> พิมพ์/ส่งออกรายชื่อ</button>
+        </div>
+        <div class="adm-card adm-flush">
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>เลขสมาชิก</th><th>ชื่อ</th><th>ที่อยู่</th><th>เลขมาตร</th><th>ประเภท</th><th>สถานะ</th><th class="r">แอปผู้ใช้น้ำ</th></tr></thead>
+              <tbody id="customerRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="adm-pager">
+          <span id="customerCount" role="status"></span>
+          <div>
+            <button type="button" class="adm-btn" id="prevPage"><i class="fas fa-chevron-left"></i> ก่อนหน้า</button>
+            <button type="button" class="adm-btn" id="nextPage">ถัดไป <i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- บันทึกกิจกรรม -->
+      <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+        <div class="adm-head">
+          <h2>บันทึกกิจกรรม</h2>
+          <button type="button" class="adm-btn" id="reloadAudit"><i class="fas fa-rotate"></i> โหลดใหม่</button>
+        </div>
+        <div class="adm-card adm-flush">
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>เวลา</th><th>ผู้กระทำ</th><th>กิจกรรม</th><th>รายละเอียด</th><th>IP</th></tr></thead>
+              <tbody id="auditRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- รหัสเชื่อมแอปผู้ใช้น้ำ -->
+  <dialog class="auth-dialog" id="claimDialog">
+    <form novalidate>
+      <h2>รหัสผูกบัญชีผู้ใช้น้ำ</h2>
+      <p class="auth-dialog-note" id="claimWho"></p>
+      <div id="claimConfirm">
+        <p class="auth-dialog-note">ผู้ใช้น้ำสมัครบัญชีในแอป แล้วใส่รหัสนี้เพื่อผูกบัญชีกับเลขสมาชิกรายนี้ รหัสใช้ได้ครั้งเดียว หมดอายุใน 14 วัน เลขสมาชิกหนึ่งผูกได้กับหนึ่งบัญชี</p>
+      </div>
+      <div id="claimResult" hidden>
+        <div class="adm-claim-code" id="claimCode" aria-live="polite"></div>
+        <p class="auth-dialog-note" id="claimNote"></p>
+      </div>
+      <p class="auth-dialog-error" role="alert"></p>
+      <div class="auth-dialog-actions">
+        <button type="button" data-close>ปิด</button>
+        <button type="button" id="claimCopy" hidden>คัดลอกรหัส</button>
+        <button type="submit" class="is-primary" id="claimGo">สร้างรหัส</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- เพิ่มผู้ใช้ -->
+  <dialog class="auth-dialog" id="userDialog">
+    <form novalidate>
+      <h2>เพิ่มผู้ใช้</h2>
+      <label>ชื่อที่แสดง<input type="text" name="displayName" maxlength="80" autocomplete="off"></label>
+      <label>ชื่อผู้ใช้ (อังกฤษตัวเล็ก ตัวเลข . _ -)<input type="text" name="username" maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
+      <label>สิทธิ์
+        <select name="role"><option value="staff">เจ้าหน้าที่</option><option value="finance">การเงิน</option><option value="admin">ผู้ดูแลระบบ</option></select>
+      </label>
+      <label>รหัสผ่านชั่วคราว
+        <span class="adm-pw-row"><input type="text" name="password" autocomplete="off" spellcheck="false" required><button type="button" class="adm-btn" data-generate>สุ่มรหัส</button></span>
+      </label>
+      <p class="auth-dialog-note">แจ้งรหัสนี้ให้ผู้ใช้โดยตรง ระบบจะบังคับให้ตั้งรหัสใหม่เมื่อเข้าใช้ครั้งแรก</p>
+      <p class="auth-dialog-error" role="alert"></p>
+      <div class="auth-dialog-actions">
+        <button type="button" data-close>ยกเลิก</button>
+        <button type="submit" class="is-primary">เพิ่มผู้ใช้</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ตั้งรหัสผ่านใหม่ -->
+  <dialog class="auth-dialog" id="resetDialog">
+    <form novalidate>
+      <h2>ตั้งรหัสผ่านใหม่</h2>
+      <p class="auth-dialog-note" id="resetWho"></p>
+      <label>รหัสผ่านชั่วคราว
+        <span class="adm-pw-row"><input type="text" name="password" autocomplete="off" spellcheck="false" required><button type="button" class="adm-btn" data-generate>สุ่มรหัส</button></span>
+      </label>
+      <p class="auth-dialog-note">อุปกรณ์ที่ผู้ใช้ล็อกอินค้างไว้จะถูกออกจากระบบ</p>
+      <p class="auth-dialog-error" role="alert"></p>
+      <div class="auth-dialog-actions">
+        <button type="button" data-close>ยกเลิก</button>
+        <button type="submit" class="is-primary">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ยืนยันลบ -->
+  <dialog class="auth-dialog" id="deleteDialog">
+    <form novalidate>
+      <h2>ลบผู้ใช้</h2>
+      <p class="auth-dialog-note" id="deleteWho"></p>
+      <p class="auth-dialog-error" role="alert"></p>
+      <div class="auth-dialog-actions">
+        <button type="button" data-close>ยกเลิก</button>
+        <button type="submit" class="is-danger">ลบผู้ใช้</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/customers.js"></script>
+  <script src="js/villages.js"></script>
+  <script src="js/registry.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app-update.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/maintenance.js"></script>
+  <script src="js/sitelinks.js"></script>
+</body>
+</html>

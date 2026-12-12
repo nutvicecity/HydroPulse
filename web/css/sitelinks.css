@@ -1,0 +1,29 @@
+/* ปุ่มคู่ "หน้าแรก | สโตร์" (js/sitelinks.js) — มีสำเนาเหมือนกันสองที่ (TKT web/css/ และ Log in by Toe public/css/) */
+.tkt-sitelinks { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.tkt-sitelinks a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; white-space: nowrap;
+  font: 600 13.5px/1 "Prompt", "Noto Sans Thai", "Sarabun", system-ui, sans-serif; text-decoration: none;
+  color: #fff; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .3); transition: background .15s;
+}
+.tkt-sitelinks a:hover { background: rgba(255, 255, 255, .3); }
+.tkt-sitelinks a[aria-current="page"] { background: #fff; color: #0d3b66; border-color: #fff; }
+.tkt-sitelinks svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* หน้าพื้นสว่าง/มืดของระบบอื่น (Log in by Toe, สโตร์) ใช้สีตามธีมของหน้านั้น */
+.tkt-sitelinks.on-light a { color: var(--text, #14141c); background: var(--surface-2, #eeeef4); border-color: var(--line, rgba(20, 20, 40, .12)); }
+.tkt-sitelinks.on-light a:hover { background: var(--accent-soft, rgba(91, 75, 255, .12)); }
+.tkt-sitelinks.on-light a[aria-current="page"] { background: var(--accent, #5b4bff); color: #fff; border-color: transparent; }
+
+/* ไม่มีแถบบนให้วาง: ปุ่มลอยมุมขวาบน */
+.tkt-sitelinks.floating { position: fixed; top: 10px; right: 12px; z-index: 2147483000; padding: 4px; border-radius: 999px; background: var(--surface, #fff); box-shadow: 0 2px 12px rgba(0, 0, 0, .18); }
+
+/* หัวสโตร์มีเมนูเยอะ: จอไม่กว้างมากให้เหลือไอคอน (ชื่ออยู่ในคำอธิบายเมื่อชี้) */
+@media (max-width: 1500px) {
+  .tkt-sitelinks.compact a span { display: none; }
+  .tkt-sitelinks.compact a { padding: 8px; }
+}
+
+@media (max-width: 640px) {
+  .tkt-sitelinks a span { display: none; }
+  .tkt-sitelinks a { padding: 8px; }
+}

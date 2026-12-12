@@ -1,0 +1,9 @@
+{
+  "name": "tkt-server-tools",
+  "private": true,
+  "description": "Optional dependency of tools/local-server.mjs: only the AI meter-reading endpoint needs it. Everything else runs on plain Node.",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.5.0"
+  }
+}

@@ -1,0 +1,3 @@
+คัดลอกจาก repo nutvicecity/Log-in-by-Toe ด้วย tools/sync-login.mjs — ห้ามแก้ไฟล์ในโฟลเดอร์นี้ตรง ๆ (แก้ที่ Log-in-by-Toe แล้วคัดลอกใหม่)
+รันบนเครื่องเซิร์ฟเวอร์ด้วย tools/login-run.cmd (ข้อมูลบัญชีอยู่นอก repo ที่ <root>\login-data)
+commit: 0c62522 2026-12-10 Roles: admin / executive / director / head / staff (collector) / user

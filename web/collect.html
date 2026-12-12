@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดเก็บค่าน้ำประปา | TKT Water Smart System</title>
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="icon" type="image/png" href="images/hydropulse_logo.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/collect.css">
+  <link rel="stylesheet" href="css/theme3d.css">
+  <script src="js/base.js"></script>
+  <script src="js/fit-text.js" defer></script>
+</head>
+<body class="collect-page">
+  <header class="top-navbar">
+    <div class="brand-container">
+      <div class="brand-logo-badge">
+        <img src="images/hydropulse_logo.png" alt="โลโก้ TKT Water Smart System" class="brand-logo-img">
+      </div>
+      <div class="brand-titles">
+        <h1>จัดเก็บค่าน้ำประปา</h1>
+        <p>กองการประปา เทศบาลตำบลท่าคันโท</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="col-layout">
+    <nav class="col-tabs" role="tablist" aria-label="เมนูงานจัดเก็บ">
+      <button type="button" role="tab" data-tab="dash" aria-selected="true"><i class="fas fa-chart-column"></i> แดชบอร์ด</button>
+      <button type="button" role="tab" data-tab="invoice" aria-selected="false" data-write><i class="fas fa-file-invoice"></i> ใบแจ้งหนี้</button>
+      <button type="button" role="tab" data-tab="pay" aria-selected="false" data-write><i class="fas fa-cash-register"></i> รับชำระเงิน</button>
+      <button type="button" role="tab" data-tab="remit" aria-selected="false" data-write><i class="fas fa-file-signature"></i> นำส่งเงินประจำวัน</button>
+      <button type="button" role="tab" data-tab="entry" aria-selected="false" data-write><i class="fas fa-pen-to-square"></i> จดมิเตอร์</button>
+      <button type="button" role="tab" data-tab="members" aria-selected="false" data-write><i class="fas fa-address-book"></i> รายชื่อผู้ใช้น้ำ</button>
+      <button type="button" role="tab" data-tab="reports" aria-selected="false"><i class="fas fa-file-lines"></i> รายงาน</button>
+      <button type="button" role="tab" data-tab="settings" aria-selected="false" data-admin><i class="fas fa-gear"></i> ตั้งค่า</button>
+    </nav>
+
+    <main class="col-main">
+      <p class="col-msg" id="colMsg" role="status" hidden></p>
+
+      <!-- กรอกเลขมิเตอร์ด้วยมือ (js/collect-entry.js) -->
+      <section class="col-panel" data-panel="entry" hidden>
+        <div class="col-card">
+          <h3><i class="fas fa-pen-to-square"></i> กรอกเลขมิเตอร์ด้วยมือ <small class="col-updated">กรอกจากสมุดจด/ใบจด หรือแก้เลขที่จดผิด — กติกาเดียวกับแอปเจ้าหน้าที่</small></h3>
+          <div class="col-toolbar">
+            <input type="search" id="entSearch" placeholder="ค้นหา ชื่อ / เลขสมาชิก / เลขมาตร / บ้านเลขที่ เช่น 20/2 ม.1 (กด Enter เลือกรายแรก)" autocomplete="off" aria-label="ค้นหาผู้ใช้น้ำ">
+            <label>รอบที่จด <select id="entPeriod"></select></label>
+          </div>
+          <div class="ent-results" id="entResults"></div>
+          <form id="entForm" class="ent-form" hidden>
+            <div class="ent-who" id="entWho"></div>
+            <div class="ent-grid">
+              <label>เลขมิเตอร์ครั้งก่อน (แก้ไม่ได้)<input type="text" id="entPrev" class="col-input" readonly></label>
+              <label>เลขมิเตอร์ครั้งนี้ (ลบ.ม.)<input type="text" id="entCurrent" class="col-input" inputmode="numeric" autocomplete="off" placeholder="เฉพาะตัวเลข"></label>
+            </div>
+            <p class="ent-hint" id="entHint" role="status" hidden></p>
+            <p class="ent-note" id="entExisting" hidden></p>
+            <p class="ent-note" id="entBaselineNote" hidden>ไม่พบเลขมิเตอร์ครั้งก่อนของรายนี้ — จะบันทึกเป็น <b>เลขตั้งต้น</b> (ไม่คิดเงิน) เพื่อใช้เป็นเลขครั้งก่อนในรอบถัดไป</p>
+            <div class="ent-actions">
+              <button type="submit" class="col-btn primary" id="entSave" disabled><i class="fas fa-floppy-disk"></i> บันทึกเลขมิเตอร์</button>
+              <button type="button" class="col-btn" id="entCancel">ยกเลิก</button>
+            </div>
+          </form>
+        </div>
+        <div class="col-card">
+          <h3><i class="fas fa-clock-rotate-left"></i> ที่กรอกวันนี้ (บัญชีนี้)</h3>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>เวลา</th><th>ผู้ใช้น้ำ</th><th>รอบ</th><th class="r">เลขมิเตอร์</th><th class="r">ใช้น้ำ (ลบ.ม.)</th><th class="r">ค่าน้ำ (บาท)</th><th>สถานะ</th><th></th></tr></thead>
+            <tbody id="entRecent"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- รายชื่อผู้ใช้น้ำ (js/registry.js) -->
+      <section class="col-panel" data-panel="members" hidden>
+        <div class="col-toolbar">
+          <input type="search" id="memSearch" placeholder="ค้นหา ชื่อ / เลขสมาชิก / เลขมาตร / บ้านเลขที่ เช่น 20/2 ม.1" autocomplete="off" aria-label="ค้นหาผู้ใช้น้ำ" style="flex:1 1 260px;min-width:0">
+          <select id="memVillage" aria-label="กรองตามหมู่"><option value="">ทุกหมู่</option></select>
+          <label class="col-check"><input type="checkbox" id="memOff"> เฉพาะที่ยกเลิก</label>
+          <button type="button" class="col-btn primary" id="memAdd" data-write><i class="fas fa-user-plus"></i> เพิ่มผู้ใช้น้ำ</button>
+          <button type="button" class="col-btn" id="memPrint"><i class="fas fa-print"></i> พิมพ์/ส่งออกรายชื่อ</button>
+        </div>
+        <div class="col-card">
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>เลขสมาชิก</th><th>ชื่อ-นามสกุล</th><th>ที่อยู่</th><th>เลขมาตร</th><th></th></tr></thead>
+            <tbody id="memRows"></tbody>
+          </table></div>
+          <p class="col-updated" id="memCount" role="status"></p>
+        </div>
+      </section>
+
+      <!-- แดชบอร์ด -->
+      <section class="col-panel" data-panel="dash">
+        <div class="col-toolbar">
+          <label>รอบบิล <select id="dashPeriod"></select></label>
+          <span class="col-updated" id="dashUpdated"></span>
+          <button type="button" class="col-btn primary" id="dashGoInvoice" data-write><i class="fas fa-print"></i> พิมพ์ใบแจ้งหนี้</button>
+        </div>
+        <div class="col-kpis" id="dashKpis"></div>
+        <div class="col-grid2">
+          <div class="col-card">
+            <h3><i class="fas fa-calendar-day"></i> วันนี้ <button type="button" class="col-link rp-jump" data-rp="receipts" data-rp-set="dateFrom=@today;dateTo=@today"><i class="fas fa-file-lines"></i> รายงานส่วนนี้</button></h3>
+            <div id="dashToday"></div>
+          </div>
+          <div class="col-card">
+            <h3><i class="fas fa-chart-simple"></i> รับเงิน 14 วันล่าสุด <button type="button" class="col-link rp-jump" data-rp="daily" data-rp-set="dateFrom=@days14;dateTo=@today"><i class="fas fa-file-lines"></i> รายงานส่วนนี้</button></h3>
+            <div class="col-bars" id="dashDaily"></div>
+          </div>
+        </div>
+        <div class="col-card" id="issueCard" hidden>
+          <h3><i class="fas fa-screwdriver-wrench"></i> แจ้งมิเตอร์เสีย <small class="col-updated" id="issueNote"></small></h3>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>ผู้ใช้น้ำ</th><th>หมู่</th><th>อาการ</th><th>แจ้งเมื่อ</th><th></th></tr></thead>
+            <tbody id="issueRows"></tbody>
+          </table></div>
+          <p class="col-updated">แจ้งจากแอปจดมิเตอร์ (/meter) · กด "ซ่อมแล้ว" เมื่อเปลี่ยน/ซ่อมมิเตอร์เสร็จ แล้วจดเลขใหม่ได้ตามปกติ</p>
+        </div>
+        <div class="col-card" id="anomalyCard" hidden>
+          <h3><i class="fas fa-triangle-exclamation"></i> การใช้น้ำผิดปกติ <small class="col-updated" id="anomalyNote"></small></h3>
+          <div class="col-toolbar">
+            <select id="anomalyType" aria-label="กรองประเภท"><option value="">ทุกประเภท</option></select>
+            <select id="anomalyVillage" aria-label="กรองหมู่"><option value="">ทุกหมู่</option></select>
+          </div>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>ผู้ใช้น้ำ</th><th>หมู่</th><th>ประเภท</th><th class="r">รอบล่าสุด</th><th class="r">ปกติ</th><th></th></tr></thead>
+            <tbody id="anomalyRows"></tbody>
+          </table></div>
+          <p class="col-updated" id="anomalyCount" role="status"></p>
+          <button type="button" class="col-btn" id="anomalyMore" hidden>แสดงเพิ่ม</button>
+          <p class="col-updated">ชี้เป้าให้ไปตรวจหน้างาน ไม่ได้ตัดสินว่าผิด · เทียบกับค่ามัธยฐาน 6 รอบก่อนหน้า (ประวัติจาก PrapaGo เฉพาะหน่วยน้ำ)</p>
+        </div>
+        <div class="col-card">
+          <h3><i class="fas fa-map-pin"></i> แยกตามหมู่บ้าน <button type="button" class="col-link rp-jump" data-rp="byVillage" data-rp-set="period=@dash"><i class="fas fa-file-lines"></i> รายงานส่วนนี้</button></h3>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>หมู่</th><th class="r">ผู้ใช้น้ำ</th><th class="r">จดแล้ว</th><th class="r">แจ้งหนี้ (บาท)</th><th class="r">เก็บได้ (บาท)</th><th class="r">ค้างชำระ (บาท)</th><th>อัตราจัดเก็บ</th></tr></thead>
+            <tbody id="dashVillage"></tbody>
+          </table></div>
+        </div>
+        <div class="col-grid2">
+          <div class="col-card">
+            <h3><i class="fas fa-wallet"></i> วิธีชำระ (รอบนี้) <button type="button" class="col-link rp-jump" data-rp="daily" data-rp-set="dateFrom=@days14;dateTo=@today"><i class="fas fa-file-lines"></i> รายงานรายวัน</button></h3>
+            <div id="dashMethod"></div>
+          </div>
+          <div class="col-card">
+            <h3><i class="fas fa-user-tie"></i> ผู้รับเงิน (รอบนี้) <button type="button" class="col-link rp-jump" data-rp="byCollector" data-rp-set=""><i class="fas fa-file-lines"></i> รายงานส่วนนี้</button></h3>
+            <div id="dashCollector"></div>
+          </div>
+        </div>
+        <p class="col-note">ยอดแจ้งหนี้มาจากค่าที่เจ้าหน้าที่จดมิเตอร์ในแอปเจ้าหน้าที่ · ยอดเก็บได้มาจากใบเสร็จที่ออกในหน้านี้ (ไม่นับใบที่ยกเลิก)</p>
+      </section>
+
+      <!-- ใบแจ้งหนี้ -->
+      <section class="col-panel" data-panel="invoice" hidden>
+        <div class="col-toolbar">
+          <label>รอบบิล <select id="invPeriod"></select></label>
+          <label>หมู่ <select id="invVillage"></select></label>
+          <label>แสดง <select id="invFilter">
+            <option value="unprinted">ยังไม่พิมพ์</option>
+            <option value="owing">บิลค้างชำระทุกเดือน (เดือนละใบ)</option>
+            <option value="unpaid">ยังไม่ชำระ</option>
+            <option value="all">ทั้งหมด</option>
+          </select></label>
+          <input type="search" id="invSearch" placeholder="ค้นหา เลขสมาชิก / ชื่อ / บ้านเลขที่" aria-label="ค้นหาใบแจ้งหนี้">
+        </div>
+        <div class="col-actions" data-write>
+          <button type="button" class="col-link rp-jump" data-rp="readings" data-rp-set="period=@inv;village=@invVillage"><i class="fas fa-file-lines"></i> รายงานรายการนี้ (พิมพ์/ส่งออก)</button>
+          <label class="col-check"><input type="checkbox" id="invAll"> เลือกทั้งหมดที่แสดง</label>
+          <button type="button" class="col-btn primary" id="invPrint" disabled><i class="fas fa-print"></i> พิมพ์ใบแจ้งหนี้ (<span id="invCount">0</span>)</button>
+          <span class="col-hint">A4 แผ่นละ 6 ใบ · 1 ใบ = 1 เดือน ไม่รวมยอดค้างเดือนอื่น</span>
+        </div>
+        <div class="col-table-wrap"><table class="col-table">
+          <thead><tr><th data-write></th><th>เลขสมาชิก</th><th>ชื่อ-สกุล</th><th>บ้านเลขที่</th><th class="r">ใช้น้ำ</th><th class="r">ยอดรอบนี้</th><th class="r">ค้างรอบก่อน</th><th>สถานะ</th></tr></thead>
+          <tbody id="invRows"></tbody>
+        </table></div>
+        <p class="col-note" id="invNote"></p>
+      </section>
+
+      <!-- รับชำระเงิน -->
+      <section class="col-panel" data-panel="pay" hidden>
+        <div class="col-grid2 wide-left">
+          <div class="col-card">
+            <h3><i class="fas fa-magnifying-glass"></i> ค้นหาผู้ใช้น้ำ</h3>
+            <input type="search" id="paySearch" class="col-input" placeholder="เลขสมาชิก / ชื่อ / บ้านเลขที่ / เลขมาตร" aria-label="ค้นหาผู้ใช้น้ำ" autocomplete="off">
+            <div class="col-results" id="payResults"></div>
+          </div>
+          <div class="col-card" id="payMember">
+            <p class="col-empty">เลือกผู้ใช้น้ำจากช่องค้นหา</p>
+          </div>
+        </div>
+        <div class="col-card">
+          <h3><i class="fas fa-receipt"></i> ใบเสร็จวันนี้ <small id="payTodaySum"></small> <button type="button" class="col-link rp-jump" data-rp="receipts" data-rp-set="dateFrom=@today;dateTo=@today"><i class="fas fa-file-lines"></i> รายงานส่วนนี้</button></h3>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>เลขที่</th><th>เวลา</th><th>ผู้ใช้น้ำ</th><th>รอบ</th><th class="r">จำนวนเงิน</th><th>วิธีชำระ</th><th>ผู้รับเงิน</th><th>สถานะ</th><th></th></tr></thead>
+            <tbody id="payToday"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- นำส่งเงินประจำวัน -->
+      <section class="col-panel" data-panel="remit" hidden>
+        <div class="col-card" data-write>
+          <h3><i class="fas fa-file-signature"></i> สร้างใบนำส่งเงิน</h3>
+          <div class="col-toolbar">
+            <label>ใบเสร็จวันที่ <input type="date" id="remitDate"></label>
+            <label class="col-check"><input type="checkbox" id="remitOlder"> รวมใบเสร็จวันก่อนที่ยังไม่นำส่ง</label>
+            <label>ตำแหน่งผู้นำส่ง <input type="text" id="remitPosition" class="col-input sm" maxlength="80" placeholder="เช่น นักจัดการงานทั่วไป"></label>
+          </div>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th><input type="checkbox" id="remitAll" checked aria-label="เลือกทั้งหมด"></th><th>เลขที่ใบเสร็จ</th><th>วันที่</th><th>ผู้ใช้น้ำ</th><th>วิธีชำระ</th><th>ผู้รับเงิน</th><th class="r">จำนวนเงิน</th></tr></thead>
+            <tbody id="remitRows"></tbody>
+          </table></div>
+          <div class="col-remit-sum" id="remitSum"></div>
+          <button type="button" class="col-btn primary" id="remitCreate" disabled><i class="fas fa-check"></i> สร้างใบนำส่งเงิน + พิมพ์</button>
+        </div>
+        <div class="col-card">
+          <h3><i class="fas fa-clock-rotate-left"></i> ใบนำส่งเงินที่สร้างแล้ว <button type="button" class="col-link rp-jump" data-rp="remittances" data-rp-set="dateFrom=;dateTo="><i class="fas fa-file-lines"></i> รายงานส่วนนี้</button></h3>
+          <div class="col-actions">
+            <a class="col-btn" href="api/collect/export.csv?kind=remittances"><i class="fas fa-file-csv"></i> ส่งออกใบนำส่ง (CSV)</a>
+            <a class="col-btn" href="api/collect/export.csv?kind=receipts"><i class="fas fa-file-csv"></i> ส่งออกใบเสร็จ (CSV)</a>
+          </div>
+          <div class="col-table-wrap"><table class="col-table">
+            <thead><tr><th>เลขที่</th><th>วันที่</th><th>ผู้นำส่ง</th><th class="r">ใบเสร็จ</th><th class="r">รวมเงิน</th><th>สถานะ</th><th></th></tr></thead>
+            <tbody id="remitHistory"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- รายงาน: เลือกรายงาน → กรอง → เลือกคอลัมน์ → พิมพ์ / ส่งออก CSV (js/collect-reports.js) -->
+      <section class="col-panel" data-panel="reports" hidden>
+        <div class="col-card">
+          <h3><i class="fas fa-file-lines"></i> เลือกรายงาน</h3>
+          <p class="col-hint">เลือกข้อมูลที่ต้องการ ตั้งตัวกรองและคอลัมน์ แล้วพิมพ์หรือส่งออกเฉพาะส่วนนั้น (ไฟล์ CSV เปิดใน Excel ได้ทันที)</p>
+          <div id="rpList"></div>
+        </div>
+        <div class="col-card" id="rpBox" hidden>
+          <h3 id="rpTitle"></h3>
+          <p class="col-hint" id="rpDesc"></p>
+          <div class="col-toolbar" id="rpFilters"></div>
+          <details class="rp-cols">
+            <summary><i class="fas fa-table-columns"></i> เลือกคอลัมน์ที่ต้องการ</summary>
+            <div class="rp-cols-body" id="rpCols"></div>
+            <div class="col-actions"><button type="button" class="col-btn" id="rpColsAll">เลือกทั้งหมด</button><button type="button" class="col-btn" id="rpColsReset">คืนค่าเริ่มต้น</button></div>
+          </details>
+          <div class="col-actions">
+            <label class="col-check">กระดาษ
+              <select id="rpOrient" class="col-input sm"><option value="auto">อัตโนมัติ (ตามจำนวนคอลัมน์)</option><option value="portrait">A4 แนวตั้ง</option><option value="landscape">A4 แนวนอน</option></select></label>
+            <button type="button" class="col-btn primary" id="rpPrint" disabled><i class="fas fa-print"></i> พิมพ์รายงาน</button>
+            <button type="button" class="col-btn" id="rpCsv" disabled><i class="fas fa-file-csv"></i> ส่งออก CSV</button>
+          </div>
+          <p class="col-hint" id="rpSummary"></p>
+          <div class="col-table-wrap"><table class="col-table rp-table" id="rpTable"></table></div>
+        </div>
+      </section>
+
+      <!-- ตั้งค่า (ผู้พัฒนาระบบ) -->
+      <section class="col-panel" data-panel="settings" hidden>
+        <form class="col-card col-form" id="setForm">
+          <h3><i class="fas fa-hashtag"></i> เลขที่เอกสาร + รหัสบัญชี</h3>
+          <label>รหัสบัญชี (ใบนำส่ง) <input name="accountCode" class="col-input" required pattern="[0-9.]{3,30}"></label>
+          <label>ประเภทเงิน <input name="accountName" class="col-input" required maxlength="60"></label>
+          <label>คำนำหน้าเลขใบเสร็จ <input name="receiptPrefix" class="col-input sm" required pattern="[A-Za-z][A-Za-z\-]{0,9}"></label>
+          <label>คำนำหน้าเลขใบนำส่ง <input name="remitPrefix" class="col-input sm" required pattern="[A-Za-z][A-Za-z\-]{0,9}"></label>
+          <label>ใบเสร็จลำดับถัดไป (เดือนนี้) <input name="nextReceipt" type="number" min="1" max="99999" class="col-input sm"></label>
+          <label>ใบนำส่งเลขถัดไป (ปีงบนี้) <input name="nextRemit" type="number" min="1" class="col-input sm"></label>
+          <p class="col-hint" id="setNextHint"></p>
+          <p class="col-hint">เลขใบเสร็จแบบเดียวกับ PrapaGo: คำนำหน้า + ปี พ.ศ. 2 หลัก + เดือน + ลำดับ 4 หลัก นับ 0001 ใหม่ทุกเดือน (เช่น TW-RT69120001) · ใบนำส่ง: คำนำหน้า-ลำดับ/ปีงบ · ลำดับถัดไปตั้งได้แค่มากกว่าเลขล่าสุด (กันเลขซ้ำ) — ใช้ต่อเลขจากระบบเดิม เช่น PrapaGo ออกเดือนนี้ไปแล้วถึง TW-RT69120123 → ตั้ง 124</p>
+          <button type="submit" class="col-btn primary"><i class="fas fa-floppy-disk"></i> บันทึก</button>
+        </form>
+        <form class="col-card col-form" id="importForm">
+          <h3><i class="fas fa-file-import"></i> นำเข้าทะเบียน + ยอดค้างจาก PrapaGo</h3>
+          <p class="col-hint">เลือกไฟล์ที่ได้จากการซิงก์ (<code>tools/import-prapago-sync.mjs</code>) ในโฟลเดอร์ <code>data</code> · นำเข้าซ้ำได้ ของเดิมถูกแทนที่ · ใบเสร็จที่ออกในระบบนี้และการเพิ่ม/แก้ผู้ใช้น้ำไม่หาย</p>
+          <p id="importStatus" class="col-hint"></p>
+          <label>ทะเบียนผู้ใช้น้ำ (customers.json) <input name="register" type="file" accept=".json,application/json"></label>
+          <label>ยอดค้างชำระ (arrears.json) <input name="arrears" type="file" accept=".json,application/json"></label>
+          <div class="col-actions"><button type="submit" class="col-btn primary"><i class="fas fa-upload"></i> นำเข้า</button></div>
+        </form>
+        <form class="col-card col-form" id="googleForm">
+          <h3><i class="fab fa-google-drive"></i> สำรองยอดจัดเก็บขึ้น Google Sheet</h3>
+          <p class="col-hint">ติดตั้งสคริปต์ตามหัวไฟล์ <code>tools/google-sheet-backup.gs</code> แล้ววางลิงก์ Web app + รหัสลับ (TOKEN) ที่นี่ · ส่งเฉพาะเลขที่/ยอดเงิน/เลขสมาชิก ไม่มีชื่อ-ที่อยู่ · เซิร์ฟเวอร์ส่งทุกชั่วโมงและทันทีที่สร้างใบนำส่ง</p>
+          <p id="googleStatus" class="col-hint"></p>
+          <label>Web app URL <input name="url" class="col-input" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+          <label>TOKEN <input name="token" type="password" class="col-input" autocomplete="new-password" placeholder="เว้นว่าง = ใช้ค่าเดิม (ถ้าเปลี่ยน URL ต้องใส่ใหม่)"></label>
+          <div class="col-actions">
+            <button type="submit" class="col-btn primary"><i class="fas fa-floppy-disk"></i> บันทึก + ส่งทดสอบ</button>
+            <button type="button" class="col-btn" id="googleResend"><i class="fas fa-rotate"></i> ส่งทั้งหมดใหม่</button>
+          </div>
+        </form>
+        <div class="col-card">
+          <h3><i class="fas fa-box-archive"></i> สำรองข้อมูลในเครื่อง</h3>
+          <p class="col-hint">เซิร์ฟเวอร์คัดลอกไฟล์ข้อมูลทั้งหมด (ทะเบียน ค่าจด ใบเสร็จ ใบนำส่ง บัญชีผู้ใช้) ไว้ที่ <code>data\backup\daily\&lt;วันที่&gt;</code> วันละครั้ง เก็บ 90 วัน — ควรคัดลอกโฟลเดอร์นี้ออกนอกเครื่องเป็นระยะ</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="printArea" aria-hidden="true"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/customers.js"></script>
+  <script src="js/villages.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/billing.js"></script>
+  <script src="js/readings.js"></script>
+  <script src="js/registry.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app-update.js"></script>
+  <script src="js/appbar.js"></script>
+  <script src="js/collect.js"></script>
+  <script src="js/collect-reports.js"></script>
+  <script src="js/collect-entry.js"></script>
+  <script src="js/members-edit.js"></script>
+  <script src="js/maintenance.js"></script>
+  <script src="js/sitelinks.js"></script>
+</body>
+</html>

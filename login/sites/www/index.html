@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ท่าคันโท · ยุคใหม่ที่ยังเป็นตัวเรา</title>
+<meta name="description" content="ยินดีต้อนรับสู่ยุคใหม่ของท่าคันโท กาฬสินธุ์ — ดิจิทัลก้าวไกล รากเหง้าและประเพณียังเหนียวแน่น">
+<meta name="theme-color" content="#070814">
+<meta property="og:title" content="ท่าคันโท · ยุคใหม่ที่ยังเป็นตัวเรา">
+<meta property="og:description" content="ดิจิทัลก้าวไกล รากเหง้าและประเพณียังเหนียวแน่น — ธุงใยแมงมุม ผ้าทอมือ และดินแดนไดโนเสาร์แห่งกาฬสินธุ์">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2L62 32L32 62L2 32Z' fill='%23ff2e88'/%3E%3Cpath d='M32 12L52 32L32 52L12 32Z' fill='%237b2cff'/%3E%3Cpath d='M32 21L43 32L32 43L21 32Z' fill='%232fd3ff'/%3E%3Cpath d='M32 27L37 32L32 37L27 32Z' fill='%23ffe14d'/%3E%3C/svg%3E">
+<style>
+/* ---------- ฟอนต์ฝังเอง (SIL OFL 1.1 — ดู fonts/LICENSE-*.txt) ---------- */
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:400;font-display:swap;src:url("fonts/ibm-plex-sans-thai-thai-400-normal.woff2") format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:500;font-display:swap;src:url("fonts/ibm-plex-sans-thai-thai-500-normal.woff2") format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:600;font-display:swap;src:url("fonts/ibm-plex-sans-thai-thai-600-normal.woff2") format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:700;font-display:swap;src:url("fonts/ibm-plex-sans-thai-thai-700-normal.woff2") format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:400;font-display:swap;src:url("fonts/ibm-plex-sans-thai-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Thai";font-weight:700;font-display:swap;src:url("fonts/ibm-plex-sans-thai-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800;font-display:swap;src:url("fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2")}
+
+:root{
+  --night:#070814; --ink:#f4f1ff; --muted:#b6b2cf; --faint:#7d7a99;
+  --pink:#ff2e88; --violet:#7b2cff; --cyan:#2fd3ff; --gold:#ffc83d; --lime:#7ee36b; --indigo:#22205e;
+  --glass:rgba(16,14,40,.55); --line:rgba(255,255,255,.12);
+  --dawn:0; --mx:50%; --my:50%;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--night);color:var(--ink);font-family:"IBM Plex Sans Thai","Plus Jakarta Sans",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.en{font-family:"Plus Jakarta Sans","IBM Plex Sans Thai",sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--night);padding:10px 14px;border-radius:10px;font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---------- ท้องฟ้า: กลางคืน → รุ่งสาง ตามการเลื่อน ---------- */
+.sky{position:fixed;inset:0;z-index:-2;pointer-events:none}
+.sky i{position:absolute;inset:0}
+.sky .n{background:radial-gradient(120% 80% at 50% 0%,#141339 0%,#070814 60%)}
+.sky .d{background:linear-gradient(180deg,#1b1450 0%,#5a2a8a 38%,#c14d7c 70%,#ffb36b 100%);opacity:calc(var(--dawn)*.85)}
+#fireflies{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+/* ---------- เคอร์เซอร์ + แถบด้ายบอกความคืบหน้า ---------- */
+.cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;border-radius:50%;transform:translate3d(-100px,-100px,0);mix-blend-mode:screen}
+.cur.dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;box-shadow:0 0 18px 6px rgba(255,200,61,.55)}
+.cur.ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid rgba(255,255,255,.55);transition:width .25s,height .25s,margin .25s,border-color .25s,background .25s}
+.cur.ring.big{width:74px;height:74px;margin:-37px 0 0 -37px;border-color:var(--gold);background:rgba(255,200,61,.08)}
+@media (pointer:coarse),(hover:none){.cur{display:none}}
+@media (pointer:fine){body.has-cur,body.has-cur a,body.has-cur button{cursor:none}}
+.thread{position:fixed;left:0;top:0;height:3px;width:100%;z-index:80;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan),var(--lime),var(--gold))}
+
+/* ---------- หัวเว็บ ---------- */
+.top{position:fixed;left:0;right:0;top:0;z-index:70;display:flex;align-items:center;gap:18px;padding:14px clamp(16px,4vw,40px);transition:background .3s,backdrop-filter .3s}
+.top.solid{background:rgba(7,8,20,.6);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:30px;height:30px;transition:transform .6s}
+.brand:hover svg{transform:rotate(180deg)}
+.brand b{display:block;font-size:17px;line-height:1.1}
+.brand small{display:block;font:500 10.5px "Plus Jakarta Sans";letter-spacing:.22em;color:var(--muted)}
+.top nav{margin-left:auto;display:flex;gap:4px}
+.top nav a{text-decoration:none;font-size:14.5px;color:var(--muted);padding:8px 14px;border-radius:999px;transition:color .2s,background .2s}
+.top nav a:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.top .cta{background:var(--ink);color:var(--night)!important;font-weight:600}
+.top .cta:hover{background:var(--gold)!important}
+.top .cta.me{display:inline-flex;align-items:center;gap:.4rem;padding:6px 11px 6px .25rem;font-size:11.6px}
+.top .cta .av{width:22px;height:22px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,#5b4bff,#00c2a8)}
+.top .cta .av svg,.top .cta .av img{width:100%;height:100%;display:block;object-fit:cover}
+.top .cta .nm{max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.top nav a:not(.cta){display:none}}
+
+/* ---------- ทั่วไป ---------- */
+section{position:relative}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 12.5px "Plus Jakarta Sans";letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.eyebrow:before{content:"";width:26px;height:1px;background:currentColor}
+h2{font-size:clamp(32px,5.2vw,64px);line-height:1.12;margin:.35em 0 .3em;letter-spacing:-.01em}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:560px}
+.grad{background:linear-gradient(100deg,var(--gold),var(--pink) 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+[data-reveal].in{opacity:1;transform:none}
+[data-reveal][data-d="1"]{transition-delay:.12s}[data-reveal][data-d="2"]{transition-delay:.24s}[data-reveal][data-d="3"]{transition-delay:.36s}
+
+/* ---------- 1. ฉากต้อนรับ ---------- */
+.hero{height:100vh;min-height:620px;display:grid;place-items:center;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.tung-row{position:absolute;left:0;right:0;top:66px;height:0;z-index:2;pointer-events:none}
+.tung-row:before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,236,170,.45) 8%,rgba(255,236,170,.45) 92%,transparent)}
+.tung-row svg{position:absolute;top:0;transform-origin:50% 0;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.hero-text{position:relative;z-index:3;text-align:center;padding:0 16px;margin-top:16vh}
+.word-slot{height:clamp(110px,15vw,215px);margin-top:clamp(18px,3vw,40px)}   /* เว้นที่ให้วรรณยุกต์ของคำว่า ท่าคันโท */
+.hero h1{margin:0;font-weight:600;font-size:clamp(18px,2.4vw,26px);color:var(--muted);letter-spacing:.02em}
+.hero h1 .word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* แสดงด้วยแคนวาส แต่โปรแกรมอ่านหน้าจอยังอ่านได้ */
+.hero h1 .pre{display:block}
+.hero.no-canvas h1 .word{position:static;width:auto;height:auto;clip:auto;display:block;font-size:clamp(64px,13vw,170px);line-height:1.05;color:var(--ink);font-weight:700}
+.hero.no-canvas .word-slot{display:none}
+.hero .sub{margin:14px auto 0;max-width:620px;font-size:clamp(16px,1.7vw,20px)}
+.hero .sub b{color:var(--ink);font-weight:600}
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--faint)}
+.scroll-hint i{width:22px;height:34px;border:1.5px solid var(--faint);border-radius:12px;position:relative}
+.scroll-hint i:after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--gold);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+
+/* ---------- 2. มือถือหมุนขึ้น จอสว่าง ---------- */
+.phone-sec{height:320vh}
+.phone-sec .stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.captions{position:relative;height:280px}
+.cap{position:absolute;inset:0;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.cap.on{opacity:1;transform:none}
+.stage{perspective:1400px;display:grid;place-items:center;height:100%}
+.phone{width:min(300px,62vw);aspect-ratio:9/19;border-radius:46px;background:linear-gradient(145deg,#2a2a3a,#0d0d16);padding:11px;transform-style:preserve-3d;box-shadow:0 60px 120px -30px rgba(123,44,255,.55),inset 0 0 0 1.5px rgba(255,255,255,.12);will-change:transform}
+.phone .screen{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#05050b}
+.phone .glow{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,#3b1f8f 0%,#141238 55%,#07071a 100%);opacity:var(--lit,0)}
+.phone .notch{position:absolute;top:10px;left:50%;width:90px;height:24px;margin-left:-45px;background:#000;border-radius:14px;z-index:3}
+.phone .lock{position:absolute;top:58px;left:0;right:0;text-align:center;opacity:var(--lit,0)}
+.phone .lock b{display:block;font:800 46px/1 "Plus Jakarta Sans"}
+.phone .lock small{color:var(--muted)}
+.apps{position:absolute;left:18px;right:18px;bottom:30px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9.5px;color:#d9d6ef;opacity:0;transform:translateY(16px) scale(.6);transition:opacity .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.34,1.56,.64,1)}
+.app.on{opacity:1;transform:none}
+.app i{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.app svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62px}
+@media (max-width:860px){.phone-sec .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding-top:84px;gap:8px}.captions{height:180px}.cap h2{font-size:30px}.phone{width:min(240px,58vw)}}
+
+/* ---------- ลายผ้าทอคั่นตอน ---------- */
+.weave-band{height:58px;margin:0;position:relative;overflow:hidden}
+.weave-band svg{display:block;width:100%;height:100%}
+.weave-band .cover{position:absolute;inset:0;background:var(--night);transform-origin:100% 50%;transform:scaleX(calc(1 - var(--w,0)))}
+
+/* ---------- 3. วัฒนธรรม ---------- */
+.roots{padding:140px 0 60px;text-align:center}
+.roots .lead{margin:0 auto}
+.culture{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:48px;padding:80px 0}
+.culture.flip .art{order:-1}
+.culture .txt p{color:var(--muted);font-size:17px;max-width:470px}
+.culture .tag{display:inline-flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px;color:var(--faint)}
+.culture .tag kbd{font:600 12px "Plus Jakarta Sans";padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink)}
+.art{position:relative;height:min(78vh,640px);border-radius:32px;overflow:hidden;background:radial-gradient(90% 70% at 50% 30%,rgba(123,44,255,.18),rgba(7,8,20,0) 70%);border:1px solid var(--line)}
+@media (max-width:860px){.culture{grid-template-columns:1fr;min-height:auto;padding:56px 0;gap:22px}.culture.flip .art{order:0}.art{height:62vh}}
+/* ธุงใหญ่ */
+#tungStage{perspective:900px;display:grid;place-items:start center;cursor:pointer}
+#tungBig{transform-origin:50% 0;margin-top:18px;max-height:92%;transition:filter .4s;overflow:visible;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
+.palette{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+.palette button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.4);padding:0;cursor:pointer}
+.palette button[aria-pressed="true"]{border-color:#fff;transform:scale(1.15)}
+/* กี่ทอผ้า */
+#loom{width:100%;height:100%;display:block;touch-action:pan-y}
+.loom-hint{position:absolute;left:16px;bottom:14px;font-size:13px;color:var(--faint)}
+/* ไดโนเสาร์ */
+#dinoArt{background:radial-gradient(80% 60% at 50% 80%,rgba(255,200,61,.12),rgba(7,8,20,0) 70%)}
+#dino{position:absolute;inset:8% 4% 14% 4%;width:92%;height:78%;overflow:visible}
+#dino .bone{fill:none;stroke:#ffe6a8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#dino .soft{fill:none;stroke:rgba(255,230,168,.35);stroke-width:2;stroke-linecap:round}
+#dino .ground{stroke:rgba(255,255,255,.18);stroke-width:2;stroke-dasharray:4 10}
+#prints{position:absolute;inset:0;pointer-events:none}
+#prints span{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;opacity:.85;transition:opacity 2.4s}
+#prints span.fade{opacity:0}
+
+/* ---------- 4. หมู่บ้านเชื่อมกัน ---------- */
+.net{height:92vh;min-height:560px;display:grid;place-items:center;text-align:center;overflow:hidden}
+#netCanvas{position:absolute;inset:0;width:100%;height:100%}
+.net .wrap{position:relative;pointer-events:none;text-shadow:0 2px 26px rgba(7,8,20,.95),0 0 4px rgba(7,8,20,.8)}
+.net .wrap .grad{text-shadow:none;filter:brightness(.9) drop-shadow(0 2px 8px rgba(7,8,20,.45))}   /* ตัวอักษรไล่สีโปร่งใส: เงาข้อความจะทะลุทำให้มืด จึงปิดเงาแล้วใช้ drop-shadow เบา ๆ แทน */
+
+/* ---------- 5. บริการ เลื่อนแนวนอน ---------- */
+.svc{height:260vh}
+.svc .stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.svc .head{padding:0 clamp(16px,4vw,40px);max-width:1180px;margin:0 auto 26px;width:100%}
+.track{display:flex;gap:22px;padding:0 clamp(16px,4vw,40px);will-change:transform}
+.card{flex:none;width:min(360px,78vw);height:min(440px,58vh);border-radius:28px;padding:26px;position:relative;overflow:hidden;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid var(--line);transform-style:preserve-3d;transition:transform .25s ease-out,border-color .3s;display:flex;flex-direction:column}
+.card:hover{border-color:rgba(255,255,255,.35)}
+.card .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.18),transparent 45%);opacity:0;transition:opacity .3s}
+.card:hover .glare{opacity:1}
+.card .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin-bottom:auto}
+.card .ic svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:26px;margin:0 0 6px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card .go{margin-top:16px;font-weight:600;font-size:14px;color:var(--gold)}
+.card .motif{position:absolute;right:-30px;top:-30px;width:170px;opacity:.16;transform:rotate(12deg)}
+@media (max-width:860px){.svc{height:auto}.svc .stick{position:relative;height:auto;padding:90px 0 40px}.track{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;padding-bottom:16px}.card{scroll-snap-align:start}}
+
+/* ---------- 6. ไฟฉายส่องเมือง ---------- */
+.lamp{height:90vh;min-height:520px;position:relative;overflow:hidden;display:grid;place-items:center;text-align:center;cursor:crosshair;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.lamp .colors{position:absolute;inset:-2px}
+.lamp .colors svg{width:100%;height:100%;display:block}
+.lamp .dark{position:absolute;inset:0;background:radial-gradient(240px circle at var(--lx,50%) var(--ly,50%),rgba(7,8,20,0) 0%,rgba(7,8,20,.35) 45%,rgba(7,8,20,.97) 72%)}
+.lamp .wrap{position:relative;pointer-events:none}
+
+/* ---------- 7. ประตูสู่บริการ ---------- */
+.gate{padding:140px 0 120px;text-align:center}
+.gate h2{margin-bottom:.6em}
+.doors{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.door{position:relative;display:inline-flex;align-items:center;gap:10px;height:64px;padding:0 30px;border-radius:999px;font-weight:600;font-size:17px;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.06);transition:background .3s,color .3s,border-color .3s;will-change:transform}
+.door:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}
+.door.primary{background:linear-gradient(100deg,var(--pink),var(--violet));border:0;box-shadow:0 20px 50px -14px rgba(255,46,136,.6)}
+.door svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--faint);font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  [data-reveal]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
+<div class="sky" aria-hidden="true"><i class="n"></i><i class="d"></i></div>
+<canvas id="fireflies" aria-hidden="true"></canvas>
+<div class="thread" id="thread" aria-hidden="true"></div>
+<div class="cur ring" id="curRing" aria-hidden="true"></div>
+<div class="cur dot" id="curDot" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <a class="brand" href="#main" aria-label="ท่าคันโท หน้าแรก">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2L62 32L32 62L2 32Z" fill="#ff2e88"/><path d="M32 12L52 32L32 52L12 32Z" fill="#7b2cff"/><path d="M32 21L43 32L32 43L21 32Z" fill="#2fd3ff"/><path d="M32 27L37 32L32 37L27 32Z" fill="#ffe14d"/></svg>
+    <span><b>ท่าคันโท</b><small>THAKHANTHO</small></span>
+  </a>
+  <nav aria-label="เมนูหลัก">
+    <a href="#roots">รากเหง้า</a>
+    <a href="#services">บริการ</a>
+    <a href="#gate">เริ่มใช้งาน</a>
+    <a class="cta" data-link="login" href="#">เข้าสู่ระบบ</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- 1 -->
+  <section class="hero" id="hero" aria-labelledby="heroTitle">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="tung-row" id="tungRow" aria-hidden="true"></div>
+    <div class="hero-text">
+      <h1 id="heroTitle"><span class="pre">ยินดีต้อนรับสู่ยุคใหม่ของ</span><span class="word">ท่าคันโท</span></h1>
+      <div class="word-slot" id="wordSlot" aria-hidden="true"></div>
+      <p class="sub lead"><b>ดิจิทัลก้าวไกล</b> · รากเหง้าและประเพณียังเหนียวแน่น<br>บ้านเรา กาฬสินธุ์</p>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><i></i>เลื่อนลงเพื่อเริ่มการเดินทาง</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="phone-sec" id="phoneSec" aria-label="บริการดิจิทัลของเมือง">
+    <div class="stick">
+      <div class="captions">
+        <div class="cap" data-cap="0"><span class="eyebrow">บทที่ 1</span><h2>เมืองทั้งเมือง<br><span class="grad">ในมือคุณ</span></h2><p class="lead">จ่ายค่าน้ำ แจ้งเรื่อง เรียกรถฉุกเฉิน ติดตามข่าว — ไม่ต้องเดินทาง ไม่ต้องรอคิว</p></div>
+        <div class="cap" data-cap="1"><span class="eyebrow">เปิดใช้ได้ทันที</span><h2>หนึ่งบัญชี<br><span class="grad">ทุกบริการ</span></h2><p class="lead">ล็อกอินครั้งเดียว ใช้ได้ทั้งแอปของเมืองและระบบบริการต่าง ๆ</p></div>
+        <div class="cap" data-cap="2"><span class="eyebrow">ทุกอุปกรณ์</span><h2>มือถือ แท็บเล็ต<br><span class="grad">หรือคอมพิวเตอร์</span></h2><p class="lead">iOS · Android · เว็บ — ใช้ได้จากทุกที่ที่มีอินเทอร์เน็ต</p></div>
+      </div>
+      <div class="stage">
+        <div class="phone" id="phone" aria-hidden="true">
+          <div class="screen">
+            <div class="glow"></div><div class="notch"></div>
+            <div class="lock"><b class="en" id="clock">09:41</b><small>ท่าคันโท · กาฬสินธุ์</small></div>
+            <div class="apps" id="apps"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="weave-band" data-weave aria-hidden="true"></div>
+
+  <!-- 3 -->
+  <section class="roots" id="roots">
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>บทที่ 2 · รากเหง้า</span>
+      <h2 data-reveal data-d="1">ก้าวไปข้างหน้า<br><span class="grad">โดยไม่ลืมว่าเรามาจากไหน</span></h2>
+      <p class="lead" data-reveal data-d="2">เทคโนโลยีเปลี่ยนวิธีใช้ชีวิต แต่ไม่เปลี่ยนตัวตน ธุงที่โบกในงานบุญ ลายผ้าที่แม่ทอ และรอยเท้าดึกดำบรรพ์ใต้ผืนดินกาฬสินธุ์ ยังอยู่กับเราเสมอ</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="culture" aria-labelledby="h-tung">
+      <div class="txt">
+        <span class="eyebrow" data-reveal>ธุงใยแมงมุม</span>
+        <h2 id="h-tung" data-reveal data-d="1">สีสันแห่ง<br><span class="grad">งานบุญอีสาน</span></h2>
+        <p data-reveal data-d="2">ธุงใยแมงมุม เครื่องประดับงานบุญที่ถักด้วยมือทีละรอบ ห้อยไหวตามลมในวัดและงานประเพณี ชาวอีสานเชื่อว่าเป็นสิริมงคลและนำโชค</p>
+        <span class="tag" data-reveal data-d="3"><kbd>ขยับเมาส์</kbd> ให้ธุงไหว · <kbd>แตะ</kbd> เปลี่ยนสี</span>
+      </div>
+      <div class="art" id="tungStage" role="img" aria-label="ธุงใยแมงมุมขนาดใหญ่ ไหวตามการขยับเมาส์ แตะเพื่อเปลี่ยนสี">
+        <svg id="tungBig" width="260" height="560" viewBox="-130 0 260 560" aria-hidden="true"></svg>
+        <div class="palette" id="palette"></div>
+      </div>
+    </section>
+
+    <section class="culture flip" aria-labelledby="h-loom">
+      <div class="txt">
+        <span class="eyebrow" data-reveal>ผ้าทอมือ</span>
+        <h2 id="h-loom" data-reveal data-d="1">ทุกเส้นด้าย<br><span class="grad">คือภูมิปัญญา</span></h2>
+        <p data-reveal data-d="2">ลายผ้าทอถูกส่งต่อจากรุ่นสู่รุ่น เส้นพุ่งทีละเส้น ลายทีละแถว ลองเป็นกระสวยดูสักครั้ง — ลากเมาส์ผ่านกี่ทอผ้า แล้วดูลายค่อย ๆ เกิดขึ้น</p>
+        <span class="tag" data-reveal data-d="3"><kbd>ลากผ่านกี่</kbd> เพื่อทอ · หยุดแล้วกี่จะทอเองช้า ๆ</span>
+      </div>
+      <div class="art" id="loomArt" role="img" aria-label="กี่ทอผ้าจำลอง ลายเรขาคณิตแบบอีสานค่อย ๆ ทอขึ้นตามการลากเมาส์">
+        <canvas id="loom"></canvas>
+        <span class="loom-hint" id="loomHint">ทอแล้ว 0 แถว</span>
+      </div>
+    </section>
+
+    <section class="culture" aria-labelledby="h-dino">
+      <div class="txt">
+        <span class="eyebrow" data-reveal>ดินแดนไดโนเสาร์</span>
+        <h2 id="h-dino" data-reveal data-d="1">รอยเท้า<br><span class="grad">ก่อนประวัติศาสตร์</span></h2>
+        <p data-reveal data-d="2">ใต้ผืนดินกาฬสินธุ์ซ่อนเรื่องราวจากยุคไดโนเสาร์ ที่ทำให้จังหวัดของเราเป็นที่รู้จักในฐานะดินแดนไดโนเสาร์แห่งอีสาน</p>
+        <span class="tag" data-reveal data-d="3"><kbd>ขยับเมาส์</kbd> แล้วเจ้าตัวนี้จะหันมามอง และทิ้งรอยเท้าไว้</span>
+      </div>
+      <div class="art" id="dinoArt" role="img" aria-label="โครงไดโนเสาร์เส้นแสง หันหัวมองตามเมาส์">
+        <svg id="dino" viewBox="0 0 600 360" aria-hidden="true">
+          <line class="ground" x1="10" y1="330" x2="590" y2="330"/>
+          <!-- ลำตัว หาง ขา (คอยาวแบบซอโรพอด) -->
+          <path class="bone draw" d="M150 220 C150 160 230 135 300 140 C360 144 420 165 438 210 C450 240 430 262 400 266 L210 266 C175 266 150 250 150 220 Z"/>
+          <path class="bone draw" d="M160 228 C110 236 70 250 34 262 C22 266 14 262 20 255 C50 238 98 214 152 204"/>
+          <path class="bone draw" d="M205 262 L198 326 M228 264 L232 326 M380 262 L388 326 M405 258 L418 326"/>
+          <path class="soft draw" d="M190 175 C230 195 330 196 400 178 M200 200 L210 255 M245 190 L250 262 M290 192 L292 264 M335 190 L336 264 M375 186 L372 262"/>
+          <!-- คอ -->
+          <path class="bone draw" d="M420 180 C450 150 468 110 476 72 C480 52 488 40 500 38"/>
+          <path class="bone draw" d="M432 205 C462 175 482 130 492 90 C496 72 502 60 512 56"/>
+          <!-- หัว (หมุนตามเมาส์) -->
+          <g id="dinoHead" transform="translate(504 46)">
+            <path class="bone" d="M-8 -6 C2 -20 32 -20 46 -8 C54 -1 50 10 38 12 L4 14 C-6 14 -12 4 -8 -6 Z"/>
+            <path class="soft" d="M14 8 L40 6"/>
+            <circle cx="22" cy="-6" r="6" fill="none" stroke="#ffe6a8" stroke-width="2"/>
+            <circle id="dinoEye" cx="22" cy="-6" r="2.6" fill="#ffc83d"/>
+          </g>
+        </svg>
+        <div id="prints"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="weave-band" data-weave aria-hidden="true"></div>
+
+  <!-- 4 -->
+  <section class="net" id="net" aria-labelledby="h-net">
+    <canvas id="netCanvas" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>บทที่ 3 · เชื่อมถึงกัน</span>
+      <h2 id="h-net" data-reveal data-d="1">ทุกหมู่บ้าน<br><span class="grad">อยู่ใกล้กันกว่าที่เคย</span></h2>
+      <p class="lead" style="margin:0 auto" data-reveal data-d="2">ข่าวสาร การแจ้งเตือน และความช่วยเหลือ ส่งถึงกันได้ในไม่กี่วินาที — ลองขยับเมาส์ คุณก็เป็นส่วนหนึ่งของเครือข่าย</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="svc" id="services" aria-labelledby="h-svc">
+    <div class="stick">
+      <div class="head">
+        <span class="eyebrow" data-reveal>บทที่ 4 · ชีวิตง่ายขึ้น</span>
+        <h2 id="h-svc" data-reveal data-d="1">บริการที่<span class="grad">พร้อมใช้</span></h2>
+      </div>
+      <div class="track" id="track"></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="lamp" id="lamp" aria-labelledby="h-lamp">
+    <div class="colors" id="lampColors" aria-hidden="true"></div>
+    <div class="dark" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="eyebrow">บทที่ 5</span>
+      <h2 id="h-lamp">ส่องดู<span class="grad">ท่าคันโท</span></h2>
+      <p class="lead" style="margin:0 auto">ใต้ความมืดคือสีสันที่รอให้ค้นพบ — ขยับไฟฉายไปรอบ ๆ</p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="gate" id="gate" aria-labelledby="h-gate">
+    <div class="wrap">
+      <span class="eyebrow" data-reveal>ประตูสู่ยุคใหม่</span>
+      <h2 id="h-gate" data-reveal data-d="1">พร้อมแล้ว<br><span class="grad">ไปต่อกันเลย</span></h2>
+      <div class="doors" data-reveal data-d="2">
+        <a class="door primary" data-magnet data-link="apps" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>แอปของเมือง</a>
+        <a class="door" data-magnet data-link="login" href="#"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>เข้าสู่ระบบ / สมัคร</a>
+        <a class="door" data-magnet data-link="staff" href="#"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>ระบบเจ้าหน้าที่</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ท่าคันโท · กาฬสินธุ์ · <span class="en">thakhantho.com</span></span>
+    <span id="operator"></span>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   ท่าคันโท — หน้าต้อนรับ (ไฟล์เดียว ไม่มีไลบรารีภายนอก)
+   ตั้งค่าลิงก์ปลายทางและผู้ดูแลเว็บได้ที่ CONFIG ด้านล่าง
+   ===================================================================== */
+const CONFIG = {
+  loginOrigin: "https://www.thakhantho.com/login",   // ระบบล็อกอินกลาง (ต้องอยู่ใต้ thakhantho.com เพื่อให้คุกกี้ SameSite ส่งมาถึง)
+  links: {
+    apps:  "https://www.thakhantho.com/login/store/",                     // สโตร์แอปของเมือง
+    login: "https://www.thakhantho.com/login/",          // เข้าสู่ระบบ/สมัคร
+    staff: "https://water.thakhantho.com/"                     // ระบบเจ้าหน้าที่ (ระบบประปา)
+  },
+  operator: "เว็บไซต์ต้นแบบ · ผู้ดูแล: จารย์โต๋"
+};
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE = matchMedia("(pointer: fine)").matches;
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+const SVGNS = "http://www.w3.org/2000/svg";
+
+$$("[data-link]").forEach(a => {
+  let href = CONFIG.links[a.dataset.link];
+  // ปุ่มเข้าสู่ระบบ: บอกให้ล็อกอินเสร็จแล้วกลับมาหน้านี้ (หน้า login อนุญาตเฉพาะ www.thakhantho.com)
+  if (a.dataset.link === "login" && /^https:\/\/www\.thakhantho\.com$/.test(location.origin)) href += "?next=" + encodeURIComponent(location.href);
+  a.href = href;
+});
+$("#operator").textContent = CONFIG.operator;
+
+/* ---------- โปรไฟล์ผู้ล็อกอิน (ถามระบบล็อกอินกลาง — ได้แค่ชื่อ+รูป) ----------
+   ใช้คุกกี้ของ login.thakhantho.com ซึ่งอยู่ site เดียวกับหน้านี้ ถ้าไม่ได้ล็อกอิน/ติดต่อไม่ได้ ปุ่มยังเป็น "เข้าสู่ระบบ" ตามเดิม */
+(async () => {
+  const btn = $(".top .cta");
+  if (!btn) return;
+  try {
+    const r = await fetch(CONFIG.loginOrigin + "/api/auth/me-public", { credentials: "include", cache: "no-store" });
+    const user = (await r.json())?.user;
+    if (!user) return;
+    const av = document.createElement("span");
+    av.className = "av";
+    const a = user.avatar;
+    if (a?.type === "photo" && /^\/api\/avatar\/[0-9a-f-]{36}\?v=\d+$/.test(a.url || "")) {
+      const img = new Image(); img.alt = ""; img.src = CONFIG.loginOrigin + a.url; av.appendChild(img);
+    } else if (a?.type === "preset" && /^a\d{2}$/.test(a.id || "")) {
+      await new Promise(res => { const sc = document.createElement("script"); sc.src = "avatars.js"; sc.onload = sc.onerror = res; document.head.appendChild(sc); });
+      const found = window.LITAvatar?.BY?.[a.id];
+      if (found) av.innerHTML = found.svg;   // SVG จากไฟล์ avatars.js ของเราเอง ไม่ใช่ข้อมูลจากผู้ใช้
+    }
+    const name = String(user.displayName || user.username || "").trim() || "บัญชีของฉัน";
+    if (!av.firstChild) av.textContent = [...name][0].toUpperCase();
+    const label = document.createElement("span");
+    label.className = "nm"; label.textContent = name;
+    btn.replaceChildren(av, label);
+    btn.classList.add("me");
+    btn.href = CONFIG.loginOrigin + "/portal.html";
+    btn.title = "ระบบของฉัน";
+  } catch (e) { /* ติดต่อระบบล็อกอินไม่ได้ — คงปุ่มเดิม */ }
+})();
+
+/* ---------- เมาส์ (ใช้ร่วมทุกฉาก) ---------- */
+const mouse = { x: innerWidth / 2, y: innerHeight / 2, vx: 0, vy: 0, active: false };
+addEventListener("pointermove", e => {
+  mouse.vx = e.clientX - mouse.x; mouse.vy = e.clientY - mouse.y;
+  mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+}, { passive: true });
+addEventListener("pointerleave", () => { mouse.active = false; });
+
+/* เคอร์เซอร์เรืองแสง + วงแหวนตาม */
+if (FINE && !REDUCED) {
+  document.body.classList.add("has-cur");
+  const dot = $("#curDot"), ring = $("#curRing"); let rx = mouse.x, ry = mouse.y;
+  (function loop() {
+    rx = lerp(rx, mouse.x, .18); ry = lerp(ry, mouse.y, .18);
+    dot.style.transform = `translate3d(${mouse.x}px,${mouse.y}px,0)`;
+    ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    requestAnimationFrame(loop);
+  })();
+  document.addEventListener("pointerover", e => ring.classList.toggle("big", !!e.target.closest("a,button,[data-magnet],#tungStage,#loomArt")));
+}
+
+/* ---------- ความคืบหน้า / ท้องฟ้ารุ่งสาง / หัวเว็บ ---------- */
+const root = document.documentElement, thread = $("#thread"), topBar = $("#top");
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? scrollY / max : 0;
+  thread.style.transform = `scaleX(${p})`;
+  root.style.setProperty("--dawn", clamp((p - .12) / .7).toFixed(3));
+  topBar.classList.toggle("solid", scrollY > 40);
+}
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+/* ตัวหนังสือค่อย ๆ ปรากฏ */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .2 });
+$$("[data-reveal]").forEach(el => io.observe(el));
+
+/* ทำงานเฉพาะตอนเห็นบนจอ (ประหยัดแบตเตอรี่) */
+const visible = new Map();
+const vis = new IntersectionObserver(es => es.forEach(e => visible.set(e.target, e.isIntersecting)), { rootMargin: "100px" });
+const watch = el => { visible.set(el, false); vis.observe(el); return () => visible.get(el); };
+
+/* ---------- ธุงใยแมงมุม (สร้าง SVG ด้วยโค้ด) ---------- */
+const THEMES = [
+  ["#ff2e88", "#7b2cff", "#2fd3ff", "#ffe14d", "#ffffff"],
+  ["#9b30ff", "#ff4fd8", "#ffffff", "#3b5bff", "#ffd23f"],
+  ["#00c96b", "#ff2e63", "#ffe14d", "#1f6bff", "#ffffff"],
+  ["#1d3bd1", "#2fd3ff", "#ffffff", "#ff2e88", "#7ee36b"]
+];
+function diamond(cx, cy, r, cols) {
+  let s = "";
+  const n = cols.length * 2;
+  for (let i = 0; i < n; i++) {
+    const rr = r * (1 - i / n);
+    s += `<path d="M${cx} ${cy - rr}L${cx + rr} ${cy}L${cx} ${cy + rr}L${cx - rr} ${cy}Z" fill="${cols[i % cols.length]}" stroke="rgba(0,0,0,.18)" stroke-width=".6"/>`;
+  }
+  s += `<path d="M${cx} ${cy - r}V${cy + r}M${cx - r} ${cy}H${cx + r}" stroke="rgba(255,255,255,.35)" stroke-width=".7"/>`;
+  return s;
+}
+function tassel(x, y, len, col, spread = 5) {
+  let s = `<circle cx="${x}" cy="${y + 2}" r="2.6" fill="${col}"/>`;
+  for (let i = -3; i <= 3; i++) s += `<path d="M${x} ${y + 3}Q${x + i * spread * .3} ${y + len * .5} ${x + i * spread * .55} ${y + len}" stroke="${col}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  return s;
+}
+/** ธุง 1 สาย: เชือก → ใยแมงมุมหลายชั้น → พู่ */
+function tungChain(theme, { n = 3, r = 26, gap = 10, string = 30, scale = 1 } = {}) {
+  let y = string, s = "";
+  const cols = theme;
+  for (let i = 0; i < n; i++) {
+    const rr = r * (1 - i * .12);
+    s += diamond(0, y + rr, rr, i % 2 ? [...cols].reverse() : cols);
+    s += tassel(-rr, y + rr, 16 * scale, cols[(i + 1) % cols.length], 3);
+    s += tassel(rr, y + rr, 16 * scale, cols[(i + 2) % cols.length], 3);
+    y += rr * 2 + gap;
+  }
+  s += tassel(0, y - gap + 2, 46 * scale, cols[0], 8);
+  return { body: `<path d="M0 0V${string}" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/>` + s, h: y + 50 * scale };
+}
+
+/* ธุงแถวบนสุดของหน้าแรก — แกว่งตามความเร็วเมาส์ + ลมเบา ๆ */
+const tungRow = $("#tungRow"), swings = [];
+function buildTungRow() {
+  tungRow.innerHTML = ""; swings.length = 0;
+  const w = innerWidth, step = w < 700 ? 74 : 104, count = Math.max(5, Math.floor(w / step));
+  for (let i = 0; i < count; i++) {
+    const cx = (i + .5) / count, middle = Math.abs(cx - .5) < .22;    // ช่วงกลางจอเป็นที่ของหัวข้อ → ธุงสั้น
+    const big = !middle && i % 3 === 1, theme = THEMES[i % THEMES.length];
+    const { body, h } = tungChain(theme, { n: big ? 3 : 2, r: big ? 21 : middle ? 14 : 17, string: middle ? 10 + (i % 2) * 8 : 18 + (i % 4) * 16 });
+    const el = document.createElementNS(SVGNS, "svg");
+    el.setAttribute("viewBox", `-40 0 80 ${h}`); el.setAttribute("width", 80); el.setAttribute("height", h);
+    el.style.left = `${(i + .5) * (w / count) - 40}px`;
+    el.innerHTML = body;
+    tungRow.appendChild(el);
+    swings.push({ el, x: (i + .5) * (w / count), h, a: 0, v: 0, seed: Math.random() * 6 });
+  }
+}
+buildTungRow();
+let rowW = innerWidth;
+addEventListener("resize", () => { if (Math.abs(innerWidth - rowW) > 60) { rowW = innerWidth; buildTungRow(); } });
+
+/* ---------- ฉากต้อนรับ: ตัวอักษร "ท่าคันโท" จากหิ่งห้อย + สายน้ำกระเพื่อม ---------- */
+const hero = $("#hero"), hc = $("#heroCanvas"), hx = hc.getContext("2d"), heroOn = watch(hero);
+let HW = 0, HH = 0, dots = [], heroT = 0;
+function sizeHero() {
+  HW = hero.clientWidth; HH = hero.clientHeight;
+  hc.width = HW * DPR; hc.height = HH * DPR; hx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function buildWord() {
+  const off = document.createElement("canvas"), ox = off.getContext("2d");
+  const slot = $("#wordSlot").getBoundingClientRect(), hr = hero.getBoundingClientRect();
+  const cy = slot.top - hr.top + slot.height * .55, fs = Math.min(HW * .17, slot.height * 1.05);
+  off.width = HW; off.height = HH;
+  ox.fillStyle = "#fff"; ox.textAlign = "center"; ox.textBaseline = "middle";
+  ox.font = `700 ${fs}px "IBM Plex Sans Thai", sans-serif`;
+  ox.fillText("ท่าคันโท", HW / 2, cy);
+  const data = ox.getImageData(0, 0, HW, HH).data, gap = HW < 700 ? 4 : 5, pts = [];
+  for (let y = 0; y < HH; y += gap) for (let x = 0; x < HW; x += gap) if (data[(y * HW + x) * 4 + 3] > 128) pts.push([x, y]);
+  const pal = ["#ffe14d", "#ff2e88", "#2fd3ff", "#ffffff", "#ffc83d", "#b69cff"];
+  dots = pts.map(([x, y], i) => ({ tx: x, ty: y, x: Math.random() * HW, y: HH + Math.random() * 200, vx: 0, vy: 0, c: pal[i % pal.length], s: Math.random() * .8 + .9 }));
+  if (!pts.length) hero.classList.add("no-canvas");
+}
+function drawHero() {
+  heroT += .016;
+  hx.clearRect(0, 0, HW, HH);
+  const rect = hero.getBoundingClientRect(), mx = mouse.x - rect.left, my = mouse.y - rect.top;
+  const lift = clamp(-rect.top / HH);   // เลื่อนออกจากฉาก = หิ่งห้อยลอยกระจาย
+  /* สายน้ำ: เส้นคลื่นด้านล่าง กระเพื่อมรอบเมาส์ */
+  for (let i = 0; i < 16; i++) {
+    const base = HH * .62 + i * (HH * .38 / 16);
+    hx.beginPath();
+    for (let x = 0; x <= HW; x += 12) {
+      let y = base + Math.sin(x * .006 + heroT * .9 + i * .7) * (4 + i * .55);
+      const dx = x - mx, dy = base - my, d = Math.hypot(dx, dy);
+      if (mouse.active && d < 260) y += Math.exp(-(d * d) / 9000) * 22 * Math.sin(d * .05 - heroT * 6);
+      x ? hx.lineTo(x, y) : hx.moveTo(x, y);
+    }
+    const a = .06 + i * .018;
+    hx.strokeStyle = i % 3 ? `rgba(47,211,255,${a})` : `rgba(255,200,61,${a})`;
+    hx.lineWidth = 1.2; hx.stroke();
+  }
+  /* ตัวอักษรจากหิ่งห้อย */
+  for (const d of dots) {
+    const tx = d.tx, ty = d.ty - lift * (180 + d.s * 160);
+    let ax = (tx - d.x) * .045, ay = (ty - d.y) * .045;
+    const dx = d.x - mx, dy = d.y - my, dist2 = dx * dx + dy * dy;
+    if (mouse.active && dist2 < 9000) { const f = (9000 - dist2) / 9000 * 4.2; const dd = Math.sqrt(dist2) || 1; ax += dx / dd * f; ay += dy / dd * f; }
+    d.vx = (d.vx + ax) * .82; d.vy = (d.vy + ay) * .82; d.x += d.vx; d.y += d.vy;
+    const tw = .65 + Math.sin(heroT * 3 + d.tx * .05) * .35;
+    hx.globalAlpha = tw * (1 - lift * .8);
+    hx.fillStyle = d.c; hx.fillRect(d.x, d.y, 2.2 * d.s, 2.2 * d.s);
+  }
+  hx.globalAlpha = 1;
+}
+function stepTungs(t) {
+  for (const s of swings) {
+    let f = Math.sin(t * .0007 + s.seed) * .00012;                     // ลมเบา ๆ
+    if (mouse.active && Math.abs(mouse.x - s.x) < 70 && mouse.y < s.h + 40) f += mouse.vx * .00045;
+    s.v = (s.v + f - s.a * .012) * .965; s.a = clamp(s.a + s.v, -.6, .6);
+    s.el.style.transform = `rotate(${s.a * 57.3}deg)`;
+  }
+}
+
+/* ---------- หิ่งห้อยทั่วทั้งหน้า (ตามเมาส์เบา ๆ) ---------- */
+const ff = $("#fireflies"), fx = ff.getContext("2d"); let flies = [];
+function sizeFlies() {
+  ff.width = innerWidth * DPR; ff.height = innerHeight * DPR; fx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = Math.round(Math.min(90, innerWidth * innerHeight / 22000));
+  flies = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, a: Math.random() * 6.28, s: Math.random() * .5 + .2, r: Math.random() * 1.6 + .6, p: Math.random() * 6.28 }));
+}
+function drawFlies(t) {
+  fx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const f of flies) {
+    f.a += (Math.random() - .5) * .3;
+    let vx = Math.cos(f.a) * f.s, vy = Math.sin(f.a) * f.s;
+    if (mouse.active) { const dx = mouse.x - f.x, dy = mouse.y - f.y, d = Math.hypot(dx, dy); if (d < 220 && d > 30) { vx += dx / d * .55; vy += dy / d * .55; } }
+    f.x = (f.x + vx + innerWidth) % innerWidth; f.y = (f.y + vy + innerHeight) % innerHeight;
+    const glow = .35 + Math.sin(t * .002 + f.p) * .35;
+    fx.beginPath(); fx.arc(f.x, f.y, f.r * 3, 0, 6.28); fx.fillStyle = `rgba(255,200,61,${glow * .12})`; fx.fill();
+    fx.beginPath(); fx.arc(f.x, f.y, f.r, 0, 6.28); fx.fillStyle = `rgba(255,236,170,${glow})`; fx.fill();
+  }
+}
+
+/* ---------- บทที่ 1: มือถือหมุนตั้ง จอสว่าง ไอคอนเด้ง ---------- */
+const APPS = [
+  ["ท่าคันโทพลัส", "#6d5bff", "#a855f7", "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
+  ["แจ้งเหตุ", "#ff5c8a", "#ff8a5c", "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6"],
+  ["ค่าน้ำ", "#0ea5e9", "#2563eb", "M12 2.7l5.7 5.6a8 8 0 1 1-11.4 0z"],
+  ["ฉุกเฉิน", "#ef4444", "#be123c", "M3 12h4l2-5 4 10 2-5h6"],
+  ["เตือนภัย", "#f97316", "#dc2626", "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"],
+  ["ภาษี", "#10b981", "#14b8a6", "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"],
+  ["ห้องสมุด", "#6366f1", "#2563eb", "M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"],
+  ["ธนาคารขยะ", "#84cc16", "#16a34a", "M11 20A7 7 0 0 1 4 13c0-6 7-10 16-10 0 9-4 16-10 16z"],
+  ["สุขภาพ", "#22c55e", "#0d9488", "M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"],
+  ["เที่ยว", "#14b8a6", "#8b5cf6", "M8 3l4 8 5-5 5 15H2z"],
+  ["ผู้สูงวัย", "#f472b6", "#a855f7", "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"],
+  ["ข่าวเมือง", "#ffb703", "#fb8500", "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"]
+];
+$("#apps").innerHTML = APPS.map(([n, a, b, d]) => `<div class="app"><i style="background:linear-gradient(145deg,${a},${b})"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></i><span>${n}</span></div>`).join("");
+const phoneSec = $("#phoneSec"), phone = $("#phone"), appEls = $$(".app"), caps = $$(".cap"), phoneOn = watch(phoneSec);
+function drawPhone() {
+  const r = phoneSec.getBoundingClientRect(), span = r.height - innerHeight;
+  const p = REDUCED ? 1 : clamp(-r.top / span);
+  const rise = easeOut(clamp(p / .42));
+  let tiltX = 0, tiltY = 0;
+  if (rise > .98 && mouse.active && FINE) { tiltY = (mouse.x / innerWidth - .5) * 14; tiltX = -(mouse.y / innerHeight - .5) * 10; }
+  phone.style.transform = `translateY(${(1 - rise) * 120}px) rotateX(${(1 - rise) * 74 + tiltX}deg) rotateY(${tiltY}deg) rotateZ(${(1 - rise) * -14}deg) scale(${.82 + rise * .18})`;
+  phone.style.setProperty("--lit", clamp((p - .36) / .14).toFixed(3));
+  appEls.forEach((el, i) => el.classList.toggle("on", p > .5 + i * .022));
+  const c = p < .58 ? 0 : p < .8 ? 1 : 2;
+  caps.forEach((el, i) => el.classList.toggle("on", i === c));
+}
+const tick = () => { const d = new Date(); $("#clock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+tick(); setInterval(tick, 30000);
+
+/* ---------- ลายผ้าทอคั่นตอน (ทอตามการเลื่อน) ---------- */
+function weaveSVG(h = 58) {
+  const w = 1200, u = 14, cols = ["#ffc83d", "#ff2e88", "#2fd3ff", "#ffffff"];
+  let s = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><rect width="${w}" height="${h}" fill="#1a1658"/>`;
+  s += `<rect y="0" width="${w}" height="5" fill="#ff2e88"/><rect y="${h - 5}" width="${w}" height="5" fill="#ff2e88"/>`;
+  for (let x = 0, k = 0; x < w; x += u * 4, k++) {
+    const c = cols[k % cols.length], cx = x + u * 2, cy = h / 2, r = h / 2 - 9;
+    s += `<path d="M${cx} ${cy - r}L${cx + r} ${cy}L${cx} ${cy + r}L${cx - r} ${cy}Z" fill="none" stroke="${c}" stroke-width="3"/>`;
+    s += `<path d="M${cx} ${cy - r / 2}L${cx + r / 2} ${cy}L${cx} ${cy + r / 2}L${cx - r / 2} ${cy}Z" fill="${cols[(k + 2) % cols.length]}"/>`;
+    s += `<path d="M${x} ${cy}h${u * .7}M${x + u * 3.3} ${cy}h${u * .7}" stroke="#ffc83d" stroke-width="3"/>`;
+  }
+  return s + "</svg>";
+}
+$$("[data-weave]").forEach(el => { el.innerHTML = weaveSVG() + '<div class="cover"></div>'; });
+function drawWeaves() {
+  $$("[data-weave]").forEach(el => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--w", REDUCED ? 1 : clamp((innerHeight - r.top) / (innerHeight * .7)).toFixed(3));
+  });
+}
+
+/* ---------- ธุงใหญ่: หมุน/เอียงตามเมาส์ แตะเปลี่ยนสี ---------- */
+const tungBig = $("#tungBig"), tungStage = $("#tungStage"), tungOn = watch(tungStage);
+let themeIdx = 0; const big = { a: 0, v: 0, ry: 0 };
+function renderBig() {
+  const { body } = tungChain(THEMES[themeIdx], { n: 4, r: 62, gap: 14, string: 30, scale: 2.2 });
+  tungBig.innerHTML = body;
+  $$("#palette button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === themeIdx)));
+}
+$("#palette").innerHTML = THEMES.map((t, i) => `<button type="button" aria-label="ชุดสีที่ ${i + 1}" style="background:conic-gradient(${t[0]},${t[1]},${t[2]},${t[3]},${t[0]})"></button>`).join("");
+$("#palette").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; e.stopPropagation(); themeIdx = $$("#palette button").indexOf(b); renderBig(); });
+tungStage.addEventListener("click", () => { themeIdx = (themeIdx + 1) % THEMES.length; renderBig(); big.v += .02; });
+renderBig();
+function drawTungBig() {
+  const r = tungStage.getBoundingClientRect(); const inside = mouse.x > r.left && mouse.x < r.right && mouse.y > r.top && mouse.y < r.bottom;
+  const tx = inside ? (mouse.x - (r.left + r.width / 2)) / r.width : 0;
+  big.ry = lerp(big.ry, tx * 36, .08);
+  big.v = (big.v + (inside ? mouse.vx * .00018 : 0) - big.a * .012) * .965; big.a = clamp(big.a + big.v, -.2, .2);
+  tungBig.style.transform = `rotateY(${big.ry}deg) rotate(${big.a * 57.3}deg)`;
+}
+
+/* ---------- กี่ทอผ้า: เมาส์เป็นกระสวย ---------- */
+const loomArt = $("#loomArt"), loom = $("#loom"), lx = loom.getContext("2d"), loomOn = watch(loomArt);
+const L = { cols: 0, rows: 0, cell: 0, row: 0, fill: 0, done: [], W: 0, H: 0, lastX: null };
+const LOOM_COLS = ["#16135a", "#ffc83d", "#ff2e88", "#ffffff", "#2fd3ff", "#7b2cff"];
+/** ลายผ้าทอแบบอีสาน: ข้าวหลามตัดซ้อนเป็นวง ๆ เรียงสลับฟันปลา + จุดตะขอที่มุม (ใช้ระยะแมนฮัตตัน) */
+const RING = [4, 1, 2, 1, 3, 3, 1, 2, 0];   // สีของแต่ละวงจากกลางออกไป (ดัชนีของ LOOM_COLS)
+function motif(c, r) {
+  const P = 16, h = P / 2, band = Math.floor(r / P);
+  const cc = c + (band % 2 ? h : 0);                    // แถวลายเว้นแถวเลื่อนครึ่งช่อง เกิดลายฟันปลา
+  const x = ((cc % P) + P) % P, y = r % P, d = Math.abs(x - h) + Math.abs(y - h);
+  if (d < RING.length) return band % 3 === 2 && RING[d] === 2 ? 5 : RING[d];
+  return (x + y) % 4 === 0 && d === 10 ? 1 : 0;           // ตะขอเล็ก ๆ ที่มุม
+}
+function sizeLoom() {
+  L.W = loomArt.clientWidth; L.H = loomArt.clientHeight;
+  loom.width = L.W * DPR; loom.height = L.H * DPR; lx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  L.cell = Math.max(7, Math.round(L.W / 52)); L.cols = Math.floor((L.W - 40) / L.cell); L.rows = Math.floor((L.H - 70) / L.cell);
+  L.row = 0; L.fill = 0; L.done = [];
+}
+function drawLoom() {
+  const ox = (L.W - L.cols * L.cell) / 2, oy = 34;
+  lx.clearRect(0, 0, L.W, L.H);
+  /* เส้นยืน */
+  lx.strokeStyle = "rgba(255,255,255,.08)"; lx.lineWidth = 1;
+  for (let c = 0; c <= L.cols; c++) { lx.beginPath(); lx.moveTo(ox + c * L.cell, 20); lx.lineTo(ox + c * L.cell, L.H - 30); lx.stroke(); }
+  /* แถวที่ทอแล้ว (ลายเริ่มจากล่างขึ้นบน เหมือนผ้าที่ม้วนเข้าหาผู้ทอ) */
+  const drawRow = (r, upto) => {
+    const y = oy + (L.rows - 1 - r) * L.cell;
+    for (let c = 0; c < upto; c++) {
+      lx.fillStyle = LOOM_COLS[motif(c, r)];
+      lx.fillRect(ox + c * L.cell + .5, y + .5, L.cell - 1, L.cell - 1);
+    }
+  };
+  for (let r = 0; r < L.row; r++) drawRow(r, L.cols);
+  if (L.row < L.rows) drawRow(L.row, Math.floor(L.fill));
+  /* กระสวย */
+  if (L.row < L.rows) {
+    const y = oy + (L.rows - 1 - L.row) * L.cell + L.cell / 2, x = ox + L.fill * L.cell;
+    lx.fillStyle = "#ffc83d"; lx.beginPath(); lx.ellipse(x, y, 16, 5, 0, 0, 6.28); lx.fill();
+    lx.strokeStyle = "rgba(255,200,61,.5)"; lx.beginPath(); lx.moveTo(ox, y); lx.lineTo(x, y); lx.stroke();
+  }
+}
+function stepLoom() {
+  if (L.row >= L.rows) return;
+  const r = loomArt.getBoundingClientRect(); const inside = mouse.x > r.left && mouse.x < r.right && mouse.y > r.top && mouse.y < r.bottom;
+  let adv = REDUCED ? L.cols : .12;                                  // ทอเองช้า ๆ
+  if (inside && L.lastX !== null) adv += Math.abs(mouse.x - L.lastX) / L.cell * .9;
+  L.lastX = inside ? mouse.x : null;
+  L.fill += adv;
+  while (L.fill >= L.cols && L.row < L.rows) { L.fill -= L.cols; L.row++; }
+  $("#loomHint").textContent = L.row >= L.rows ? "ทอเสร็จแล้ว 🎉 แตะเพื่อเริ่มผืนใหม่" : `ทอแล้ว ${L.row} แถว`;
+}
+loomArt.addEventListener("click", () => { if (L.row >= L.rows) { L.row = 0; L.fill = 0; } });
+loomArt.addEventListener("touchmove", e => { const t = e.touches[0]; mouse.vx = t.clientX - mouse.x; mouse.x = t.clientX; mouse.y = t.clientY; mouse.active = true; }, { passive: true });
+
+/* ---------- ไดโนเสาร์: วาดเส้นตามการเลื่อน หันหัวตามเมาส์ ทิ้งรอยเท้า ---------- */
+const dinoArt = $("#dinoArt"), dino = $("#dino"), head = $("#dinoHead"), eye = $("#dinoEye"), dinoOn = watch(dinoArt);
+const drawPaths = $$("#dino .draw");
+drawPaths.forEach(p => { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = REDUCED ? 0 : len; p.dataset.len = len; });
+let headA = 0;
+function drawDino() {
+  const r = dinoArt.getBoundingClientRect();
+  const p = REDUCED ? 1 : clamp((innerHeight - r.top) / (innerHeight * .9));
+  drawPaths.forEach((el, i) => { const k = clamp(p * 1.35 - i * .06); el.style.strokeDashoffset = (+el.dataset.len * (1 - k)).toFixed(1); });
+  /* แปลงตำแหน่งเมาส์เป็นพิกัด SVG แล้วหมุนหัว (จำกัดมุม) */
+  const box = dino.getBoundingClientRect(), sx = 600 / box.width, sy = 360 / box.height;
+  const mx = (mouse.x - box.left) * sx, my = (mouse.y - box.top) * sy;
+  const target = mouse.active ? clamp(Math.atan2(my - 46, mx - 504) * 57.3, -55, 75) : 0;
+  headA = lerp(headA, target, .1);
+  head.setAttribute("transform", `translate(504 46) rotate(${headA.toFixed(1)})`);
+  const ex = clamp((mx - 526) / 60, -1, 1) * 2.4, ey = clamp((my - 40) / 60, -1, 1) * 2.4;
+  eye.setAttribute("cx", (22 + (mouse.active ? ex : 0)).toFixed(1)); eye.setAttribute("cy", (-6 + (mouse.active ? ey : 0)).toFixed(1));
+}
+const prints = $("#prints"); let lastPrint = 0, printSide = 1;
+const PRINT = '<svg viewBox="0 0 30 30"><g fill="rgba(255,200,61,.75)"><ellipse cx="15" cy="20" rx="6" ry="7"/><ellipse cx="7" cy="9" rx="2.6" ry="5" transform="rotate(-25 7 9)"/><ellipse cx="15" cy="6" rx="2.6" ry="5.4"/><ellipse cx="23" cy="9" rx="2.6" ry="5" transform="rotate(25 23 9)"/></g></svg>';
+dinoArt.addEventListener("pointermove", e => {
+  const now = performance.now(); if (now - lastPrint < 140 || REDUCED) return; lastPrint = now;
+  const r = dinoArt.getBoundingClientRect(), s = document.createElement("span");
+  const ang = Math.atan2(mouse.vy, mouse.vx) * 57.3 + 90; printSide *= -1;
+  s.style.left = `${e.clientX - r.left + Math.cos(ang / 57.3) * 8 * printSide}px`; s.style.top = `${e.clientY - r.top + Math.sin(ang / 57.3) * 8 * printSide}px`;
+  s.style.transform = `rotate(${ang}deg)`; s.innerHTML = PRINT; prints.appendChild(s);
+  requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add("fade")));
+  setTimeout(() => s.remove(), 2600);
+  if (prints.children.length > 40) prints.firstChild.remove();
+});
+
+/* ---------- หมู่บ้านเชื่อมกัน ---------- */
+const net = $("#net"), nc = $("#netCanvas"), nx = nc.getContext("2d"), netOn = watch(net);
+let nodes = [], NW = 0, NH = 0, pulses = [];
+function sizeNet() {
+  NW = net.clientWidth; NH = net.clientHeight; nc.width = NW * DPR; nc.height = NH * DPR; nx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const n = NW < 700 ? 34 : 64; nodes = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28, rad = Math.sqrt(Math.random()) * .46;           // กระจายเป็นรูปวงรี (เหมือนแผนที่)
+    const px = NW / 2 + Math.cos(a) * rad * NW * .95, py = NH / 2 + Math.sin(a) * rad * NH * .85;
+    if (Math.abs(px - NW / 2) < NW * .3 && Math.abs(py - NH / 2) < NH * .2) { i--; continue; }   // กลางจอเว้นไว้ให้ตัวหนังสือ
+    nodes.push({ x: NW / 2 + Math.cos(a) * rad * NW * .95, y: NH / 2 + Math.sin(a) * rad * NH * .85, r: Math.random() * 2 + 2, p: Math.random() * 6.28, links: [] });
+  }
+  nodes.forEach((a, i) => nodes.map((b, j) => [j, Math.hypot(a.x - b.x, a.y - b.y)]).filter(([j]) => j !== i).sort((x, y) => x[1] - y[1]).slice(0, 3).forEach(([j]) => a.links.push(j)));
+  pulses = [];
+}
+function drawNet(t) {
+  nx.clearRect(0, 0, NW, NH);
+  const r = net.getBoundingClientRect(), mx = mouse.x - r.left, my = mouse.y - r.top;
+  const reveal = REDUCED ? 1 : clamp((innerHeight - r.top) / innerHeight);
+  nodes.forEach((a, i) => a.links.forEach(j => {
+    if (j < i) return; const b = nodes[j];
+    nx.strokeStyle = `rgba(47,211,255,${.18 * reveal})`; nx.lineWidth = 1;
+    nx.beginPath(); nx.moveTo(a.x, a.y); nx.lineTo(lerp(a.x, b.x, reveal), lerp(a.y, b.y, reveal)); nx.stroke();
+  }));
+  if (Math.random() < .08 && reveal > .9) { const a = Math.floor(Math.random() * nodes.length); pulses.push({ a, b: nodes[a].links[Math.floor(Math.random() * 3)], k: 0 }); }
+  pulses = pulses.filter(p => (p.k += .02) < 1);
+  pulses.forEach(p => { const A = nodes[p.a], B = nodes[p.b]; if (!B) return; nx.fillStyle = "#ffc83d"; nx.beginPath(); nx.arc(lerp(A.x, B.x, p.k), lerp(A.y, B.y, p.k), 2.4, 0, 6.28); nx.fill(); });
+  nodes.forEach(a => {
+    const d = mouse.active ? Math.hypot(a.x - mx, a.y - my) : 9999, near = d < 150;
+    if (near) { nx.strokeStyle = `rgba(255,200,61,${(1 - d / 150) * .8})`; nx.beginPath(); nx.moveTo(a.x, a.y); nx.lineTo(mx, my); nx.stroke(); }
+    const g = .55 + Math.sin(t * .002 + a.p) * .25 + (near ? .4 : 0);
+    nx.fillStyle = near ? "#ffc83d" : `rgba(255,255,255,${g * reveal})`;
+    nx.beginPath(); nx.arc(a.x, a.y, a.r + (near ? 2 : 0), 0, 6.28); nx.fill();
+  });
+  if (mouse.active && my > 0 && my < NH) { nx.fillStyle = "#ff2e88"; nx.beginPath(); nx.arc(mx, my, 4, 0, 6.28); nx.fill(); }
+}
+
+/* ---------- บริการ: เลื่อนแนวนอน + การ์ดเอียง 3 มิติ ---------- */
+const SERVICES = [
+  ["แอปของเมือง", "รวมแอปทุกบริการไว้ในที่เดียว ดาวน์โหลดได้ทุกอุปกรณ์", "apps", "#7b2cff", "#ff2e88", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
+  ["จ่ายค่าน้ำออนไลน์", "ดูบิล สแกนจ่าย และติดตามการใช้น้ำของบ้านคุณ", "apps", "#0ea5e9", "#2563eb", "M12 2.7l5.7 5.6a8 8 0 1 1-11.4 0z"],
+  ["แจ้งเรื่อง/แจ้งซ่อม", "ถนนชำรุด ไฟดับ ท่อแตก — ถ่ายรูปแล้วส่งได้ทันที", "apps", "#ff5c8a", "#ff8a5c", "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"],
+  ["เหตุฉุกเฉิน", "กดปุ่มเดียว ส่งพิกัดถึงผู้ช่วยเหลือ", "apps", "#ef4444", "#be123c", "M3 12h4l2-5 4 10 2-5h6"],
+  ["เที่ยวท่าคันโท", "ที่เที่ยว ของดี งานบุญประเพณีตลอดปี", "apps", "#14b8a6", "#8b5cf6", "M8 3l4 8 5-5 5 15H2z"],
+  ["บัญชีของฉัน", "บัญชีเดียวใช้ได้ทุกบริการ ตั้งรูปโปรไฟล์ได้", "login", "#ffb703", "#fb8500", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"],
+  ["ระบบเจ้าหน้าที่", "สำหรับเจ้าหน้าที่ ทำงานภาคสนามและหลังบ้าน", "staff", "#334155", "#64748b", "M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"]
+];
+const miniTung = tungChain(THEMES[0], { n: 2, r: 26, string: 10 }).body;
+$("#track").innerHTML = SERVICES.map(([t, d, link, a, b, path]) => `
+  <a class="card" href="${CONFIG.links[link]}">
+    <svg class="motif" viewBox="-40 0 80 170" aria-hidden="true">${miniTung}</svg>
+    <span class="ic" style="background:linear-gradient(145deg,${a},${b})"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></span>
+    <h3>${t}</h3><p>${d}</p><span class="go">ไปที่บริการ →</span><span class="glare"></span>
+  </a>`).join("");
+const svc = $("#services"), track = $("#track"), svcOn = watch(svc);
+function drawSvc() {
+  if (innerWidth <= 860) return;
+  const r = svc.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));
+  track.style.transform = `translateX(${-p * Math.max(0, track.scrollWidth - innerWidth + 40)}px)`;
+}
+if (FINE && !REDUCED) $$(".card").forEach(card => {
+  card.addEventListener("pointermove", e => {
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.transform = `perspective(900px) rotateY(${(x - .5) * 16}deg) rotateX(${(.5 - y) * 14}deg) translateZ(10px)`;
+    card.style.setProperty("--gx", `${x * 100}%`); card.style.setProperty("--gy", `${y * 100}%`);
+  });
+  card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+});
+
+/* ---------- ไฟฉาย: ใต้ความมืดคือลายธุงและผ้าทอ ---------- */
+(function buildLamp() {
+  const W = 1600, H = 900; let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><rect width="${W}" height="${H}" fill="#120f3a"/>`;
+  for (let y = 0, row = 0; y < H + 120; y += 150, row++) for (let x = (row % 2) * 80, k = 0; x < W + 160; x += 160, k++) {
+    const th = THEMES[(row + k) % THEMES.length];
+    s += `<g transform="translate(${x} ${y - 40})">${diamond(0, 60, 56, th)}${tassel(0, 116, 34, th[0], 6)}</g>`;
+  }
+  $("#lampColors").innerHTML = s + "</svg>";
+})();
+const lamp = $("#lamp"), lampOn = watch(lamp); let lampT = 0;
+function drawLamp() {
+  const r = lamp.getBoundingClientRect(); let x, y;
+  const inside = mouse.active && mouse.y > r.top && mouse.y < r.bottom;
+  if (inside && FINE) { x = mouse.x - r.left; y = mouse.y - r.top; }
+  else { lampT += .01; x = r.width / 2 + Math.cos(lampT) * r.width * .3; y = r.height / 2 + Math.sin(lampT * 1.3) * r.height * .25; }   // จอสัมผัส: ไฟฉายเดินเอง
+  lamp.style.setProperty("--lx", `${x}px`); lamp.style.setProperty("--ly", `${y}px`);
+}
+
+/* ---------- ปุ่มดูดเข้าหาเมาส์ ---------- */
+if (FINE && !REDUCED) $$("[data-magnet]").forEach(b => {
+  b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; });
+  b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+});
+
+/* ---------- ลูปหลัก ---------- */
+function resize() { sizeHero(); buildWord(); sizeFlies(); sizeLoom(); sizeNet(); }
+let lastW = innerWidth;
+addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) > 40 || innerWidth <= 860) { lastW = innerWidth; resize(); } });
+function frame(t) {
+  if (heroOn()) { drawHero(); stepTungs(t); }
+  if (!REDUCED) drawFlies(t);
+  if (phoneOn()) drawPhone();
+  drawWeaves();
+  if (tungOn()) drawTungBig();
+  if (loomOn()) { stepLoom(); drawLoom(); }
+  if (dinoOn()) drawDino();
+  if (netOn()) drawNet(t);
+  if (svcOn()) drawSvc();
+  if (lampOn()) drawLamp();
+  mouse.vx *= .85; mouse.vy *= .85;
+  requestAnimationFrame(frame);
+}
+(document.fonts ? document.fonts.load('700 100px "IBM Plex Sans Thai"', "ท่าคันโท") : Promise.resolve()).catch(() => {}).then(() => {
+  resize();
+  if (REDUCED) { dots.forEach(d => { d.x = d.tx; d.y = d.ty; }); drawPhone(); drawDino(); }
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>

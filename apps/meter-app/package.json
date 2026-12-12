@@ -1,0 +1,17 @@
+{
+  "name": "tkt-meter-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "แอปจดมิเตอร์ (APK) — ห่อ web/meter/ ให้เปิดได้ไม่ต้องมีเน็ต จดได้ออฟไลน์ ซิงก์เองเมื่อมีสัญญาณ",
+  "scripts": {
+    "www": "node tools/build-www.mjs",
+    "android:init": "npm run www && npx cap add android && node tools/android-setup.mjs",
+    "apk": "npm run www && npx cap sync android && node tools/android-setup.mjs && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/app": "^8.0.0"
+  }
+}
