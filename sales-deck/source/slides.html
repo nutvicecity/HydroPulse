@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<!-- ธีม "Industrial 3D": กราไฟต์ + ส้ม Signal + เงิน · ฟอนต์ Inter (ตัวเลข/อังกฤษ) + IBM Plex Sans Thai (ไทย) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../../web/vendor/fontawesome/css/all.min.css">
+<style>
+:root{--graphite:#1C1F23;--steel:#6B7078;--signal:#F26B1D;--ember:#FF9A4D;--silver:#CDD1D6;--paper:#F7F8F9;--ink:#24282D;--mute:#4A5057}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777;font-family:'Inter','IBM Plex Sans Thai',sans-serif;color:var(--ink)}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;background:linear-gradient(180deg,#EEF0F3,#E2E5E9);margin-bottom:20px;padding:80px 110px}
+/* พื้นผิวโลหะนูนตามสไตล์ไกด์ */
+.pn{position:relative;background:linear-gradient(180deg,#F8F9FA,#ECEEF1);border:1px solid #DCE0E4;border-radius:26px;box-shadow:inset 0 1px 0 #fff,0 18px 40px rgba(24,28,34,.12),0 2px 6px rgba(24,28,34,.08)}
+.dk{position:relative;background:linear-gradient(180deg,#43474E,#17191C);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.45),0 14px 30px rgba(24,28,34,.28)}
+.sv{position:relative;background:linear-gradient(180deg,#F6F7F8,#C6CACF);color:var(--ink);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.12),0 10px 22px rgba(24,28,34,.14)}
+.or{background:linear-gradient(180deg,#F57A2E,#D2490A);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.2),0 12px 26px rgba(242,107,29,.4)}
+.sc::before,.sc::after{content:"";position:absolute;top:11px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#A2A8AF 55%,#5F656C);box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.sc::before{left:11px}.sc::after{right:11px}
+.brand{position:absolute;left:110px;top:44px;display:flex;align-items:center;gap:16px;font-weight:700;color:var(--graphite);font-size:28px;letter-spacing:-.01em}
+.brand .mk{width:50px;height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.brand small{display:block;font-weight:500;font-size:15px;color:var(--steel);letter-spacing:0}
+.pg{position:absolute;right:110px;top:50px;padding:9px 22px;border-radius:99px;font-size:20px;font-weight:600}
+.foot{position:absolute;left:110px;right:110px;bottom:32px;display:flex;justify-content:space-between;font-size:19px;color:var(--steel)}
+h2{font-size:62px;font-weight:800;color:var(--graphite);line-height:1.2;margin-top:64px;letter-spacing:-.01em}
+h2 em{font-style:normal;color:var(--signal)}
+.sub{font-size:27px;color:var(--mute);margin-top:8px}
+.kick{font-size:17px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--steel)}
+.phone{border:7px solid #17191C;border-radius:34px;overflow:hidden;background:#fff;box-shadow:0 18px 36px rgba(24,28,34,.32);flex:none}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+/* cover */
+.cover h1{font-size:92px;font-weight:800;line-height:1.14;margin-top:150px;width:900px;color:var(--graphite);letter-spacing:-.02em}
+.cover h1 span{color:var(--signal)}
+.cover .lead{font-size:31px;margin-top:26px;width:860px;line-height:1.55;color:var(--mute)}
+.cover .hero{position:absolute;left:1042px;top:118px;width:768px;padding:14px;border-radius:30px}
+.cover .hero img{display:block;width:740px;height:686px;border-radius:18px;object-fit:cover;object-position:top}
+.pains{position:absolute;left:110px;right:110px;bottom:96px;display:flex;gap:24px}
+.pain{flex:1;border-radius:22px;padding:22px 28px;font-size:24px;line-height:1.4;min-height:128px}
+.pain b{display:block;font-size:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;color:var(--steel)}
+.pain.dk b{color:var(--ember)}
+/* flow */
+.flow{display:flex;gap:22px;margin-top:30px}
+.step{flex:1;border-radius:24px;padding:24px 20px 22px;text-align:center;position:relative;height:248px}
+.step .ic{width:70px;height:70px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--ember)}
+.step .n{position:absolute;top:14px;left:20px;font-size:20px;font-weight:800;color:var(--signal)}
+.step h3{font-size:29px;color:var(--graphite);font-weight:700}
+.step p{font-size:20px;color:var(--mute);margin-top:6px;line-height:1.4}
+.demo{display:flex;gap:30px;margin-top:34px;align-items:flex-start}
+.demo .cp{padding:14px;border-radius:26px}
+.demo .cp img{display:block;border-radius:16px}
+.call{flex:1;display:flex;flex-direction:column;gap:18px}
+.call>div{padding:20px 26px;border-radius:22px;display:flex;gap:20px;align-items:center}
+.call .ico{flex:none;width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.call h4{font-size:27px;font-weight:700;color:var(--graphite)}
+.call p{font-size:21px;color:var(--mute);margin-top:3px;line-height:1.4}
+/* users */
+.cols{display:flex;gap:28px;margin-top:30px}
+.card{flex:1;padding:28px 30px;height:735px;border-radius:28px}
+.card .tag{font-size:17px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--signal)}
+.card h3{font-size:36px;font-weight:800;color:var(--graphite);margin:4px 0 8px}
+.card ul{list-style:none}
+.card li{font-size:22px;line-height:1.35;padding:5px 0 5px 34px;position:relative;color:var(--ink)}
+.card li::before{content:"";position:absolute;left:4px;top:13px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFB27A,#F26B1D 60%,#B4430A);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.card .vis{position:absolute;left:30px;right:30px;bottom:28px;height:420px;display:flex;justify-content:center;gap:18px;align-items:flex-end}
+.card .vis .shot{border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(24,28,34,.25);border:1px solid #DCE0E4}
+.card .vis .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.chips{display:flex;flex-direction:column;gap:14px;justify-content:center;height:100%;flex:1}
+.chip{padding:16px 18px;border-radius:18px;font-size:20px;font-weight:600;line-height:1.3}
+.chip i{margin-right:10px;color:var(--signal)}
+.chip.dk i{color:var(--ember)}
+/* benefits */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
+.b{padding:28px 30px;display:flex;gap:22px;align-items:flex-start;border-radius:24px}
+.b .ic{flex:none;width:72px;height:72px;border-radius:20px;color:var(--ember);font-size:32px;display:flex;align-items:center;justify-content:center}
+.b h3{font-size:30px;color:var(--graphite);font-weight:700}
+.b p{font-size:22px;color:var(--mute);margin-top:6px;line-height:1.45}
+.cta{position:absolute;left:110px;right:110px;bottom:84px;border-radius:30px;padding:36px 54px;display:flex;justify-content:space-between;align-items:center}
+.cta h3{font-size:42px;font-weight:800}
+.cta p{font-size:25px;margin-top:6px;color:#CDD1D6}
+.cta .steps{display:flex;gap:16px;font-size:23px;font-weight:600}
+.cta .steps span{border-radius:99px;padding:13px 26px}
+</style></head><body>
+
+<!-- 1 -->
+<section class="slide cover" id="s1">
+  <div class="brand"><div class="mk or"><i class="fa-solid fa-droplet"></i></div><div>HydroPulse<small>Water Management</small></div></div>
+  <h1>บริหารงานประปา<br><span>ครบจบในระบบเดียว</span></h1>
+  <p class="lead">จากจดมิเตอร์ ออกบิล รับเงิน จนถึงนำส่งเงิน และดูแผนที่ท่อประปา — ใช้ได้ทั้งบนคอมพิวเตอร์และมือถือ</p>
+  <div class="pn hero"><img src="../assets/ui-dashboard-gis.png"></div>
+  <div class="pains">
+    <div class="pain sv"><b>ปัญหาเดิม</b>จดมิเตอร์ลงกระดาษ ต้องคีย์ซ้ำ ตัวเลขคลาดเคลื่อน</div>
+    <div class="pain sv"><b>ปัญหาเดิม</b>ตามยอดค้างชำระ ปิดบัญชีสิ้นวัน ใช้เวลานาน</div>
+    <div class="pain sv"><b>ปัญหาเดิม</b>ไม่มีแผนที่ท่อ หาจุดที่ต้องซ่อมได้ช้า</div>
+    <div class="pain dk sc"><b>HydroPulse</b>รวมทุกงานไว้ที่เดียว ข้อมูลตรงกันทุกเครื่อง</div>
+  </div>
+  <div class="foot"><span>ภาพประกอบเป็นดีไซน์ตัวอย่าง · ข้อมูลในภาพเป็นข้อมูลสมมติ</span><span>1 / 4</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2">
+  <div class="brand"><div class="mk or"><i class="fa-solid fa-droplet"></i></div><div>HydroPulse<small>Water Management</small></div></div><div class="pg dk">2 / 4</div>
+  <h2>ขั้นตอนเก็บค่าน้ำ <em>จบใน 5 ขั้น</em></h2>
+  <div class="flow">
+    <div class="step pn"><span class="n">01</span><div class="ic dk"><i class="fa-solid fa-camera"></i></div><h3>จดมิเตอร์</h3><p>จดผ่านมือถือ ใช้ได้แม้ไม่มีสัญญาณ แล้วซิงก์ทีหลัง</p></div>
+    <div class="step pn"><span class="n">02</span><div class="ic dk"><i class="fa-solid fa-file-invoice"></i></div><h3>ออกใบแจ้งหนี้</h3><p>คำนวณค่าน้ำอัตโนมัติ พิมพ์พร้อม QR พร้อมเพย์</p></div>
+    <div class="step pn"><span class="n">03</span><div class="ic dk"><i class="fa-solid fa-qrcode"></i></div><h3>รับชำระ</h3><p>เงินสด โอน หรือสแกน QR</p></div>
+    <div class="step pn"><span class="n">04</span><div class="ic dk"><i class="fa-solid fa-receipt"></i></div><h3>ออกใบเสร็จ</h3><p>เลขที่รันต่อเนื่องตามปีงบประมาณ ไม่ซ้ำ</p></div>
+    <div class="step pn"><span class="n">05</span><div class="ic dk"><i class="fa-solid fa-building-columns"></i></div><h3>นำส่งเงิน</h3><p>รวมใบเสร็จรายวัน ส่งออก CSV / Google Sheet</p></div>
+  </div>
+  <div class="demo">
+    <div class="pn cp"><img src="../assets/ui-collect-payment.png" style="width:643px;height:420px"></div>
+    <div class="pn cp" style="padding:12px"><div class="phone" style="width:194px;height:420px;border-radius:30px"><img src="../assets/ui-app-meter.png"></div></div>
+    <div class="call">
+      <div class="pn"><div class="ico dk"><i class="fa-solid fa-hashtag"></i></div><div><h4>จดเลขง่าย ตัวเลขชัด</h4><p>แป้นตัวเลขใหญ่ แสดงเลขครั้งก่อนและหน่วยที่ใช้ทันที</p></div></div>
+      <div class="pn"><div class="ico dk"><i class="fa-solid fa-cash-register"></i></div><div><h4>รับเงินหน้าเคาน์เตอร์</h4><p>ค้นหาผู้ใช้น้ำ เลือกรอบบิล ออกใบเสร็จในไม่กี่คลิก</p></div></div>
+      <div class="pn"><div class="ico dk"><i class="fa-solid fa-chart-column"></i></div><div><h4>สรุปยอดประจำวัน</h4><p>เห็นจำนวนใบเสร็จ ยอดรอนำส่ง และยอดรวมของวัน</p></div></div>
+    </div>
+  </div>
+  <div class="foot"><span>ภาพประกอบเป็นดีไซน์ตัวอย่าง · ข้อมูลในภาพเป็นข้อมูลสมมติ</span><span></span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3">
+  <div class="brand"><div class="mk or"><i class="fa-solid fa-droplet"></i></div><div>HydroPulse<small>Water Management</small></div></div><div class="pg dk">3 / 4</div>
+  <h2>ทุกคนได้ใช้ <em>ในแบบที่ต้องการ</em></h2>
+  <div class="cols">
+    <div class="card pn"><div class="tag">ผู้บริหาร / ผู้อำนวยการ</div><h3>แดชบอร์ด + แผนที่ GIS</h3>
+      <ul><li>ภาพรวมรายได้ ค้างชำระ และน้ำสูญเสีย</li><li>แผนที่ท่อประปา วาดและส่งออก PDF</li><li>สรุปอัตราจัดเก็บแยกตามหมู่บ้าน</li></ul>
+      <div class="vis"><div class="shot" style="width:100%;height:100%"><img src="../assets/ui-dashboard-gis.png"></div></div></div>
+    <div class="card pn"><div class="tag">เจ้าหน้าที่ภาคสนาม / ฝ่ายจัดเก็บ</div><h3>แอปเจ้าหน้าที่</h3>
+      <ul><li>ค้นหาผู้ใช้น้ำใกล้ตัวด้วย GPS</li><li>จดมิเตอร์ บันทึกพิกัดตอนจด</li><li>ซิงก์ข้อมูลขึ้นเซิร์ฟเวอร์เมื่อมีสัญญาณ</li></ul>
+      <div class="vis"><div class="phone" style="width:194px;height:420px"><img src="../assets/ui-app-staff.png"></div><div class="phone" style="width:194px;height:420px"><img src="../assets/ui-app-meter.png"></div></div></div>
+    <div class="card pn"><div class="tag">ผู้ใช้น้ำ</div><h3>แอปผู้ใช้น้ำ</h3>
+      <ul><li>ดูยอดค่าน้ำรอบปัจจุบันและวันครบกำหนด</li><li>จ่ายผ่าน QR หรือบันทึกใบแจ้งค่าน้ำเป็น PDF</li><li>แจ้งท่อแตกพร้อมพิกัด ดูประวัติการใช้น้ำ</li></ul>
+      <div class="vis"><div class="phone" style="width:194px;height:420px"><img src="../assets/ui-app-user.png"></div>
+        <div class="chips"><div class="chip dk sc"><i class="fa-solid fa-qrcode"></i>ชำระผ่าน QR</div><div class="chip sv"><i class="fa-solid fa-location-dot"></i>แจ้งท่อแตก + พิกัด</div><div class="chip sv"><i class="fa-solid fa-chart-column"></i>ประวัติใช้น้ำ 12 รอบ</div></div></div></div>
+  </div>
+  <div class="foot"><span>ภาพประกอบเป็นดีไซน์ตัวอย่าง · ข้อมูลในภาพเป็นข้อมูลสมมติ</span><span></span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="s4">
+  <div class="brand"><div class="mk or"><i class="fa-solid fa-droplet"></i></div><div>HydroPulse<small>Water Management</small></div></div><div class="pg dk">4 / 4</div>
+  <h2>ทำไมต้อง <em>HydroPulse</em></h2>
+  <p class="sub">ออกแบบสำหรับงานประปาของหน่วยงานท้องถิ่น ตั้งค่าเป็นของหน่วยงานตัวเองได้</p>
+  <div class="grid">
+    <div class="b pn"><div class="ic dk"><i class="fa-solid fa-bolt"></i></div><div><h3>ลดงานซ้ำซ้อน</h3><p>จดครั้งเดียว ใช้ต่อได้ทั้งบิล ใบเสร็จ และรายงาน</p></div></div>
+    <div class="b pn"><div class="ic dk"><i class="fa-solid fa-bullseye"></i></div><div><h3>ตัวเลขถูกต้อง</h3><p>ตรวจรูปแบบข้อมูลทุกรายการ เตือนเมื่อเลขมิเตอร์น้อยกว่าครั้งก่อน</p></div></div>
+    <div class="b pn"><div class="ic dk"><i class="fa-solid fa-wifi"></i></div><div><h3>ใช้งานได้ไม่มีสัญญาณ</h3><p>บันทึกในเครื่องก่อน ซิงก์เองเมื่อกลับมาออนไลน์</p></div></div>
+    <div class="b pn"><div class="ic dk"><i class="fa-solid fa-lock"></i></div><div><h3>ปลอดภัย</h3><p>กำหนดสิทธิ์ตามบทบาท รหัสผ่านเข้ารหัส มีบันทึกการใช้งาน</p></div></div>
+    <div class="b pn"><div class="ic dk"><i class="fa-solid fa-database"></i></div><div><h3>ข้อมูลอยู่กับคุณ</h3><p>เก็บบนเครื่องของหน่วยงาน สำรองอัตโนมัติทุกวัน</p></div></div>
+    <div class="b pn"><div class="ic dk"><i class="fa-solid fa-sliders"></i></div><div><h3>ปรับเป็นของหน่วยงาน</h3><p>ใส่ชื่อ ตราสัญลักษณ์ โรงผลิตน้ำ และอัตราค่าน้ำเอง</p></div></div>
+  </div>
+  <div class="cta dk sc"><div><h3>เริ่มใช้งานได้ง่าย</h3><p>เราช่วยติดตั้ง นำเข้าทะเบียนผู้ใช้น้ำ และอบรมเจ้าหน้าที่</p></div>
+    <div class="steps"><span class="or">1 ขอดูตัวอย่าง</span><span class="sv">2 ตั้งค่าหน่วยงาน</span><span class="sv">3 อบรม</span><span class="sv">4 เริ่มใช้งานจริง</span></div></div>
+</section>
+</body></html>
