@@ -59,7 +59,8 @@ const AVATAR_PX = [64, 512];
 const AVATAR_PER_MIN = 10;
 // สมัครเอง: ชื่อที่สงวน (กันแอบอ้างเป็นผู้ดูแล/ระบบ) — ผู้ดูแลระบบยังสร้างชื่อเหล่านี้เองได้ที่หน้าแอดมิน
 const RESERVED_USERNAMES = new Set(["admin", "administrator", "root", "system", "support", "superuser", "webmaster", "official", "staff", "tkt"]);
-const DEFAULT_REGISTRATION = { enabled: false, role: "user", perIpPerHour: 10, globalPerHour: 100 };
+// approval = สมัครแล้วบัญชียังใช้ไม่ได้ (pending) จนกว่าผู้ดูแลอนุมัติ · maxPending = คำขอที่ค้างได้สูงสุด (กันถูกสแปม)  [ส่วนนี้เพิ่มในสำเนาของประปา ถ้าคัดลอกทับจากต้นทางต้องใส่คืน]
+const DEFAULT_REGISTRATION = { enabled: false, role: "user", approval: false, maxPending: 50, perIpPerHour: 10, globalPerHour: 100 };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** อ่านขนาดภาพจากส่วนหัว JPEG (ไม่ถอดรหัสภาพ) — คืน null ถ้าไม่ใช่ JPEG ที่รูปแบบถูกต้อง */
@@ -198,7 +199,7 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
 
   const publicUser = u => ({
     id: u.id, username: u.username, displayName: u.displayName, role: u.role, roleLabel: ROLES[u.role] || u.role,
-    active: u.active, mustChange: !!u.mustChange, createdAt: u.createdAt, lastLoginAt: u.lastLoginAt || null,
+    active: u.active, pending: !!u.pending, mustChange: !!u.mustChange, createdAt: u.createdAt, lastLoginAt: u.lastLoginAt || null,
     avatar: publicAvatar(u),
     systems: userSystems(u), systemNames: Object.fromEntries(userSystems(u).map(k => [k, SYSTEMS[k]])),
     memberCode: u.memberCode || null
@@ -316,6 +317,7 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       return send(res, 200, {
         ok: true, needsSetup: users.length === 0, canSetup: users.length === 0 && isLoopback(req) && isLocalHost(req) && sameOrigin(req),
         codeEntry: access.settings.codeEntry,   // ช่องใส่รหัสสิทธิ์เปิดอยู่ไหม
+        approval: !!reg.approval,
         registration: reg.enabled && users.length > 0,   // เปิดให้สมัครเองได้ไหม (ยังไม่มีผู้ดูแลคนแรก = ไม่เปิด)
         user: user ? selfUser(user) : null
       });
@@ -363,6 +365,7 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       regHits.ip.set(ip, [...mine, now]); regHits.all.push(now);
       if (regHits.ip.size > MAX_TRACKED_FAILS) for (const [k, v] of regHits.ip) if (!v.some(t => now - t < HOUR)) regHits.ip.delete(k);
       if (users.some(u => u.username === username)) return fail(res, 409, "ชื่อผู้ใช้นี้ถูกใช้แล้ว");
+      if (reg.approval && users.filter(u => u.pending).length >= reg.maxPending) return fail(res, 429, "มีคำขอสมัครรออนุมัติมากเกินไป ลองใหม่ภายหลัง หรือติดต่อผู้ดูแลระบบ");
       // รหัสสิทธิ์ (ไม่บังคับ): ใส่แล้วผิด = ไม่สร้างบัญชีและแจ้งให้แก้ (ไม่ใส่ = ผู้ใช้ทั่วไป ใส่ทีหลังได้)
       const rawCode = typeof body.code === "string" ? body.code.trim() : "";
       let code = null;
@@ -371,7 +374,7 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       if (users.some(u => u.username === username)) return fail(res, 409, "ชื่อผู้ใช้นี้ถูกใช้แล้ว");   // กันสมัครชื่อเดียวกันพร้อมกันระหว่างรอ scrypt
       const stamp = new Date().toISOString();
       const user = {
-        id: crypto.randomUUID(), username, displayName: name, role: reg.role, active: true, passwordHash: hash, createdAt: stamp, lastLoginAt: stamp,
+        id: crypto.randomUUID(), username, displayName: name, role: reg.role, active: !reg.approval, ...(reg.approval ? { pending: true } : { lastLoginAt: stamp }), passwordHash: hash, createdAt: stamp,
         avatar: { type: "preset", id: [...PRESET_IDS][crypto.randomInt(PRESET_IDS.size)] }   // เริ่มด้วยอวตาร์สุ่ม เปลี่ยนได้ที่หน้าบัญชี
       };
       if (code && !consumeCode(code, user)) return fail(res, 400, "รหัสไม่ถูกต้อง ถูกใช้ไปแล้ว หรือหมดอายุ");   // มีคนใช้ตัดหน้าระหว่างรอ scrypt
@@ -379,6 +382,10 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       await saveUsers();
       if (code) await saveAccess();
       await audit("register", req, { target: username, role: user.role, ...(code ? { code: code.label, systems: user.systems } : {}) }, user);
+      if (reg.approval) {   // รออนุมัติ: ยังไม่ล็อกอินให้
+        await audit("register_pending", req, { target: username }, user);
+        return send(res, 200, { ok: true, pending: true });
+      }
       const session = startSession(req, user.id);
       return body.client === "app"
         ? send(res, 200, { ok: true, user: selfUser(user), token: session.token })
@@ -392,6 +399,7 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       if (locked) return fail(res, 429, `ล็อกอินผิดหลายครั้ง ลองใหม่ใน ${Math.ceil(locked / 60000)} นาที`);
       const user = users.find(u => u.username === username);
       const ok = await verifyPassword(body.password, user ? user.passwordHash : dummyHash);   // ไม่มีผู้ใช้ก็เสียเวลาเท่ากัน
+      if (user && ok && user.pending && !user.active) return fail(res, 403, "บัญชีของคุณรอผู้ดูแลระบบอนุมัติ — เมื่ออนุมัติแล้วจึงเข้าสู่ระบบได้");   // รหัสถูกแล้วจึงบอกได้ ไม่เปิดช่องเดาชื่อผู้ใช้
       if (!user || !ok || !user.active) {
         recordFail(key);
         await audit("login_failed", req, { target: username.slice(0, 32) });
@@ -615,7 +623,7 @@ export function createAuth({ dataDir, writeJson, readBody, send, roles = DEFAULT
       if (mcPatch !== undefined && mcPatch !== (user.memberCode || null)) { changes.memberCode = mcPatch; if (mcPatch) user.memberCode = mcPatch; else delete user.memberCode; }
       if (sys && JSON.stringify([...sys].sort()) !== JSON.stringify([...userSystems(user)].sort())) { changes.systems = sys; user.systems = sys; }
       if (body.role !== undefined && body.role !== user.role) { changes.role = body.role; user.role = body.role; }
-      if (typeof body.active === "boolean" && body.active !== user.active) { changes.active = body.active; user.active = body.active; }
+      if (typeof body.active === "boolean" && body.active !== user.active) { changes.active = body.active; user.active = body.active; if (body.active && user.pending) { delete user.pending; changes.approved = true; } }
       if (name !== user.displayName) { changes.displayName = name; user.displayName = name; }
       await saveUsers();
       if (changes.active === false) dropSessions(user.id);

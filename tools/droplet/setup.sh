@@ -105,6 +105,9 @@ Environment=TKT_DATA_DIR=/var/lib/hydropulse
 Environment=TKT_ENV=test
 Environment=TKT_SERVER_NAME=HydroPulse
 Environment=TKT_EMBED_LOGIN=off
+Environment=TKT_REGISTRATION=on
+Environment=TKT_REGISTRATION_APPROVAL=on
+Environment=TKT_REGISTRATION_ROLE=collector
 EnvironmentFile=-/etc/hydropulse.env
 ExecStart=/usr/local/bin/node tools/local-server.mjs --behind-proxy
 Restart=always

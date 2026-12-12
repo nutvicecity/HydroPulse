@@ -95,3 +95,7 @@ body { background: radial-gradient(900px 500px at 70% -120px, #fff, transparent 
 .login-central:hover { background: linear-gradient(180deg, #fff, #d2d6db); }
 @media (max-width: 760px) { .login-panel { padding-inline: 1rem; } .login-logo-sm { filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); } }
 @media (prefers-reduced-motion: reduce) { .login-submit { transition: none; } }
+
+.login-link { background: none; border: 0; padding: 0; color: var(--primary-blue, #2563eb); font: inherit; text-decoration: underline; cursor: pointer; }
+#registerDone { position: relative; padding: 1.5rem; }
+#registerDone > i { font-size: 2rem; color: #16a34a; margin-bottom: .5rem; }

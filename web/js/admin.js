@@ -10,7 +10,7 @@
     password_change: "เปลี่ยนรหัสผ่านตัวเอง", user_create: "เพิ่มผู้ใช้", user_update: "แก้ไขผู้ใช้",
     user_password_reset: "ตั้งรหัสผ่านใหม่ให้ผู้ใช้", user_delete: "ลบผู้ใช้", doc_update: "แก้ไขข้อมูล",
     login_app: "เข้าสู่ระบบจากแอปมือถือ", customers_export: "ดาวน์โหลดทะเบียนผู้ใช้น้ำ (แอปเจ้าหน้าที่)", registry_export: "พิมพ์/ส่งออกรายชื่อผู้ใช้น้ำ",
-    code_create: "สร้างรหัสผูกบัญชี/สิทธิ์", code_redeem: "ผู้ใช้ใส่รหัสผูกบัญชี", code_redeem_failed: "ใส่รหัสผูกบัญชีผิด", register: "สมัครบัญชีใหม่", claim_create: "สร้างรหัสเชื่อมแอปผู้ใช้น้ำ (ระบบเก่า)", claim_used: "ผู้ใช้น้ำเชื่อมแอปสำเร็จ", claim_failed: "เชื่อมแอปไม่สำเร็จ",
+    code_create: "สร้างรหัสผูกบัญชี/สิทธิ์", code_redeem: "ผู้ใช้ใส่รหัสผูกบัญชี", code_redeem_failed: "ใส่รหัสผูกบัญชีผิด", register: "สมัครบัญชีใหม่", register_pending: "ส่งคำขอสมัคร (รออนุมัติ)", claim_create: "สร้างรหัสเชื่อมแอปผู้ใช้น้ำ (ระบบเก่า)", claim_used: "ผู้ใช้น้ำเชื่อมแอปสำเร็จ", claim_failed: "เชื่อมแอปไม่สำเร็จ",
     receipt_issue: "ออกใบเสร็จรับเงิน", receipt_cancel: "ยกเลิกใบเสร็จ", remit_create: "สร้างใบนำส่งเงิน", remit_cancel: "ยกเลิกใบนำส่งเงิน",
     collect_settings: "แก้ตั้งค่างานจัดเก็บ", collect_export: "ส่งออก CSV งานจัดเก็บ", google_sheet_settings: "ตั้งค่าสำรองขึ้น Google Sheet"
   };
@@ -135,6 +135,8 @@
       roles = out.roles;
       systems = out.systems || {};
       renderUsers();
+      const waiting = users.filter(u => u.pending).length;
+      if (waiting) usersMsg(`มี ${waiting} คำขอสมัครรออนุมัติ — ตั้งตำแหน่ง/ติ๊กแอปที่ใช้ได้ในแถวนั้น แล้วกด "อนุมัติ" (หรือ "ปฏิเสธ")`, "ok");
     } catch (e) {
       usersMsg(e.message, "error");
     }
@@ -148,12 +150,12 @@
         <td><b>${esc(u.displayName)}</b>${mine ? `<span class="adm-you">คุณ</span>` : ""}<small>${esc(u.username)}</small></td>
         <td><select data-act="role" aria-label="สิทธิ์ของ ${esc(u.displayName)}"${mine ? " disabled" : ""}>${options}</select></td>
         <td class="adm-apps-cell">${u.role === "admin" ? `<small>ทุกแอป</small>` : u.role === "user" ? `<small>แอปผู้ใช้น้ำ</small>` : appChips(Array.isArray(u.systems) ? u.systems : [], mine ? " disabled" : "")}</td>
-        <td><span class="badge ${u.active ? "badge-success" : "badge-danger"}">${u.active ? "ใช้งานได้" : "ปิดใช้งาน"}</span>${u.mustChange ? `<small>รอเปลี่ยนรหัสผ่าน</small>` : ""}</td>
+        <td><span class="badge ${u.pending ? "badge-warning" : u.active ? "badge-success" : "badge-danger"}">${u.pending ? "รออนุมัติ" : u.active ? "ใช้งานได้" : "ปิดใช้งาน"}</span>${u.mustChange ? `<small>รอเปลี่ยนรหัสผ่าน</small>` : ""}</td>
         <td class="nowrap">${esc(when(u.lastLoginAt))}</td>
         <td class="r"><span class="adm-actions">
           <button type="button" class="adm-btn" data-act="reset">ตั้งรหัสใหม่</button>
-          <button type="button" class="adm-btn" data-act="toggle"${mine ? " disabled" : ""}>${u.active ? "ปิดใช้งาน" : "เปิดใช้งาน"}</button>
-          <button type="button" class="adm-btn is-danger" data-act="delete"${mine ? " disabled" : ""}>ลบ</button>
+          ${u.pending ? `<button type="button" class="adm-btn is-primary" data-act="approve">อนุมัติ</button>` : `<button type="button" class="adm-btn" data-act="toggle"${mine ? " disabled" : ""}>${u.active ? "ปิดใช้งาน" : "เปิดใช้งาน"}</button>`}
+          <button type="button" class="adm-btn is-danger" data-act="delete"${mine ? " disabled" : ""}>${u.pending ? "ปฏิเสธ" : "ลบ"}</button>
         </span></td>
       </tr>`;
     }).join("") || `<tr><td colspan="6" class="adm-empty">ยังไม่มีผู้ใช้</td></tr>`;
@@ -185,6 +187,7 @@
     const btn = e.target.closest("button[data-act]");
     if (!btn) return;
     const user = rowUser(btn);
+    if (btn.dataset.act === "approve") patchUser(user, { active: true }, `อนุมัติ ${user.displayName} แล้ว — เข้าสู่ระบบได้ (ตรวจตำแหน่งและแอปที่ใช้ได้ในแถวนี้อีกครั้ง)`);
     if (btn.dataset.act === "toggle") patchUser(user, { active: !user.active }, `${user.active ? "ปิด" : "เปิด"}ใช้งาน ${user.displayName} แล้ว`);
     if (btn.dataset.act === "reset") openReset(user);
     if (btn.dataset.act === "delete") openDelete(user);

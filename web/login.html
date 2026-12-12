@@ -39,7 +39,39 @@
         <p class="login-error" id="loginError" role="alert"></p>
         <button type="submit" class="login-submit" id="loginBtn">เข้าสู่ระบบ</button>
         <p class="login-hint">ลืมรหัสผ่าน ให้ผู้ดูแลระบบตั้งรหัสใหม่ให้ที่หน้าแอดมิน</p>
+        <p class="login-hint"><button type="button" class="login-link" id="toRegister" hidden>ยังไม่มีบัญชี? สมัครใช้งาน (รอผู้ดูแลอนุมัติ)</button></p>
       </form>
+
+      <!-- สมัครใช้งาน (รอผู้ดูแลอนุมัติ) — แสดงเมื่อเซิร์ฟเวอร์เปิดรับสมัคร -->
+      <form id="registerForm" hidden novalidate>
+        <h1>สมัครใช้งาน</h1>
+        <p class="login-sub">กรอกข้อมูลแล้วส่งคำขอ ผู้ดูแลระบบจะตรวจและอนุมัติ จากนั้นจึงเข้าสู่ระบบได้</p>
+        <label class="login-field">ชื่อที่แสดง
+          <input type="text" id="regName" maxlength="80" autocomplete="name" placeholder="เช่น สมชาย ใจดี" required>
+        </label>
+        <label class="login-field">ชื่อผู้ใช้
+          <input type="text" id="regUser" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="อังกฤษตัวเล็ก ตัวเลข . _ -" required>
+        </label>
+        <label class="login-field">รหัสผ่าน
+          <span class="login-pw">
+            <input type="password" id="regPass" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร" required>
+            <button type="button" class="login-eye" data-eye="regPass" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><i class="fas fa-eye"></i></button>
+          </span>
+        </label>
+        <label class="login-field">ยืนยันรหัสผ่าน
+          <input type="password" id="regPass2" autocomplete="new-password" required>
+        </label>
+        <p class="login-error" id="regError" role="alert"></p>
+        <button type="submit" class="login-submit" id="regBtn">ส่งคำขอสมัคร</button>
+        <p class="login-hint"><button type="button" class="login-link" id="toLogin">กลับไปเข้าสู่ระบบ</button></p>
+      </form>
+
+      <!-- ส่งคำขอสมัครแล้ว -->
+      <div id="registerDone" class="login-note" hidden>
+        <i class="fas fa-circle-check"></i>
+        <p><b>ส่งคำขอสมัครแล้ว</b><br>รอผู้ดูแลระบบอนุมัติ เมื่ออนุมัติแล้วใช้ชื่อผู้ใช้และรหัสผ่านที่ตั้งไว้เข้าสู่ระบบได้เลย</p>
+        <p><button type="button" class="login-link" id="doneToLogin">กลับไปเข้าสู่ระบบ</button></p>
+      </div>
 
 
       <!-- ตั้งค่าครั้งแรก -->

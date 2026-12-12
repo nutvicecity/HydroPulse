@@ -382,7 +382,7 @@ const authLocal = () => createAuth({
   dataDir: DATA, writeJson, readBody, roles: LOCAL_ROLES,
   // ตอบ /api/auth/* ด้วยสิทธิ์ที่มีผลจริง (แปลงตำแหน่งเป็นบทบาทหลัก) ให้หน้าเว็บตัดสินเมนู/ปุ่มถูก
   send: (res, status, body, headers) => send(res, status, body && body.user && !body.users && Object.hasOwn(LOCAL_ROLE_AS, body.user.role) ? { ...body, user: effRole(body.user) } : body, headers), systems: SYSTEMS, legacyRoles: { finance: "collector", staff: "collector" },
-  registration: { enabled: process.env.TKT_REGISTRATION === "on", role: "user" },
+  registration: { enabled: process.env.TKT_REGISTRATION === "on", role: process.env.TKT_REGISTRATION_ROLE || "user", approval: process.env.TKT_REGISTRATION_APPROVAL === "on" },   // สมัครเอง (ปิดไว้) · APPROVAL=on = รอผู้ดูแลอนุมัติก่อนใช้ได้ · ROLE = ตำแหน่งตั้งต้นของผู้สมัคร (ผู้ดูแลเปลี่ยนตอนอนุมัติ)
   member: code => customerByCode.get(code), trustProxy: BEHIND_PROXY,
   info: () => ({ server: { lan: LAN, https: HTTPS || BEHIND_PROXY, port: PORT, startedAt: STARTED_AT, node: process.version } })
 });

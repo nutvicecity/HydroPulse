@@ -22,7 +22,7 @@
   };
 
   function show(id) {
-    ["loadingBox", "loginForm", "setupForm", "setupRemote", "serverDown", "centralNote"].forEach(x => { $(x).hidden = x !== id; });
+    ["loadingBox", "loginForm", "setupForm", "registerForm", "registerDone", "setupRemote", "serverDown", "centralNote"].forEach(x => { $(x).hidden = x !== id; });
   }
 
   async function post(path, body) {
@@ -71,6 +71,27 @@
   });
 
 
+  // สมัครใช้งาน (เซิร์ฟเวอร์เปิดรับสมัคร + รออนุมัติ) — ส่งคำขอแล้วยังเข้าสู่ระบบไม่ได้จนกว่าผู้ดูแลอนุมัติ
+  $("toRegister").addEventListener("click", () => { show("registerForm"); $("regName").focus(); });
+  $("toLogin").addEventListener("click", () => { show("loginForm"); $("loginUser").focus(); });
+  $("doneToLogin").addEventListener("click", () => { show("loginForm"); $("loginUser").focus(); });
+  $("registerForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const err = $("regError"), btn = $("regBtn"), password = $("regPass").value;
+    err.textContent = "";
+    if (!$("regName").value.trim() || !$("regUser").value.trim()) { err.textContent = "กรอกชื่อที่แสดงและชื่อผู้ใช้"; return; }
+    if (password !== $("regPass2").value) { err.textContent = "รหัสผ่านทั้งสองช่องไม่ตรงกัน"; return; }
+    btn.disabled = true; btn.textContent = "กำลังส่ง…";
+    try {
+      await post("/api/auth/register", { username: $("regUser").value.trim(), displayName: $("regName").value.trim(), password });
+      $("registerForm").reset();
+      show("registerDone");
+    } catch (ex) {
+      err.textContent = ex instanceof TypeError ? "ติดต่อเซิร์ฟเวอร์ไม่ได้" : ex.message;
+    }
+    btn.disabled = false; btn.textContent = "ส่งคำขอสมัคร";
+  });
+
   document.querySelectorAll("[data-switch]").forEach(b => b.addEventListener("click", () => {
     show(b.dataset.switch);
     $("loginUser").focus();
@@ -104,6 +125,7 @@
         if (s.canSetup) $("setupName").focus();
       } else {
         show("loginForm");
+        $("toRegister").hidden = !(s.registration && s.approval);
         $("loginUser").focus();
       }
     } catch (e) {
