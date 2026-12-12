@@ -17,7 +17,8 @@
   const APPS = [
     { key: "dashboard", href: "/", icon: "fa-chart-line", label: "แดชบอร์ด", roles: ["admin", "director"], system: "tkt-water" },
     { key: "monitor", href: "/wsp.html", icon: "fa-tower-broadcast", label: "มอนิเตอร์", roles: ["admin", "director"], system: "tkt-water" },
-    { key: "collect", href: "/collect.html", icon: "fa-cash-register", label: "ระบบจัดเก็บ", roles: ["admin", "collector", "director"], system: "tkt-collect" }
+    { key: "collect", href: "/collect.html", icon: "fa-cash-register", label: "ระบบจัดเก็บ", roles: ["admin", "collector", "director"], system: "tkt-collect" },
+    { key: "meter", href: "/meter/", icon: "fa-gauge-high", label: "แอปจดมิเตอร์", roles: ["admin", "collector"], system: "tkt-meter", local: true },   // แอปจดมิเตอร์หน้าเดียว (เปิดบนเว็บได้ ใช้ข้อมูลชุดเดียวกับแอปมือถือ)
   ];
   // window.TKT_APP_ORIGIN: หน้าที่เปิดผ่านชื่ออื่น (เช่น www) ตั้งไว้เพื่อให้ปุ่มแอปประปาชี้ไปที่เซิร์ฟเวอร์ประปา · local:true = แอปที่อยู่บนชื่อเดียวกับหน้านี้
   const HOLD_MS = 350;      // จอสัมผัส: กดค้างเท่านี้ถึงเริ่มลาก (ก่อนหน้านั้นคือการปัดเลื่อนแถบ)

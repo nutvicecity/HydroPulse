@@ -362,7 +362,7 @@ const usage = createUsage({ dataDir: DATA, getReadings: async () => { const d = 
 // บัญชีใช้โค้ดเดียวกับระบบล็อกอินกลาง (Log in by Toe): บทบาท admin/collector/director = เจ้าหน้าที่ · user = ผู้ใช้น้ำ (ผูกกับเลขสมาชิกด้วยรหัสสิทธิ์ที่ผู้ดูแลเจนให้)
 // สมัครบัญชีเองปิดไว้ (เปิดได้ด้วย TKT_REGISTRATION=on เฉพาะเซิร์ฟเวอร์ทดสอบ) · รหัสสิทธิ์ผูกเลขสมาชิกต้องมีทะเบียน (member) ถึงจะเจนได้
 const ROLES = { admin: "ผู้พัฒนาระบบ", collector: "ฝ่ายจัดเก็บ", director: "ผู้อำนวยการกองการประปา", user: "ผู้ใช้น้ำ" };
-const SYSTEMS = { "tkt-water": "ระบบประปาอัจฉริยะ (TKT Water)" };
+const SYSTEMS = { "tkt-water": "แดชบอร์ด + มอนิเตอร์", "tkt-collect": "ระบบจัดเก็บค่าน้ำ", "tkt-meter": "แอปจดมิเตอร์" };   // โหมด local: ผู้ดูแลติ๊กรายคนว่าใช้แอปไหนได้ (admin.html)
 // โหมด local: 6 ตำแหน่งเท่าระบบล็อกอินกลาง — ผู้บริหาร/ผู้อำนวยการ = ดูอย่างเดียว · หัวหน้าฝ่าย/เจ้าหน้าที่ = ฝ่ายจัดเก็บ
 const LOCAL_ROLES = { admin: "ผู้ดูแลระบบ", executive: "ผู้บริหาร", director: "ผู้อำนวยการ", head: "หัวหน้าฝ่าย", collector: "เจ้าหน้าที่", user: "ผู้ใช้" };
 const LOCAL_ROLE_AS = { executive: "director", head: "collector" };   // ตำแหน่งที่ใช้สิทธิ์เดียวกับบทบาทหลัก
@@ -397,7 +397,12 @@ const auth = AUTH_MODE === "central"
       publicUrl: withWww(process.env.TKT_PUBLIC_URL), secret: process.env.TKT_SSO_SECRET, ...(process.env.TKT_SSO_CLIENT ? { clientId: process.env.TKT_SSO_CLIENT } : {})
     })
   : authLocal();
-if (AUTH_MODE !== "central") { const cu = auth.currentUser; auth.currentUser = req => effRole(cu(req)); }
+if (AUTH_MODE !== "central") {
+  // รายการแอปที่ผู้ดูแลติ๊กไว้ = สิทธิ์ตามนั้นจริง (ใส่ตัวบอก tkt-explicit กันกฎ "บัญชีรุ่นเก่า" ใน apps.mjs ที่ให้สิทธิ์ตามบทบาทเพิ่ม)
+  const cu = auth.currentUser;
+  auth.currentUser = req => { const u = effRole(cu(req)); return u && Array.isArray(u.systems) ? { ...u, systems: [...u.systems, "tkt-explicit"] } : u; };
+  PAGE_APP["/meter/index.html"] = "tkt-meter";
+}
 const members = createMembers({ dataDir: DATA, writeJson, base: registerBase, items: customers.items, byCode: customerByCode, audit: auth.audit });
 const collect = createCollect({ dataDir: DATA, writeJson, readDoc, member: code => customerByCode.get(code), audit: auth.audit });
 
@@ -826,7 +831,7 @@ async function handleStatic(req, res, url) {
       : safe === "/ecopaw/data/seed.json" ? await fs.readFile(path.join(DATA, "ecopaw-seed.json")) : await fs.readFile(file);
     res.writeHead(200, { "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": isPublic ? "no-cache" : "no-store", ...SECURITY_HEADERS,
       // SmartWork แสดงใน iframe ใต้แถบ TKT (หน้าเดียวกันกับเซิร์ฟเวอร์นี้เท่านั้น) — ที่อื่นยังห้ามฝังหน้า
-      ...(EMBEDDED_APP.test(safe) ? { "X-Frame-Options": "SAMEORIGIN" } : {}) });
+      ...(EMBEDDED_APP.test(safe) || /^\/meter\//.test(safe) ? { "X-Frame-Options": "SAMEORIGIN" } : {}) });
     res.end(data);
   } catch (e) {
     send(res, 404, { ok: false, error: "not found" });

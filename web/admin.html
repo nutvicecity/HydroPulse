@@ -66,15 +66,17 @@
         <div class="adm-card adm-flush">
           <div class="adm-table-wrap">
             <table class="adm-table">
-              <thead><tr><th>ผู้ใช้</th><th>สิทธิ์</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th class="r">จัดการ</th></tr></thead>
+              <thead><tr><th>ผู้ใช้</th><th>ตำแหน่ง</th><th>แอปที่ใช้ได้</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th class="r">จัดการ</th></tr></thead>
               <tbody id="userRows"></tbody>
             </table>
           </div>
         </div>
         <dl class="adm-roles">
-          <div><dt>ผู้ดูแลระบบ</dt><dd>ทำได้ทุกอย่าง รวมถึงจัดการผู้ใช้และแก้บัญชีรับเงิน</dd></div>
-          <div><dt>การเงิน</dt><dd>ยืนยันรับชำระค่าน้ำ พิมพ์บิล · แก้บัญชีรับเงินและวาดเส้นท่อไม่ได้</dd></div>
-          <div><dt>เจ้าหน้าที่</dt><dd>สำรวจและวาดเส้นท่อ ดูข้อมูล · ยืนยันรับเงินไม่ได้</dd></div>
+          <div><dt>ผู้ดูแลระบบ</dt><dd>ทำได้ทุกอย่าง รวมถึงจัดการผู้ใช้และกำหนดสิทธิ์</dd></div>
+          <div><dt>ผู้บริหาร · ผู้อำนวยการ</dt><dd>ดูแดชบอร์ด มอนิเตอร์ และระบบจัดเก็บ (ดูอย่างเดียว)</dd></div>
+          <div><dt>หัวหน้าฝ่าย · เจ้าหน้าที่</dt><dd>ใช้ระบบจัดเก็บ จดมิเตอร์ ปักพิกัด วาดเส้นท่อ</dd></div>
+          <div><dt>ผู้ใช้</dt><dd>ผู้ใช้น้ำ — ใช้ได้เฉพาะแอปผู้ใช้น้ำ</dd></div>
+          <div><dt>แอปที่ใช้ได้</dt><dd>ติ๊กรายคนว่าใช้แอปไหนได้ — ตำแหน่งกำหนดว่าทำอะไรได้ในแอปนั้น</dd></div>
         </dl>
       </section>
 
@@ -154,8 +156,9 @@
       <label>ชื่อที่แสดง<input type="text" name="displayName" maxlength="80" autocomplete="off"></label>
       <label>ชื่อผู้ใช้ (อังกฤษตัวเล็ก ตัวเลข . _ -)<input type="text" name="username" maxlength="32" autocapitalize="none" spellcheck="false" autocomplete="off" required></label>
       <label>สิทธิ์
-        <select name="role"><option value="staff">เจ้าหน้าที่</option><option value="finance">การเงิน</option><option value="admin">ผู้ดูแลระบบ</option></select>
+        <select name="role"></select>
       </label>
+      <fieldset class="adm-apps" id="userApps"><legend>แอปที่ใช้ได้</legend><div id="userAppsBox"></div></fieldset>
       <label>รหัสผ่านชั่วคราว
         <span class="adm-pw-row"><input type="text" name="password" autocomplete="off" spellcheck="false" required><button type="button" class="adm-btn" data-generate>สุ่มรหัส</button></span>
       </label>

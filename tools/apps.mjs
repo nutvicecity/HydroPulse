@@ -10,15 +10,15 @@
  * ผู้ดูแล (admin) เข้าได้ทุกแอป · ผู้ใช้น้ำ (role user) ไม่ใช้ฟังก์ชันนี้ (มีแอปผู้ใช้น้ำของตัวเอง)
  * ตัวบทบาท (collector/director) ยังคุม "ทำอะไรได้ในแอปนั้น" (เช่น ออกใบเสร็จได้เฉพาะ admin/collector) — สิทธิ์ระบบคุมว่า "เข้าแอปนั้นได้ไหม"
  */
-export const APP_KEYS = ["tkt-water", "tkt-collect", "smartwork", "khanthonews", "ecopaw", "outsource", "infra"];
+export const APP_KEYS = ["tkt-water", "tkt-collect", "tkt-meter", "smartwork", "khanthonews", "ecopaw", "outsource", "infra"];
 
 // โหมดล็อกอินในเครื่อง (ไม่มีรายการระบบของผู้ใช้ — ใช้ทดสอบ/พัฒนา): ใช้บทบาทตัดสินเหมือนเดิม
-const LEGACY_ROLES = { "tkt-water": ["director"], "tkt-collect": ["collector", "director"], smartwork: [], khanthonews: [], ecopaw: [], outsource: [], infra: [] };
+const LEGACY_ROLES = { "tkt-water": ["director"], "tkt-collect": ["collector", "director"], "tkt-meter": ["collector"], smartwork: [], khanthonews: [], ecopaw: [], outsource: [], infra: [] };
 
 // รุ่นก่อนมีระบบเดียว "tkt-water" = ใช้ระบบประปาได้ตามบทบาท (ฝ่ายจัดเก็บเข้าระบบจัดเก็บได้เลย) — บัญชีเดิมที่ยังติ๊กไว้แค่ tkt-water
 // (ยังไม่ได้ติ๊กแอปอื่นใดเลย) จึงยังใช้สิทธิ์ตามบทบาทแบบเดิมต่อได้ ไม่งั้นทุกคนที่ไม่ใช่ผู้ดูแลโดน 403 ทั้งระบบหลังเปลี่ยนเป็นสิทธิ์รายแอป
 // พอผู้ดูแลติ๊กแอปอื่นให้คนนั้นเมื่อไหร่ ก็ใช้ตามที่ติ๊กจริงทุกแอป (ไม่ใช้กฎนี้อีก)
-const NEW_APP_KEYS = ["tkt-collect", "smartwork", "khanthonews", "ecopaw"];
+const NEW_APP_KEYS = ["tkt-explicit", "tkt-meter", "tkt-collect", "smartwork", "khanthonews", "ecopaw"];
 const legacyWaterOnly = systems => systems.includes("tkt-water") && !NEW_APP_KEYS.some(k => systems.includes(k));
 
 export function hasApp(user, key) {
@@ -54,6 +54,7 @@ export function appOfPath(safe) {
 export function homeFor(user) {
   if (hasApp(user, "tkt-water") && (user.role === "admin" || user.role === "director")) return "/";
   if (hasApp(user, "tkt-collect")) return "/collect.html";
+  if (user.role === "collector" && hasApp(user, "tkt-meter")) return "/meter/";
   if (hasApp(user, "smartwork")) return "/smartwork/";
   if (hasApp(user, "khanthonews")) return "/toenews/";
   if (hasApp(user, "ecopaw")) return "/ecopaw/";

@@ -27,6 +27,7 @@
   window.tktUrl = tktUrl;
   // เซิร์ฟเวอร์ที่ไม่ใช่ของจริง (TKT_ENV=test — เช่น HydroPulse บน DigitalOcean) = แถบเตือนติดล่างทุกหน้า + ชื่อแท็บขึ้นต้น [ทดสอบ] · ของจริงไม่แสดงอะไร
   const markTest = () => {
+    if (window.top !== window) return;   // อยู่ใน iframe (เช่น แท็บจดมิเตอร์) — หน้าหลักมีแถบแล้ว
     if (!/^https?:$/.test(location.protocol) || typeof window.fetch !== "function") return;
     window.fetch(tktUrl("/api/health")).then(r => r.json()).then(j => {
       if (!j || j.env !== "test") return;

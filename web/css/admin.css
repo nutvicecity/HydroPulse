@@ -133,3 +133,12 @@ body { background: radial-gradient(1100px 500px at 50% -120px, #fff, transparent
   box-shadow: 0 0 0 4px #d5d9de, 0 0 0 5px #fff, inset 0 3px 8px rgba(0,0,0,.6); margin: .5rem 5px .9rem; }
 .adm-status[data-kind="error"] { color: #b42318; }
 @media (prefers-reduced-motion: reduce) { .adm-btn { transition: none; } }
+
+/* แอปที่ใช้ได้ (ติ๊กรายคน) */
+.adm-apps-cell { min-width: 11rem; }
+.adm-chip { display: flex; align-items: center; gap: .35rem; font-size: .8rem; padding: 1px 0; white-space: nowrap; }
+.adm-chip input { width: 1rem; height: 1rem; }
+.adm-apps { border: 0; padding: 0; margin: .5rem 0 0; }
+.adm-apps legend { font-size: .85rem; padding: 0; margin-bottom: .25rem; }
+.auth-dialog .adm-chip, .adm-table .adm-chip { display: flex; flex-direction: row; align-items: center; gap: .4rem; margin: 0 0 .3rem; font-size: .88rem; font-weight: 400; }
+.auth-dialog .adm-chip input, .adm-table .adm-chip input { display: inline-block; width: 1.1rem; min-height: 0; height: 1.1rem; margin: 0; padding: 0; flex: none; }

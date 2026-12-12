@@ -23,7 +23,11 @@
   const when = iso => iso ? new Date(iso).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "–";
   const customers = window.TKTCustomers?.items || [];
 
-  let users = [], roles = {}, me = null;
+  let users = [], roles = {}, systems = {}, me = null;
+  // แอปที่ติ๊กให้อัตโนมัติตามตำแหน่ง (ผู้ดูแลแก้รายคนได้)
+  const DEFAULT_APPS = { admin: null, executive: ["tkt-water", "tkt-collect"], director: ["tkt-water", "tkt-collect"], head: ["tkt-collect", "tkt-meter"], collector: ["tkt-collect", "tkt-meter"], user: [] };
+  const defaultApps = role => (DEFAULT_APPS[role] === null ? Object.keys(systems) : (DEFAULT_APPS[role] || []).filter(k => Object.hasOwn(systems, k)));
+  const appChips = (picked, attrs = "") => Object.entries(systems).map(([k, label]) => `<label class="adm-chip"><input type="checkbox" data-key="${esc(k)}"${picked.includes(k) ? " checked" : ""}${attrs}> ${esc(label)}</label>`).join("");
   let customerPage = 0, customerList = customers;
 
   async function api(path, options = {}) {
@@ -129,6 +133,7 @@
       const out = await api("/api/admin/users");
       users = out.users;
       roles = out.roles;
+      systems = out.systems || {};
       renderUsers();
     } catch (e) {
       usersMsg(e.message, "error");
@@ -142,6 +147,7 @@
       return `<tr data-id="${esc(u.id)}">
         <td><b>${esc(u.displayName)}</b>${mine ? `<span class="adm-you">คุณ</span>` : ""}<small>${esc(u.username)}</small></td>
         <td><select data-act="role" aria-label="สิทธิ์ของ ${esc(u.displayName)}"${mine ? " disabled" : ""}>${options}</select></td>
+        <td class="adm-apps-cell">${u.role === "admin" ? `<small>ทุกแอป</small>` : u.role === "user" ? `<small>แอปผู้ใช้น้ำ</small>` : appChips(Array.isArray(u.systems) ? u.systems : [], mine ? " disabled" : "")}</td>
         <td><span class="badge ${u.active ? "badge-success" : "badge-danger"}">${u.active ? "ใช้งานได้" : "ปิดใช้งาน"}</span>${u.mustChange ? `<small>รอเปลี่ยนรหัสผ่าน</small>` : ""}</td>
         <td class="nowrap">${esc(when(u.lastLoginAt))}</td>
         <td class="r"><span class="adm-actions">
@@ -150,7 +156,7 @@
           <button type="button" class="adm-btn is-danger" data-act="delete"${mine ? " disabled" : ""}>ลบ</button>
         </span></td>
       </tr>`;
-    }).join("") || `<tr><td colspan="5" class="adm-empty">ยังไม่มีผู้ใช้</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="adm-empty">ยังไม่มีผู้ใช้</td></tr>`;
   }
 
   async function patchUser(user, changes, doneText) {
@@ -165,6 +171,12 @@
 
   const rowUser = el => users.find(u => u.id === el.closest("tr")?.dataset.id);
   $("userRows").addEventListener("change", e => {
+    if (e.target.dataset.key) {   // ติ๊กแอปที่ใช้ได้
+      const user = rowUser(e.target);
+      const keys = [...e.target.closest("td").querySelectorAll("input[data-key]:checked")].map(i => i.dataset.key);
+      patchUser(user, { systems: keys }, `ปรับแอปที่ ${user.displayName} ใช้ได้แล้ว`);
+      return;
+    }
     if (e.target.dataset.act !== "role") return;
     const user = rowUser(e.target);
     patchUser(user, { role: e.target.value }, `เปลี่ยนสิทธิ์ของ ${user.displayName} แล้ว`);
@@ -217,7 +229,8 @@
 
   const userDlg = wireDialog($("userDialog"), async form => {
     const out = await send("/api/admin/users", "POST", {
-      displayName: form.displayName.value, username: form.username.value, role: form.role.value, password: form.password.value, systems: ["tkt-water"]   // ใช้ระบบประปาตามตำแหน่ง (ไม่ใส่ = ไม่มีสิทธิ์เข้าหน้าใดเลย)
+      displayName: form.displayName.value, username: form.username.value, role: form.role.value, password: form.password.value,
+      systems: [...$("userAppsBox").querySelectorAll("input[data-key]:checked")].map(i => i.dataset.key)   // ไม่ติ๊ก = เข้าแอปไม่ได้เลย
     });
     usersMsg(`เพิ่ม ${out.user.displayName} แล้ว แจ้งชื่อผู้ใช้ "${out.user.username}" และรหัสชั่วคราวให้เจ้าตัว`, "ok");
   });
@@ -225,6 +238,9 @@
     userDlg.form.reset();
     // รายการสิทธิ์มาจากเซิร์ฟเวอร์ (ไม่ฝังไว้ในหน้า) — ตรงกับสิทธิ์ที่เซิร์ฟเวอร์รับจริง
     if (Object.keys(roles).length) userDlg.form.role.innerHTML = Object.entries(roles).map(([k, label]) => `<option value="${k}">${esc(label)}</option>`).join("");
+    const fillApps = () => { $("userAppsBox").innerHTML = appChips(defaultApps(userDlg.form.role.value)); };
+    fillApps();
+    userDlg.form.role.onchange = fillApps;
     userDlg.error.textContent = "";
     userDlg.form.password.value = randomPassword();
     $("userDialog").showModal();

@@ -100,6 +100,14 @@ await edit("web/js/login.js", s => s.replace(/^.*centralLogin.*\r?\n/m, ""));
 await edit("web/login.html", s => s.replace(/<a id="centralLogin"[^>]*>[\s\S]*?<\/a>\s*/, ""));
 for (const h of ["admin", "collect", "index", "wsp"]) await edit(`web/${h}.html`, s => s.replace(/\s*<script src="js\/sitelinks\.js"><\/script>/, ""));
 
+// แท็บ "จดมิเตอร์" ในระบบจัดเก็บ = แอปจดมิเตอร์ (/meter/) ตัวเดียวกับที่เจ้าหน้าที่ใช้บนมือถือ (ใส่ใน iframe — ใช้ข้อมูล/บัญชีเดียวกัน)
+await edit("web/collect.html", s => s
+  .replace(/<section class="col-panel" data-panel="entry" hidden>[\s\S]*?<\/section>/, `<section class="col-panel" data-panel="entry" hidden><div class="col-card" style="padding:0;overflow:hidden"><iframe src="meter/" title="แอปจดมิเตอร์" loading="lazy" allow="geolocation" style="display:block;width:100%;height:max(640px,calc(100vh - 230px));border:0"></iframe></div><p class="col-updated" style="margin:.5rem .25rem"><a href="meter/" target="_blank" rel="noopener">เปิดแอปจดมิเตอร์เต็มหน้าจอ</a> · ใช้ข้อมูลชุดเดียวกับแอปบนมือถือ</p></section>`)
+  .replace(/\s*<script src="js\/collect-entry\.js"><\/script>/, ""));
+
+// เมนูบัญชี: ไม่มีแอปเจ้าหน้าที่ (HydroPulse ใช้แอปจดมิเตอร์ /meter/ แทน)
+await edit("web/js/auth.js", s => s.split("\n").filter(l => !l.includes("/?app=staff")).join("\n"));
+
 // ---------- 3) ไฟล์ของ HydroPulse เอง ----------
 await fs.mkdir(path.join(out, "tools", "droplet"), { recursive: true });
 for (const f of ["sample-data.mjs", "setup.sh"]) await fs.copyFile(path.join(ROOT, "tools", "hydropulse", f), path.join(out, "tools", "droplet", f));

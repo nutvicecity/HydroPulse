@@ -42,37 +42,7 @@
       <p class="col-msg" id="colMsg" role="status" hidden></p>
 
       <!-- กรอกเลขมิเตอร์ด้วยมือ (js/collect-entry.js) -->
-      <section class="col-panel" data-panel="entry" hidden>
-        <div class="col-card">
-          <h3><i class="fas fa-pen-to-square"></i> กรอกเลขมิเตอร์ด้วยมือ <small class="col-updated">กรอกจากสมุดจด/ใบจด หรือแก้เลขที่จดผิด — กติกาเดียวกับแอปเจ้าหน้าที่</small></h3>
-          <div class="col-toolbar">
-            <input type="search" id="entSearch" placeholder="ค้นหา ชื่อ / เลขสมาชิก / เลขมาตร / บ้านเลขที่ เช่น 20/2 ม.1 (กด Enter เลือกรายแรก)" autocomplete="off" aria-label="ค้นหาผู้ใช้น้ำ">
-            <label>รอบที่จด <select id="entPeriod"></select></label>
-          </div>
-          <div class="ent-results" id="entResults"></div>
-          <form id="entForm" class="ent-form" hidden>
-            <div class="ent-who" id="entWho"></div>
-            <div class="ent-grid">
-              <label>เลขมิเตอร์ครั้งก่อน (แก้ไม่ได้)<input type="text" id="entPrev" class="col-input" readonly></label>
-              <label>เลขมิเตอร์ครั้งนี้ (ลบ.ม.)<input type="text" id="entCurrent" class="col-input" inputmode="numeric" autocomplete="off" placeholder="เฉพาะตัวเลข"></label>
-            </div>
-            <p class="ent-hint" id="entHint" role="status" hidden></p>
-            <p class="ent-note" id="entExisting" hidden></p>
-            <p class="ent-note" id="entBaselineNote" hidden>ไม่พบเลขมิเตอร์ครั้งก่อนของรายนี้ — จะบันทึกเป็น <b>เลขตั้งต้น</b> (ไม่คิดเงิน) เพื่อใช้เป็นเลขครั้งก่อนในรอบถัดไป</p>
-            <div class="ent-actions">
-              <button type="submit" class="col-btn primary" id="entSave" disabled><i class="fas fa-floppy-disk"></i> บันทึกเลขมิเตอร์</button>
-              <button type="button" class="col-btn" id="entCancel">ยกเลิก</button>
-            </div>
-          </form>
-        </div>
-        <div class="col-card">
-          <h3><i class="fas fa-clock-rotate-left"></i> ที่กรอกวันนี้ (บัญชีนี้)</h3>
-          <div class="col-table-wrap"><table class="col-table">
-            <thead><tr><th>เวลา</th><th>ผู้ใช้น้ำ</th><th>รอบ</th><th class="r">เลขมิเตอร์</th><th class="r">ใช้น้ำ (ลบ.ม.)</th><th class="r">ค่าน้ำ (บาท)</th><th>สถานะ</th><th></th></tr></thead>
-            <tbody id="entRecent"></tbody>
-          </table></div>
-        </div>
-      </section>
+      <section class="col-panel" data-panel="entry" hidden><div class="col-card" style="padding:0;overflow:hidden"><iframe src="meter/" title="แอปจดมิเตอร์" loading="lazy" allow="geolocation" style="display:block;width:100%;height:max(640px,calc(100vh - 230px));border:0"></iframe></div><p class="col-updated" style="margin:.5rem .25rem"><a href="meter/" target="_blank" rel="noopener">เปิดแอปจดมิเตอร์เต็มหน้าจอ</a> · ใช้ข้อมูลชุดเดียวกับแอปบนมือถือ</p></section>
 
       <!-- รายชื่อผู้ใช้น้ำ (js/registry.js) -->
       <section class="col-panel" data-panel="members" hidden>
@@ -311,7 +281,6 @@
   <script src="js/appbar.js"></script>
   <script src="js/collect.js"></script>
   <script src="js/collect-reports.js"></script>
-  <script src="js/collect-entry.js"></script>
   <script src="js/members-edit.js"></script>
   <script src="js/maintenance.js"></script>
 </body>
