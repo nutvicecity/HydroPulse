@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WSP Sensor Monitor · แดชบอร์ดเคลื่อนไหว (ตัวอย่าง)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@500;700;800&display=swap">
+<style>
+:root{--cy:#35d6ff;--bl:#1b7cff;--gn:#2be07a;--yl:#ffc83a;--rd:#ff4d5e;--tx:#eaf6ff;--mu:#9ec4e6;--gl:rgba(18,60,140,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#020a1c;overflow:hidden;font-family:'IBM Plex Sans Thai','Inter',sans-serif;color:var(--tx)}
+#fit{position:absolute;left:0;top:0;transform-origin:0 0}
+.stage{position:relative;width:1672px;height:941px;overflow:hidden;background:linear-gradient(180deg,#0a2f77 0%,#0b4aa8 38%,#0a3a8a 62%,#041a45 100%)}
+/* ---------- ฉากหลัง ---------- */
+.layer{position:absolute;inset:0;pointer-events:none}
+.sun{position:absolute;right:210px;top:30px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.55),rgba(255,236,170,0) 65%);animation:breathe 7s ease-in-out infinite}
+.cloud{position:absolute;left:-420px;opacity:.9;filter:drop-shadow(0 6px 14px rgba(0,30,90,.35));animation:drift linear infinite}
+.c1{top:56px;width:340px;animation-duration:95s}
+.c2{top:150px;width:240px;opacity:.65;animation-duration:140s;animation-delay:-60s}
+.c3{top:20px;width:200px;opacity:.5;animation-duration:180s;animation-delay:-120s}
+.c4{top:210px;width:300px;opacity:.45;animation-duration:120s;animation-delay:-30s}
+@keyframes drift{to{transform:translateX(2200px)}}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.8}}
+.tree{transform-box:fill-box;transform-origin:50% 100%;animation:sway var(--d,4s) ease-in-out infinite;animation-delay:var(--l,0s)}
+@keyframes sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.6deg)}}
+.leafs{transform-box:fill-box;transform-origin:50% 100%;animation:sway2 var(--d,3s) ease-in-out infinite;animation-delay:var(--l,0s)}
+@keyframes sway2{0%,100%{transform:skewX(-3deg)}50%{transform:skewX(3deg)}}
+.wave{animation:wv linear infinite}
+@keyframes wv{to{transform:translateX(-200px)}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.flow{stroke-dasharray:14 22;animation:fl 1.1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-36}}
+.pulse{animation:pl 2.4s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+.rip{transform-box:fill-box;transform-origin:center;animation:rp 3.2s ease-out infinite}
+@keyframes rp{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.bub{animation:bb 4s ease-in infinite}
+@keyframes bb{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-46px);opacity:0}}
+.blink{animation:bk 1.4s steps(2) infinite}
+@keyframes bk{50%{opacity:.25}}
+.sweep{animation:sw 9s linear infinite}
+@keyframes sw{to{transform:translateX(1100px)}}
+/* ---------- ส่วนประกอบหน้าจอ ---------- */
+.glass{position:absolute;border-radius:22px;background:linear-gradient(180deg,rgba(14,52,128,.62),rgba(5,24,70,.72));border:1.5px solid rgba(70,170,255,.55);box-shadow:0 0 22px rgba(30,140,255,.28),inset 0 0 28px rgba(40,130,255,.14);backdrop-filter:blur(5px)}
+.top{position:absolute;left:0;right:0;top:0;height:112px}
+.logo{position:absolute;left:40px;top:16px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#c88a1c 70%);border:3px solid #f6d36a;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(255,210,90,.5);color:#7a4a00}
+.ttl{position:absolute;left:144px;top:22px}
+.ttl h1{font:800 29px 'Inter',sans-serif;letter-spacing:.2px;text-shadow:0 0 14px rgba(80,180,255,.6)}
+.ttl p{font-size:15.5px;color:#cfe6ff;margin-top:2px}
+.nav{position:absolute;left:534px;top:28px;height:50px;width:716px;border-radius:30px;display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+.nav a{font-size:17px;font-weight:500;padding:8px 20px;border-radius:24px;color:#cfe6ff;display:flex;gap:9px;align-items:center}
+.nav a.on{background:linear-gradient(180deg,#1f86ff,#0a4fc4);box-shadow:0 0 16px rgba(50,160,255,.8),inset 0 1px 0 rgba(255,255,255,.4);color:#fff;font-weight:700}
+.clock{position:absolute;left:1400px;top:22px;width:150px;height:62px;border-radius:14px;padding:6px 14px}
+.clock .on{font-size:14px;color:#8dffb4}.clock .t{font:700 22px 'Inter';letter-spacing:.5px;line-height:1.1}.clock .d{font-size:11px;color:var(--mu)}
+.wx{position:absolute;left:1566px;top:30px;font-size:23px;font-weight:700;display:flex;gap:6px;align-items:center}
+.side{position:absolute;left:8px;top:157px;width:116px;height:690px;border-radius:26px}
+.side a{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:15px;color:#bcd9ff;margin:0 8px;padding:16px 0}
+.side a.on{background:linear-gradient(180deg,rgba(40,140,255,.7),rgba(10,60,170,.6));border-radius:18px;border:1px solid #5db5ff;box-shadow:0 0 18px rgba(60,160,255,.7);color:#fff;font-weight:700}
+.side svg{width:40px;height:40px}
+.side .drop{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12.5px;color:#cfe6ff;line-height:1.35}
+.card{height:112px;padding:16px 18px;display:flex;gap:16px;align-items:center}
+.card .lb{font-size:15px;color:#cfe6ff}
+.card .big{font:800 38px 'Inter';line-height:1.1}
+.card .sm{font-size:14px;color:#b9d6f5}
+.ok{color:#43f08a}
+.h{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px;position:absolute;left:20px;top:14px}
+.lg{position:absolute;right:22px;top:14px;display:flex;gap:18px;font-size:14px;color:#d5e9ff}
+.lg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px}
+.pill{position:absolute;right:16px;top:14px;border:1px solid rgba(110,190,255,.6);border-radius:10px;padding:4px 12px;font-size:14px;background:rgba(10,50,130,.6)}
+.eq{position:absolute;left:18px;right:18px;top:198px}
+.eq div{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;color:#e6f3ff}
+.eq b{color:#43f08a;font-weight:600}
+.al{position:absolute;left:20px;right:20px;top:62px}
+.al div{display:flex;gap:14px;align-items:center;font-size:15px;padding:11px 0;border-bottom:1px solid rgba(100,170,255,.15)}
+.al .dt{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#022}
+.al time{color:#cfe6ff;width:50px;flex:none}
+.tg{position:fixed;right:12px;bottom:10px;z-index:9;background:rgba(10,40,100,.85);color:#fff;border:1px solid #4aa8ff;border-radius:20px;padding:7px 16px;font:500 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.stage *{animation:none!important}}
+</style></head><body>
+<div id="fit"><div class="stage" id="stage">
+
+<!-- ฉากหลัง: ท้องฟ้า เทือกเขา แสงอาทิตย์ เมฆ -->
+<div class="layer">
+  <div class="sun"></div>
+  <svg class="cloud c3" viewBox="0 0 340 120"><g fill="#fff"><ellipse cx="90" cy="80" rx="80" ry="32"/><ellipse cx="170" cy="60" rx="70" ry="42"/><ellipse cx="250" cy="82" rx="78" ry="30"/></g></svg>
+  <svg class="cloud c1" viewBox="0 0 340 120"><g fill="#fff"><ellipse cx="80" cy="82" rx="76" ry="30"/><ellipse cx="150" cy="58" rx="64" ry="40"/><ellipse cx="220" cy="70" rx="60" ry="36"/><ellipse cx="270" cy="88" rx="64" ry="26"/></g></svg>
+  <svg class="cloud c2" viewBox="0 0 340 120"><g fill="#e4f0ff"><ellipse cx="90" cy="80" rx="80" ry="30"/><ellipse cx="180" cy="62" rx="72" ry="40"/><ellipse cx="260" cy="84" rx="70" ry="28"/></g></svg>
+  <svg class="cloud c4" viewBox="0 0 340 120"><g fill="#cfe3ff"><ellipse cx="100" cy="84" rx="90" ry="28"/><ellipse cx="200" cy="66" rx="76" ry="38"/><ellipse cx="270" cy="88" rx="70" ry="24"/></g></svg>
+  <svg style="position:absolute;left:0;bottom:0" width="1672" height="941" viewBox="0 0 1672 941">
+    <defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5aa8" stop-opacity=".85"/><stop offset="1" stop-color="#0a2a66" stop-opacity=".2"/></linearGradient></defs>
+    <path d="M900 520 L1060 360 L1160 440 L1290 300 L1420 430 L1540 340 L1672 450 L1672 700 L900 700Z" fill="url(#mt)"/>
+    <g opacity=".95"><path d="M1380 240 Q1480 150 1672 170 V240Z" fill="#1c6b49"/><g transform="translate(1590 70)"><rect x="-4" y="40" width="8" height="64" fill="#9fb3d4"/><path d="M-20 40 Q0 6 20 40Z" fill="#c9d8ee"/><rect x="-18" y="38" width="36" height="12" fill="#8aa3cc"/></g><g transform="translate(1500 120) scale(.7)"><rect x="-4" y="40" width="8" height="64" fill="#9fb3d4"/><path d="M-20 40 Q0 6 20 40Z" fill="#c9d8ee"/><rect x="-18" y="38" width="36" height="12" fill="#8aa3cc"/></g></g><g id="bgTrees"></g>
+  </svg>
+</div>
+
+<!-- แถบบน -->
+<div class="top">
+  <div class="logo"><svg width="40" height="48" viewBox="0 0 24 30"><path d="M12 2C12 2 3 13 3 19a9 9 0 0 0 18 0C21 13 12 2 12 2z" fill="#fff"/><path d="M8 19a4 4 0 0 0 4 4" stroke="#c88a1c" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="ttl"><h1>WSP Sensor Monitor</h1><p>ระบบเฝ้าระวังคุณภาพน้ำประปา เทศบาลตำบลท่าคันโท</p></div>
+  <div class="glass nav"><a class="on">&#8962; หน้าหลัก</a><a>&#9638; แผนผังระบบ</a><a>&#9684; ข้อมูลเซ็นเซอร์</a><a>&#9636; รายงาน</a><a>&#9881; ตั้งค่า</a></div>
+  <div class="glass clock"><div class="on">&#9679; Online</div><div class="t" id="clk">--:--:--</div><div class="d" id="dte"></div></div>
+  <div class="wx">&#9728;&#65039; 28°C</div>
+</div>
+
+<!-- แถบซ้าย -->
+<div class="glass side">
+  <a class="on"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>ภาพรวม</a>
+  <a><svg viewBox="0 0 24 24" fill="#bcd9ff"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>สถิติ</a>
+  <a><svg viewBox="0 0 24 24" fill="#bcd9ff"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm-2 17a2 2 0 0 0 4 0z"/></svg>แจ้งเตือน</a>
+  <a><svg viewBox="0 0 24 24" fill="#bcd9ff"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM9 12h8v1.5H9zm0 3.5h8V17H9z"/></svg>รายงาน</a>
+  <a><svg viewBox="0 0 24 24" fill="#bcd9ff"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 5v-2l-2.3-.6-.6-1.4 1.2-2-1.4-1.4-2 1.2-1.4-.6L14 3h-2l-.6 2.2-1.4.6-2-1.2-1.4 1.4 1.2 2-.6 1.4L3 11v2l2.4.6.6 1.4-1.2 2 1.4 1.4 2-1.2 1.4.6L12 21h2l.6-2.2 1.4-.6 2 1.2 1.4-1.4-1.2-2 .6-1.4z"/></svg>ตั้งค่า</a>
+  <div class="drop"><svg width="30" height="38" viewBox="0 0 24 30"><path d="M12 2C12 2 3 13 3 19a9 9 0 0 0 18 0C21 13 12 2 12 2z" fill="#35d6ff"/></svg><br>น้ำใสไหลแรง<br>เพื่อชุมชนของเรา</div>
+</div>
+
+<!-- การ์ดสถานะ 4 ใบ -->
+<div class="glass card" style="left:145px;top:115px;width:312px"><svg width="52" height="64" viewBox="0 0 24 30"><path d="M12 2C12 2 3 13 3 19a9 9 0 0 0 18 0C21 13 12 2 12 2z" fill="#26c6ff"/></svg><div><div class="lb">สถานะระบบ</div><div class="big ok">&#10004; ปกติ</div><div class="sm">ระบบทำงานได้ตามปกติ</div></div></div>
+<div class="glass card" style="left:481px;top:115px;width:302px"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="34" r="25" fill="none" stroke="#1f5fbf" stroke-width="6"/><circle cx="32" cy="34" r="25" fill="none" stroke="#35d6ff" stroke-width="6" stroke-dasharray="120 160" transform="rotate(-210 32 34)" stroke-linecap="round"/><path d="M32 34 44 22" stroke="#fff" stroke-width="3" stroke-linecap="round" class="pulse"/></svg><div><div class="lb">โซนที่ตรวจสอบ</div><div class="big" id="zn">7 / 7</div><div class="sm ok" style="font-weight:600">ครบทุกโซน<div style="height:5px;background:#2be07a;border-radius:3px;margin-top:3px;box-shadow:0 0 8px #2be07a"></div></div></div></div>
+<div class="glass card" style="left:808px;top:115px;width:298px"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v4l-2 3v1h16v-1l-2-3V8a6 6 0 0 0-6-6zm-2 17a2 2 0 0 0 4 0z" fill="#ffb02e" class="pulse"/></svg><div><div class="lb">แจ้งเตือนที่ต้องดำเนินการ</div><div class="big">0</div><div class="sm">ไม่มีรายการแจ้งเตือน</div></div></div>
+<div class="glass card" style="left:1130px;top:115px;width:286px"><svg width="56" height="56" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#2d8cff"/><rect x="3" y="5" width="18" height="5" rx="2" fill="#7cc4ff"/><g fill="#fff"><circle cx="8" cy="13" r="1.2"/><circle cx="12" cy="13" r="1.2"/><circle cx="16" cy="13" r="1.2"/><circle cx="8" cy="17" r="1.2"/><circle cx="12" cy="17" r="1.2"/></g></svg><div><div class="lb">เวลา (อัปเดตล่าสุด)</div><div class="big" style="font-size:27px;white-space:nowrap" id="dt2">-</div><div class="sm" id="tm2">-</div></div></div>
+
+<!-- แผงผังระบบประปา -->
+<div class="glass" style="left:145px;top:238px;width:1140px;height:417px;overflow:hidden">
+  <div class="h"><svg width="22" height="26" viewBox="0 0 24 28"><path d="M12 1C7 1 3 5 3 10c0 7 9 17 9 17s9-10 9-17c0-5-4-9-9-9z" fill="#35d6ff"/><circle cx="12" cy="10" r="3.5" fill="#06265e"/></svg> ผังระบบประปาและจุดตรวจวัด</div>
+  <div class="lg"><span><i style="background:#2be07a"></i>ปกติ</span><span><i style="background:#ffc83a"></i>เฝ้าระวัง</span><span><i style="background:#ff4d5e"></i>วิกฤต</span><span><i style="background:#7e8fb0"></i>ขาดการติดต่อ</span></div>
+  <svg id="plant" viewBox="0 0 1140 417" width="1140" height="417" style="position:absolute;left:0;top:0">
+    <defs>
+      <linearGradient id="blk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6c8f"/><stop offset="1" stop-color="#27324f"/></linearGradient>
+      <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe0ff"/><stop offset="1" stop-color="#1a7fe0"/></linearGradient>
+      <radialGradient id="grs" cx=".5" cy=".4"><stop offset="0" stop-color="#4f9a45"/><stop offset="1" stop-color="#2c6a33"/></radialGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="pond"><ellipse cx="108" cy="168" rx="86" ry="34"/></clipPath>
+    </defs>
+    <!-- ท่อ -->
+    <path d="M205 160 H1022 M1022 205 V248 H240 M600 248 V300 M240 248 V300 M960 248 V300 M1022 248 H960" fill="none" stroke="#0d3f8f" stroke-width="16" stroke-linecap="round"/>
+    <path id="pp" d="M205 160 H1022 M1022 205 V248 H240 M600 248 V300 M240 248 V300 M960 248 V300 M1022 248 H960" fill="none" stroke="#35d6ff" stroke-width="7" stroke-linecap="round" opacity=".9" filter="url(#glow)"/>
+    <path d="M205 160 H1022 M1022 205 V248 H240 M600 248 V300 M240 248 V300 M960 248 V300 M1022 248 H960" fill="none" stroke="#fff" stroke-width="3" class="flow" opacity=".85"/>
+    <!-- แหล่งน้ำดิบ -->
+    <ellipse cx="108" cy="190" rx="100" ry="40" fill="#1d3a66"/>
+    <ellipse cx="108" cy="176" rx="96" ry="38" fill="url(#grs)"/>
+    <ellipse cx="108" cy="168" rx="86" ry="34" fill="url(#wat)"/>
+    <g clip-path="url(#pond)"><g class="wave"><path d="M-100 160 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V210 H-100Z" fill="rgba(255,255,255,.28)"/><path d="M-100 176 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V210 H-100Z" fill="rgba(10,70,170,.35)" /></g></g>
+    <circle cx="80" cy="168" r="6" fill="none" stroke="#fff" class="rip"/><circle cx="140" cy="176" r="6" fill="none" stroke="#fff" class="rip" style="animation-delay:1.2s"/>
+    <g id="pondTrees"></g>
+    <rect x="42" y="228" width="132" height="54" rx="14" fill="url(#blk)" stroke="#6fb4ff" stroke-opacity=".5"/><text x="108" y="252" text-anchor="middle" fill="#fff" font-size="17" font-weight="600">แหล่งน้ำดิบ</text><text x="108" y="272" text-anchor="middle" fill="#cfe6ff" font-size="14">(แม่น้ำ/อ่างเก็บน้ำ)</text>
+    <!-- โหนดกระบวนการ -->
+    <g id="nodes"></g>
+    <!-- หอถังสูง -->
+    <g transform="translate(960 38) scale(.92)">
+      <rect x="40" y="66" width="12" height="82" fill="#8a9bbd"/><rect x="72" y="66" width="12" height="82" fill="#8a9bbd"/><path d="M46 100 78 130M78 100 46 130" stroke="#6f80a3" stroke-width="3"/>
+      <path d="M22 50 Q62 4 102 50 V76 H22Z" fill="url(#blk)" stroke="#9fc7ff" stroke-opacity=".6"/><rect x="22" y="60" width="80" height="14" fill="#35d6ff" opacity=".8" class="pulse"/>
+      <rect x="10" y="148" width="104" height="34" rx="10" fill="url(#blk)" stroke="#6fb4ff" stroke-opacity=".5"/><text x="62" y="171" text-anchor="middle" fill="#fff" font-size="17" font-weight="600">หอถังสูง</text>
+    </g>
+    <!-- โซนชุมชน -->
+    <g id="zones"></g>
+  </svg>
+</div>
+
+<!-- กล้องตรวจสอบสถานี -->
+<div class="glass" style="left:1300px;top:238px;width:350px;height:417px;overflow:hidden">
+  <div class="h" style="font-size:18px"><svg width="22" height="18" viewBox="0 0 24 18"><rect width="16" height="18" rx="3" fill="#35d6ff"/><path d="M18 6l6-3v12l-6-3z" fill="#35d6ff"/></svg> กล้องตรวจสอบสถานี</div>
+  <svg viewBox="0 0 318 170" width="318" height="170" style="position:absolute;left:16px;top:48px;border-radius:12px;border:1px solid rgba(120,190,255,.5)">
+    <defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb7f5"/><stop offset="1" stop-color="#d7ecff"/></linearGradient><clipPath id="cp"><rect x="0" y="96" width="318" height="74"/></clipPath></defs>
+    <rect width="318" height="170" fill="url(#csky)"/>
+    <ellipse class="cl2" cx="60" cy="30" rx="34" ry="11" fill="#fff" opacity=".9"><animate attributeName="cx" from="-50" to="370" dur="48s" repeatCount="indefinite"/></ellipse>
+    <ellipse cx="200" cy="52" rx="28" ry="9" fill="#fff" opacity=".7"><animate attributeName="cx" from="-30" to="350" dur="70s" repeatCount="indefinite"/></ellipse>
+    <rect x="0" y="86" width="318" height="12" fill="#3f8a3a"/>
+    <rect x="14" y="64" width="64" height="34" fill="#e9eef5"/><path d="M10 64 46 44 82 64z" fill="#a24b3f"/>
+    <g id="camTrees"></g>
+    <rect x="0" y="96" width="318" height="74" fill="#2a7cc7"/>
+    <g clip-path="url(#cp)"><g class="wave" style="animation-duration:6s"><path d="M-100 112 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V170 H-100Z" fill="rgba(255,255,255,.22)"/><path d="M-100 134 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V170 H-100Z" fill="rgba(20,70,150,.28)" style="transform:translateX(-60px)"/></g></g>
+    <rect x="0" y="94" width="318" height="5" fill="#cfd8e4"/><g stroke="#9aa8ba" stroke-width="2"><path d="M20 94v-12M60 94v-12M100 94v-12M140 94v-12M180 94v-12M220 94v-12M260 94v-12M300 94v-12"/></g>
+  </svg>
+  <div class="blink" style="position:absolute;left:260px;top:60px;background:#e8202f;border-radius:6px;padding:2px 9px;font:700 13px 'Inter'">&#9679; LIVE</div>
+  <div style="position:absolute;left:24px;top:186px;font-size:13px;background:rgba(0,20,60,.7);padding:2px 10px;border-radius:12px">สถานีผลิตน้ำ</div>
+  <div style="position:absolute;left:16px;right:16px;top:224px;height:1px;background:rgba(100,170,255,.3)"></div>
+  <div style="position:absolute;left:18px;top:232px;font-size:17px;font-weight:700;color:#fff"><span style="color:#43f08a">&#9679;</span> สถานะอุปกรณ์หลัก</div>
+  <div class="eq" style="top:256px"><div><span>ปั๊มน้ำ</span><b>&#10004; ปกติ</b></div><div><span>ระบบกรอง</span><b>&#10004; ปกติ</b></div><div><span>คลอรีน</span><b>&#10004; ปกติ</b></div><div><span>แรงดันน้ำ</span><b>&#10004; ปกติ</b></div><div><span>คุณภาพน้ำ</span><b>&#10004; ปกติ</b></div></div>
+</div>
+
+<!-- กราฟระดับน้ำ -->
+<div class="glass" style="left:145px;top:668px;width:582px;height:229px">
+  <div class="h"><svg width="20" height="24" viewBox="0 0 24 30"><path d="M12 2C12 2 3 13 3 19a9 9 0 0 0 18 0C21 13 12 2 12 2z" fill="#35d6ff"/></svg> กราฟระดับน้ำ (แบบ Real-time)</div>
+  <div class="pill">6 ชั่วโมง &#9662;</div>
+  <div style="position:absolute;left:28px;top:56px;font-size:15px;color:#cfe6ff">ระดับน้ำในถัง</div>
+  <div style="position:absolute;left:28px;top:80px;font:800 44px 'Inter';line-height:1"><span id="lv">2.50</span><span style="font:700 26px 'IBM Plex Sans Thai'"> ม.</span></div>
+  <div class="ok" style="position:absolute;left:28px;top:140px;font-size:16px" id="lvd">&#9650; +0.10</div>
+  <svg id="ch" viewBox="0 0 400 190" style="position:absolute;left:170px;top:50px" width="400" height="170"></svg>
+</div>
+
+<!-- คุณภาพน้ำ -->
+<div class="glass" style="left:742px;top:668px;width:410px;height:229px">
+  <div class="h"><svg width="20" height="24" viewBox="0 0 24 24"><path d="M9 2h6v2h-1v6l5 9a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l5-9V4H9z" fill="#35d6ff"/></svg> คุณภาพน้ำ</div>
+  <div id="gauges"></div>
+</div>
+
+<!-- รายการแจ้งเตือนล่าสุด -->
+<div class="glass" style="left:1168px;top:668px;width:482px;height:229px">
+  <div class="h"><span style="color:#ffb02e">&#128276;</span> รายการแจ้งเตือนล่าสุด</div><div class="pill" style="font-size:13.5px">ดูทั้งหมด &#8594;</div>
+  <div class="al" id="alerts"></div>
+</div>
+
+</div></div>
+<button class="tg" id="tg">&#9208; หยุดการเคลื่อนไหว</button>
+
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+function el(tag,attrs,parent,html){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html)e.innerHTML=html;parent&&parent.appendChild(e);return e}
+// ---------- ต้นไม้ (โยกตามลม) ----------
+function tree(parent,x,y,s,d,l,c){
+  const g=el('g',{transform:`translate(${x} ${y}) scale(${s})`},parent);
+  const t=el('g',{class:'tree',style:`--d:${d}s;--l:${l}s`},g);
+  el('rect',{x:-3,y:-26,width:6,height:26,fill:'#5a3b22'},t);
+  const lf=el('g',{class:'leafs',style:`--d:${d*.7}s;--l:${l}s`},t);
+  const col=c||['#2e7d3a','#3d9a47','#58b25a'];
+  el('ellipse',{cx:0,cy:-30,rx:17,ry:15,fill:col[0]},lf);
+  el('ellipse',{cx:-7,cy:-40,rx:13,ry:12,fill:col[1]},lf);
+  el('ellipse',{cx:8,cy:-44,rx:12,ry:11,fill:col[2]},lf);
+}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// ต้นไม้พื้นหลังฝั่งขวา
+const bg=$('bgTrees');
+for(let i=0;i<12;i++)tree(bg,1428+i*21+rnd(-4,4),rnd(222,238),rnd(.9,1.35),rnd(3,5.5),rnd(-4,0),['#1f6b4a','#2a8559','#3aa56a']);
+// ต้นไม้ในผัง
+const pt=$('pondTrees');[[20,150],[200,168],[40,176],[188,152]].forEach(([x,y],i)=>tree(pt,x,y,.7,rnd(3,5),-i,0));
+const ct=$('camTrees');[[290,92],[262,92],[236,94],[100,92]].forEach(([x,y],i)=>tree(ct,x,y,.55,rnd(3,5),-i));
+// ---------- โหนดกระบวนการ ----------
+const N=[['สูบน้ำดิบ',282,'pump'],['กรองตะกอน',432,'tank'],['กรองทราย',582,'sand'],['เติมคลอรีน',732,'chl'],['ถังน้ำใส',882,'clear']];
+const nd=$('nodes');
+N.forEach(([nm,x,k],i)=>{
+  const g=el('g',{transform:`translate(${x} 0)`},nd);
+  const ic=el('g',{},g);
+  if(k==='pump'){el('rect',{x:-28,y:112,width:56,height:36,rx:6,fill:'#3d7fd0'},ic);el('circle',{cx:0,cy:130,r:14,fill:'#9fd0ff'},ic);el('circle',{cx:0,cy:130,r:9,fill:'none',stroke:'#06265e','stroke-width':3,'stroke-dasharray':'8 6',class:'flow',style:'animation-duration:.6s'},ic);}
+  if(k==='tank'){el('rect',{x:-40,y:108,width:80,height:40,rx:5,fill:'#5b6f95'},ic);el('rect',{x:-36,y:114,width:72,height:28,fill:'url(#wat)'},ic);const cc=el('clipPath',{id:'tk'+i},ic);el('rect',{x:-36,y:114,width:72,height:28},cc);const wg=el('g',{'clip-path':`url(#tk${i})`},ic);const w=el('g',{class:'wave',style:'animation-duration:4s'},wg);el('path',{d:'M-140 126 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V140 H-140Z',fill:'rgba(255,255,255,.3)'},w);}
+  if(k==='sand'){el('rect',{x:-36,y:100,width:72,height:48,rx:8,fill:'#6a86b0'},ic);el('rect',{x:-30,y:106,width:60,height:36,fill:'#c9b27a'},ic);for(let b=0;b<4;b++)el('circle',{class:'bub',cx:-18+b*12,cy:136,r:3,fill:'#cfeaff',style:`animation-delay:${b*.9}s`},ic);}
+  if(k==='chl'){el('rect',{x:-16,y:100,width:32,height:48,rx:8,fill:'#e9eef8'},ic);el('rect',{x:-16,y:116,width:32,height:16,fill:'#d94a6a'},ic);el('circle',{class:'bob',cx:-24,cy:92,r:4,fill:'#7fe8ff'},ic);el('circle',{class:'bob',cx:24,cy:86,r:3,fill:'#7fe8ff',style:'animation-delay:1s'},ic);}
+  if(k==='clear'){el('rect',{x:-38,y:112,width:76,height:36,rx:14,fill:'#a9cdf7'},ic);el('rect',{x:-32,y:124,width:64,height:18,rx:8,fill:'url(#wat)'},ic);}
+  el('rect',{x:-58,y:158,width:116,height:34,rx:10,fill:'url(#blk)',stroke:'#6fb4ff','stroke-opacity':.5},g);
+  el('text',{x:0,y:181,'text-anchor':'middle',fill:'#fff','font-size':17,'font-weight':600},g,nm);
+  const c=el('g',{transform:'translate(36 96)',class:'pulse',style:`animation-delay:${i*.3}s`},g);el('circle',{r:10,fill:'#2be07a',filter:'url(#glow)'},c);el('path',{d:'M-4 0l3 3 6-6',stroke:'#fff','stroke-width':2.4,fill:'none'},c);
+});
+// ---------- โซนชุมชน ----------
+const Z=[['โซน 1 ตลาดสด (เขตเหนือ)',240],['โซน 2 ท่าคันโทเหนือ',600],['โซน 3 หนองขาม',960]];
+const zn=$('zones');
+Z.forEach(([nm,x],i)=>{
+  const g=el('g',{transform:`translate(${x} 0)`},zn);
+  el('ellipse',{cx:0,cy:350,rx:150,ry:34,fill:'#1d3a66'},g);
+  el('ellipse',{cx:0,cy:340,rx:146,ry:34,fill:'url(#grs)'},g);
+  [[-70,336,1],[0,332,1.15],[72,338,1]].forEach(([hx,hy,s],j)=>{
+    const h=el('g',{transform:`translate(${hx} ${hy}) scale(${s})`},g);
+    el('rect',{x:-24,y:-30,width:48,height:30,fill:j%2?'#f1f4fa':'#e3ebf7'},h);
+    el('path',{d:'M-30 -30 0 -56 30 -30z',fill:['#c0463e','#2f6fd0','#c0463e'][j]},h);
+    el('rect',{x:-6,y:-18,width:12,height:18,fill:'#6d4a2c'},h);
+    el('rect',{x:10,y:-24,width:9,height:9,fill:'#ffe9a0',class:'pulse',style:`animation-delay:${j*.7}s`},h);
+  });
+  [[-120,346],[120,344],[-40,352],[44,354]].forEach(([tx,ty],j)=>tree(g,tx,ty,.62,rnd(3,5),-j-i));
+  el('rect',{x:-110,y:372,width:220,height:34,rx:12,fill:'url(#blk)',stroke:'#6fb4ff','stroke-opacity':.5},g);
+  el('circle',{cx:-92,cy:389,r:10,fill:'#2be07a'},g);el('path',{d:'M-96 389l3 3 6-6',stroke:'#fff','stroke-width':2.4,fill:'none'},g);
+  el('text',{x:10,y:394,'text-anchor':'middle',fill:'#fff','font-size':16,'font-weight':600},g,nm);
+  const c=el('g',{transform:'translate(88 292)',class:'pulse',style:`animation-delay:${i*.5}s`},g);el('circle',{r:9,fill:'#2be07a',filter:'url(#glow)'},c);el('path',{d:'M-4 0l3 3 6-6',stroke:'#fff','stroke-width':2.2,fill:'none'},c);
+});
+// ---------- นาฬิกา / วันที่ ----------
+const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const p2=n=>String(n).padStart(2,'0');
+function tick(){const d=new Date(),t=`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+  $('clk').textContent=t;$('tm2').textContent='เวลา '+t.slice(0,8)+' น.';
+  const ds=`${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()+543}`;$('dte').textContent=ds.replace(/^/,'');$('dt2').textContent=ds;}
+tick();setInterval(tick,1000);
+// ---------- กราฟระดับน้ำ (จำลองข้อมูลสด) ----------
+let data=[];let v=2.2;for(let i=0;i<48;i++){v+=rnd(-.08,.09);v=Math.max(1.8,Math.min(2.8,v));data.push(v)}
+function draw(){
+  const W=400,H=170,L=34,R=8,T=10,B=24,mx=3,mn=0;
+  const X=i=>L+i*(W-L-R)/(data.length-1),Y=y=>T+(1-(y-mn)/(mx-mn))*(H-T-B);
+  let s='';[0,1,2,3].forEach(g=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(g)}" y2="${Y(g)}" stroke="rgba(120,180,255,.2)"/><text x="${L-6}" y="${Y(g)+4}" text-anchor="end" fill="#bcd9ff" font-size="12">${g.toFixed(1)}</text>`});
+  ['01:00','02:00','03:00','04:00','05:00','06:00','07:00'].forEach((t,i)=>{s+=`<text x="${L+i*(W-L-R)/6}" y="${H-6}" text-anchor="middle" fill="#bcd9ff" font-size="11">${t}</text>`});
+  let p='M'+data.map((d,i)=>X(i)+','+Y(d)).join(' L');
+  s+=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35d6ff" stop-opacity=".5"/><stop offset="1" stop-color="#35d6ff" stop-opacity="0"/></linearGradient></defs><path d="${p} L${X(data.length-1)},${Y(0)} L${L},${Y(0)}Z" fill="url(#ag)"/><path d="${p}" fill="none" stroke="#4be0ff" stroke-width="2.6" filter="url(#glow)" stroke-linejoin="round"/>`;
+  const lx=X(data.length-1),ly=Y(data[data.length-1]);
+  s+=`<circle cx="${lx}" cy="${ly}" r="5" fill="#fff"/><circle cx="${lx}" cy="${ly}" r="5" fill="none" stroke="#fff" class="rip"/><rect x="${lx-42}" y="${ly-30}" width="64" height="21" rx="6" fill="rgba(20,70,160,.95)" stroke="#5db5ff"/><text x="${lx-10}" y="${ly-15}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${data[data.length-1].toFixed(2)} ม.</text>`;
+  $('ch').innerHTML=s;
+  const d=data[data.length-1]-data[data.length-2];$('lv').textContent=data[data.length-1].toFixed(2);
+  $('lvd').innerHTML=(d>=0?'&#9650; +':'&#9660; ')+d.toFixed(2);$('lvd').style.color=d>=0?'#43f08a':'#ffc83a';
+}
+draw();
+setInterval(()=>{let n=data[data.length-1]+rnd(-.06,.07);n=Math.max(1.8,Math.min(2.8,n));data.push(n);data.shift();draw()},2000);
+// ---------- เกจคุณภาพน้ำ ----------
+const G=[['pH',7.2,'6.5 - 8.5','',6,9,'#35d6ff'],['ความขุ่น',0.3,'≤ 5.0','NTU',0,5,'#2be07a'],['คลอรีนอิสระ',0.8,'0.2 - 1.0','ppm',0,1.5,'#6df06a']];
+$('gauges').innerHTML=G.map(([n,val,r,u,mn,mx,c],i)=>{
+  const f=(val-mn)/(mx-mn),C=2*Math.PI*46,arc=C*.75;
+  return `<div style="position:absolute;left:${14+i*128}px;top:50px;width:128px;text-align:center"><svg viewBox="0 0 110 110" width="112" height="112" style="margin-left:6px"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(120,170,255,.25)" stroke-width="9" stroke-dasharray="${arc} ${C}" transform="rotate(135 55 55)" stroke-linecap="round"/><circle class="g" data-f="${f}" data-arc="${arc}" data-c="${C}" cx="55" cy="55" r="46" fill="none" stroke="${c}" stroke-width="9" stroke-dasharray="0 ${C}" transform="rotate(135 55 55)" stroke-linecap="round" filter="url(#glow)" style="transition:stroke-dasharray 1.6s ease-out"/><text x="55" y="${u?50:52}" text-anchor="middle" fill="#cfe6ff" font-size="11.5">${n}</text><text x="55" y="${u?72:76}" text-anchor="middle" fill="#fff" font-size="26" font-weight="800" font-family="Inter">${val}</text>${u?`<text x="55" y="86" text-anchor="middle" fill="#9ec4e6" font-size="10">${u}</text>`:''}</svg><div style="font-size:14px;margin-top:-2px">${r}</div></div>`}).join('');
+setTimeout(()=>document.querySelectorAll('.g').forEach(e=>{e.style.strokeDasharray=`${e.dataset.arc*e.dataset.f} ${e.dataset.c}`}),300);
+// ---------- รายการแจ้งเตือน ----------
+const n=new Date();const hm=m=>{const d=new Date(n.getTime()-m*60000);return p2(d.getHours())+':'+p2(d.getMinutes())};
+$('alerts').innerHTML=[['#2be07a','&#10004;',hm(12),'ระดับน้ำปกติ ในโซน 2'],['#4cc3ff','i',hm(42),'คุณภาพน้ำปกติ (pH 7.2)'],['#4cc3ff','i',hm(62),'ระบบทำงานปกติ']].map(([c,i,t,x])=>`<div><span class="dt" style="background:${c}">${i}</span><time>${t}</time><span>${x}</span></div>`).join('');
+// ---------- ปรับขนาดเต็มจอ + ปุ่มหยุด ----------
+function fit(){const s=Math.min(innerWidth/1672,innerHeight/941);const f=$('fit');f.style.transform=`scale(${s})`;f.style.left=(innerWidth-1672*s)/2+'px';f.style.top=(innerHeight-941*s)/2+'px'}
+fit();addEventListener('resize',fit);
+$('tg').onclick=()=>{const p=$('stage').classList.toggle('paused');$('tg').innerHTML=p?'&#9654; เล่นการเคลื่อนไหว':'&#9208; หยุดการเคลื่อนไหว'};
+</script>
+</body></html>
