@@ -217,12 +217,14 @@
 
   const userDlg = wireDialog($("userDialog"), async form => {
     const out = await send("/api/admin/users", "POST", {
-      displayName: form.displayName.value, username: form.username.value, role: form.role.value, password: form.password.value
+      displayName: form.displayName.value, username: form.username.value, role: form.role.value, password: form.password.value, systems: ["tkt-water"]   // ใช้ระบบประปาตามตำแหน่ง (ไม่ใส่ = ไม่มีสิทธิ์เข้าหน้าใดเลย)
     });
     usersMsg(`เพิ่ม ${out.user.displayName} แล้ว แจ้งชื่อผู้ใช้ "${out.user.username}" และรหัสชั่วคราวให้เจ้าตัว`, "ok");
   });
   $("addUserBtn").addEventListener("click", () => {
     userDlg.form.reset();
+    // รายการสิทธิ์มาจากเซิร์ฟเวอร์ (ไม่ฝังไว้ในหน้า) — ตรงกับสิทธิ์ที่เซิร์ฟเวอร์รับจริง
+    if (Object.keys(roles).length) userDlg.form.role.innerHTML = Object.entries(roles).map(([k, label]) => `<option value="${k}">${esc(label)}</option>`).join("");
     userDlg.error.textContent = "";
     userDlg.form.password.value = randomPassword();
     $("userDialog").showModal();

@@ -363,8 +363,14 @@ const usage = createUsage({ dataDir: DATA, getReadings: async () => { const d = 
 // สมัครบัญชีเองปิดไว้ (เปิดได้ด้วย TKT_REGISTRATION=on เฉพาะเซิร์ฟเวอร์ทดสอบ) · รหัสสิทธิ์ผูกเลขสมาชิกต้องมีทะเบียน (member) ถึงจะเจนได้
 const ROLES = { admin: "ผู้พัฒนาระบบ", collector: "ฝ่ายจัดเก็บ", director: "ผู้อำนวยการกองการประปา", user: "ผู้ใช้น้ำ" };
 const SYSTEMS = { "tkt-water": "ระบบประปาอัจฉริยะ (TKT Water)" };
+// โหมด local: 6 ตำแหน่งเท่าระบบล็อกอินกลาง — ผู้บริหาร/ผู้อำนวยการ = ดูอย่างเดียว · หัวหน้าฝ่าย/เจ้าหน้าที่ = ฝ่ายจัดเก็บ
+const LOCAL_ROLES = { admin: "ผู้ดูแลระบบ", executive: "ผู้บริหาร", director: "ผู้อำนวยการ", head: "หัวหน้าฝ่าย", collector: "เจ้าหน้าที่", user: "ผู้ใช้" };
+const LOCAL_ROLE_AS = { executive: "director", head: "collector" };   // ตำแหน่งที่ใช้สิทธิ์เดียวกับบทบาทหลัก
+const effRole = u => (u && Object.hasOwn(LOCAL_ROLE_AS, u.role) ? { ...u, role: LOCAL_ROLE_AS[u.role], baseRole: u.role } : u);
 const authLocal = () => createAuth({
-  dataDir: DATA, writeJson, readBody, send, roles: ROLES, systems: SYSTEMS, legacyRoles: { finance: "collector", staff: "collector" },
+  dataDir: DATA, writeJson, readBody, roles: LOCAL_ROLES,
+  // ตอบ /api/auth/* ด้วยสิทธิ์ที่มีผลจริง (แปลงตำแหน่งเป็นบทบาทหลัก) ให้หน้าเว็บตัดสินเมนู/ปุ่มถูก
+  send: (res, status, body, headers) => send(res, status, body && body.user && !body.users && Object.hasOwn(LOCAL_ROLE_AS, body.user.role) ? { ...body, user: effRole(body.user) } : body, headers), systems: SYSTEMS, legacyRoles: { finance: "collector", staff: "collector" },
   registration: { enabled: process.env.TKT_REGISTRATION === "on", role: "user" },
   member: code => customerByCode.get(code), trustProxy: BEHIND_PROXY,
   info: () => ({ server: { lan: LAN, https: HTTPS || BEHIND_PROXY, port: PORT, startedAt: STARTED_AT, node: process.version } })
@@ -391,6 +397,7 @@ const auth = AUTH_MODE === "central"
       publicUrl: withWww(process.env.TKT_PUBLIC_URL), secret: process.env.TKT_SSO_SECRET, ...(process.env.TKT_SSO_CLIENT ? { clientId: process.env.TKT_SSO_CLIENT } : {})
     })
   : authLocal();
+if (AUTH_MODE !== "central") { const cu = auth.currentUser; auth.currentUser = req => effRole(cu(req)); }
 const members = createMembers({ dataDir: DATA, writeJson, base: registerBase, items: customers.items, byCode: customerByCode, audit: auth.audit });
 const collect = createCollect({ dataDir: DATA, writeJson, readDoc, member: code => customerByCode.get(code), audit: auth.audit });
 
